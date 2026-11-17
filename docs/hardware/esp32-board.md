@@ -1,0 +1,272 @@
+# ESP32-C3 Board
+
+This page documents the **AYAB Silver Reed ESP32-C3 board**, the interface board that connects a Silver Reed knitting machine carriage (SK840 and compatible) to the AYAB software. An ESP32-C3-WROOM-02 module is soldered on the board, so no separate Arduino is needed.
+
+The KiCad project lives in [`hardware/`](https://github.com/MathKnitting/silverreed-firmware/tree/main/hardware) (KiCad 10 file format).
+
+!!! warning "Status: bring-up in progress"
+    The schematic (v0.5) passes the KiCad electrical rules check, and the PCB passes the design-rule and connectivity checks. The first v0.5 boards have been assembled by JLCPCB and are being tested. The routing was produced by an autorouter and has not been reviewed by hand.
+
+!!! note "History"
+    The solenoid supply and the current limiter come from the earlier Arduino UNO shield (v0.4). The shield design was removed from the repository; it remains available in the git history.
+
+## Overview
+
+The board does four things:
+
+1. **Runs the firmware** on an ESP32-C3 module, connected to the computer through its native USB port.
+2. **Adapts the carriage signals** (ND1, KSL, DOB, CCP, HOK) between the 5V carriage and the 3.3V microcontroller.
+3. **Generates the solenoid supply** (`Vsol`) from the DC jack with an adjustable buck regulator that the firmware can switch on and off.
+4. **Limits the solenoid current** with an analog current-sense and comparator loop, and exposes the voltage and current measurements on two ADC pins.
+
+```
+                 +15V                         Vout          Vsol
+DC jack J6 ──┬────────► TPS54202 buck U1 ──► L1 ──┬── R3 50mΩ ──┬──► DIN pin 6 (solenoids)
+             │             ▲   ▲                  │   │     │   │
+        TVS D1, C1, C3     │   └─ FB ◄── R1/RV1/R2│   └─U2──┘   └─ R7/R8 ÷11 ──► IO1 (Vsol_div)
+             │             │        ▲             │   INA180A1
+             │             EN       │ Q1          │     │ Vsense = 1 V/A
+             │             │        └──── U3 ◄────┼─────┴──────────────────► IO4 (Vsense)
+             │             │           TL331      │
+             │      IO3 (SOLENOID_POWER)    threshold RV2
+             │
+             └──► TPS54202 buck U5 ──► +5V ──┬──────────────────────────► DIN pin 7 (carriage logic)
+                                              └─ D3 ─┐
+USB-C J1 ── VBUS ─────────────────────────────── D2 ─┴─► AP2112K U6 ──► +3V3 ──► ESP32-C3 U4
+
+ESP32 IO0/6/7/20 ◄── 74LVC1G17 ×4 ◄── DIN pins 1, 2, 4, 5 (carriage inputs)
+ESP32 IO10       ──► 74AHCT1G125   ──► DIN pin 3 (DOB)
+```
+
+Board: 2 layers, 68.6 × 47.3 mm, SMD parts on the top side, assembled by JLCPCB. The board is cut away under the module antenna, and the top layer under the module carries only ground.
+
+## Connectors
+
+### J5 — Carriage connector (DIN, 7 pins + shield)
+
+Pad numbers are those of the `DIN-704-M10` footprint.
+
+| J5 pad | Net | Direction (seen from the board) | ESP32 pin | Description |
+|--------|-----|---------------------------------|-----------|-------------|
+| 1 | ND1 | Input | IO7 | Needle 1 / pattern position (not used by the firmware) |
+| 2 | KSL | Input | IO6 | Point CAM detection |
+| 3 | DOB | Output | IO10 | Data Out Buffer, needle selection data |
+| 4 | CCP | Input | IO0 | Carriage Clock Pulse, one pulse per needle |
+| 5 | HOK | Input | IO20 | Carriage direction |
+| 6 | Vsol | Power out | — | Solenoid supply, after the current-sense resistor |
+| 7 | +5V | Power out | — | Supply for the carriage sensors and logic |
+| 8 (shell) | GND | — | — | Common ground |
+
+The signals go through level shifters, described below.
+
+### J6 — DC barrel jack
+
+Main power input, net `+15V`. Protected by a TVS diode (D1, SMAJ18A, 18V stand-off), so the input must stay at or below about 16V.
+
+### J1 — USB-C
+
+Connected to the native USB port of the ESP32-C3 (IO18 = D−, IO19 = D+). There is no USB-serial chip. R13 and R14 (5.1k) on the CC pins identify the board as a USB device.
+
+### J7 — Test header (1×8 socket)
+
+Mirror of the carriage connector for probing or for wiring a carriage without the DIN plug.
+
+| J7 pin | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|--------|---|---|---|---|---|---|---|---|
+| Net | GND | ND1 | KSL | DOB | CCP | HOK | Vsol | +5V |
+
+## Power
+
+- **DC jack (up to 16V)**: powers the solenoids, the carriage 5V and the ESP32. This is enough to knit without a USB cable.
+- **USB-C alone**: powers the ESP32 only, for flashing and configuration. The carriage is not powered.
+
+| Block | Parts | Role |
+|-------|-------|------|
+| Input protection | D1 SMAJ18A, C3 47µF, C1 10µF | TVS diode, bulk and ceramic input capacitors |
+| Solenoid supply | U1 TPS54202, L1, C4, C5, R1, RV1, R2, R22 | Adjustable buck regulator, switched by the firmware |
+| 5V supply | U5 TPS54202, L2, C11, C12, C13, R15, R16 | Second buck regulator, 15V to 5.07V, always on. Powers the carriage logic. |
+| 3.3V supply | U6 AP2112K-3.3, D2, D3, C14, C15 | Powers the ESP32 from the 5V buck or from USB, whichever is present. |
+
+### Solenoid buck regulator (U1, TPS54202)
+
+A synchronous 2A buck converter turns `+15V` into `Vout`.
+
+| Ref | Value | Role |
+|-----|-------|------|
+| U1 | TPS54202 | Buck regulator, 0.596V feedback reference |
+| L1 | 10µH | Output inductor |
+| C4 | 100nF | Bootstrap capacitor (BOOT–SW) |
+| C5 | 47µF, 25V | Output capacitor |
+| R1 | 100k | Feedback divider, top |
+| RV1 + R2 | 10k trimmer + 4.7k | Feedback divider, bottom |
+
+**Output voltage** is set with trimmer RV1:
+
+```
+Vout = 0.596 × (RV1 + R2 + R1) / (RV1 + R2)
+
+Vout_min = 0.596 × (10 + 4.7 + 100) / (10 + 4.7) = 4.65 V
+Vout_max = 0.596 × ( 0 + 4.7 + 100) / ( 0 + 4.7) = 13.28 V
+```
+
+This is the voltage the solenoids receive once the current limiter is active (see below).
+
+**Enable.** The `EN` pin of U1 is driven by ESP32 IO3 (`SOLENOID_POWER`). R22 (100k) pulls it to ground, so:
+
+- IO3 HIGH → regulator on, solenoids powered.
+- IO3 LOW → regulator off.
+- IO3 floating (ESP32 in reset or unprogrammed) → regulator **off**.
+
+The firmware drives IO3 LOW at start-up, turns it HIGH when knitting starts, and LOW again after 2 seconds of carriage inactivity (`SOLENOID_INACTIVITY_TIMEOUT_MS`) so the solenoids do not overheat. `Vsol` is therefore 0V while the board is idle.
+
+## Current limiter
+
+### Current measurement (U2, INA180A1)
+
+`Vout` reaches the solenoids through R3, a 50mΩ shunt resistor. U2 amplifies the voltage across R3 by 20:
+
+```
+Vsense = 20 × 0.05 Ω × I = 1 V per ampere
+```
+
+U2 is powered from the 3.3V rail (decoupled by C2). `Vsense` goes to ESP32 IO4 and to the comparator. The ESP32-C3 ADC saturates around 2.5V, so `Vsense` can be read up to about 2.5A.
+
+### Comparator with hysteresis (U3, TL331)
+
+U3 compares `Vsense` (inverting input) against a threshold set with trimmer RV2 (non-inverting input).
+
+| Ref | Value | Role |
+|-----|-------|------|
+| R4 + RV2 | 220k + 50k trimmer | Threshold divider from the 3.3V rail |
+| R5 | 100k | Positive feedback, creates the hysteresis |
+| R6 | 10k | Pull-up of the open-collector output to 3.3V |
+| C7 | 100nF | Decoupling of U3 (5V supply) |
+| Q1 | BSS138 | N-MOSFET between the buck `FB` node and GND |
+
+The comparator is powered from 5V for input headroom, while its threshold and pull-up use the 3.3V rail.
+
+The thresholds depend on the RV2 setting. Values computed in `threshold_calculator.ods`:
+
+| RV2 position | Upper threshold | Lower threshold |
+|--------------|-----------------|-----------------|
+| Minimum | 0 A | 0 A |
+| 20 % | 0.38 A | 0.12 A |
+| 40 % | 0.69 A | 0.22 A |
+| 60 % | 0.94 A | 0.31 A |
+| 80 % | 1.15 A | 0.39 A |
+| Maximum | 1.34 A | 0.46 A |
+
+### How the loop behaves
+
+Reading the netlist, the comparator output drives the gate of Q1, and Q1 shorts the buck feedback node to ground when it conducts:
+
+- **Current below the lower threshold** → comparator output high → Q1 on → `FB` held at 0V → the regulator pushes `Vout` as high as it can, close to the input voltage.
+- **Current above the upper threshold** → comparator output low → Q1 off → the regulator returns to the voltage set by RV1.
+
+The solenoids therefore receive the full input voltage while they draw little current, and the reduced RV1 voltage once the total current passes the limit. With an inductive load this keeps the average current between the two thresholds. With no load connected, `Vsol` sits close to the input voltage whatever the RV1 setting.
+
+!!! note
+    This description is deduced from the PCB connections, not from a written specification by the designer. Confirm it with an oscilloscope on `Vsol` and `Vsense` before relying on it.
+
+### Voltage measurement
+
+R7 (100k) and R8 (10k) divide `Vsol` by 11 and feed ESP32 IO1 (`Vsol_div`). The 16V maximum input gives 1.45V on IO1.
+
+The current firmware does not read IO1 or IO4.
+
+## Microcontroller and signal adaptation
+
+| Block | Parts | Role |
+|-------|-------|------|
+| Microcontroller | U4 ESP32-C3-WROOM-02, C8, C9 | Runs the firmware. WiFi and Bluetooth LE are available for wireless knitting. |
+| Boot and reset | R9, C10, SW1 (reset), R10, SW2 (boot), R11, R12 | Reset circuit and pull-ups on the strapping pins IO2, IO8, IO9. |
+| Input level shifters | U7–U10 74LVC1G17, R17–R20 | Convert the 5V carriage signals to 3.3V. R17–R20 (47k) pull the carriage lines up to 5V. |
+| Output level shifter | U11 74AHCT1G125, R21 | Converts the 3.3V `DOB` output to 5V. R21 holds `DOB` low while the ESP32 is in reset. |
+
+The 74LVC1G17 are Schmitt-trigger buffers powered from 3.3V with 5V-tolerant inputs: their hysteresis cleans up slow or noisy edges on the carriage cable, which matters most for the `CCP` needle clock. The 74AHCT1G125 is powered from 5V and has TTL input thresholds, so it accepts the 3.3V output of the ESP32.
+
+### ESP32-C3 pin mapping
+
+| GPIO | Net | Use |
+|------|-----|-----|
+| IO0 | CCP_3V3 | Carriage Clock Pulse |
+| IO1 | Vsol_div | Solenoid voltage ÷ 11 (ADC) |
+| IO2 | — | Strapping pin, pulled up |
+| IO3 | EN | Solenoid buck enable (`SOLENOID_POWER`) |
+| IO4 | Vsense | Solenoid current, 1 V/A (ADC) |
+| IO5 | — | Free |
+| IO6 | KSL_3V3 | Point CAM detection |
+| IO7 | ND1_3V3 | Needle 1 (not used by the firmware) |
+| IO8 | — | Strapping pin, pulled up |
+| IO9 | BOOT | Boot button |
+| IO10 | DOB_3V3 | Needle selection data |
+| IO18 / IO19 | USB_D- / USB_D+ | USB |
+| IO20 | HOK_3V3 | Carriage direction |
+| IO21 | — | Free (UART0 TX, prints the boot log) |
+
+The pins are assigned so that each signal leaves the module on the side where its destination sits on the PCB. IO20 is also the UART0 RX pin; this does not matter because the firmware uses the native USB port and the board is flashed over USB.
+
+The firmware selects these pins automatically when built for the ESP32:
+
+```shell
+uv run task build -e esp32c3
+```
+
+### Flashing
+
+The board is flashed over USB-C. If the firmware does not start the USB port (for example after a crash), hold **BOOT** (SW2), press and release **RESET** (SW1), then release BOOT: the ESP32 starts its ROM bootloader, which always appears on USB.
+
+## Bill of materials
+
+Assembled parts for v0.5 (JLCPCB/LCSC part numbers), from `production/bom.csv`:
+
+| Ref | Value | Package | LCSC |
+|-----|-------|---------|------|
+| C1, C8, C11, C14, C15 | 10µF | 0805 | C15850 |
+| C2, C7, C9, C16, C17, C18 | 100nF | 0603 | C14663 |
+| C3 | 47µF electrolytic | 5×5.9mm | C4747958 |
+| C4, C12 | 100nF | 0805 | C49678 |
+| C5, C13 | 47µF 25V | 1210 | C7432791 |
+| C10 | 1µF | 0603 | C15849 |
+| D1 | SMAJ18A | SMA | C908771 |
+| D2, D3 | B5819W | SOD-123 | C8598 |
+| J1 | USB-C HRO TYPE-C-31-M-12 | SMD | C165948 |
+| J5 | DIN-704-M10 | Through-hole | C20611695 |
+| J6 | DC barrel jack | Through-hole | C720557 |
+| L1, L2 | 10µH | FXL0518 | C475910 |
+| Q1 | BSS138 | SOT-23 | C7420339 |
+| R1, R5, R7, R21, R22 | 100k | 0603 | C25803 |
+| R2 | 4.7k | 0603 | C23162 |
+| R3 | 50mΩ | 1206 | C5159739 |
+| R4 | 220k | 0603 | C22961 |
+| R6, R8, R9, R10, R11, R12, R16 | 10k | 0603 | C25804 |
+| R13, R14 | 5.1k | 0603 | C23186 |
+| R15 | 75k | 0603 | C23242 |
+| R17–R20 | 47k | 0603 | C25819 |
+| RV1 | 10k trimmer | Bourns TC33X | C719176 |
+| RV2 | 50k trimmer | Bourns TC33X | C913246 |
+| SW1, SW2 | Push button (reset, boot) | TL3342 footprint | C318884 |
+| U1, U5 | TPS54202 | SOT-23-6 | C191884 |
+| U2 | INA180A1 | SOT-23-5 | C122228 |
+| U3 | TL331 | SOT-23-5 | C3658524 |
+| U4 | ESP32-C3-WROOM-02-N4 | Module | C2934560 |
+| U6 | AP2112K-3.3 | SOT-23-5 | C51118 |
+| U7–U10 | 74LVC1G17 | SOT-23-5 | C7836 |
+| U11 | 74AHCT1G125 | SOT-23-5 | C7484 |
+
+Hand-soldered: test socket J7. C6 is not populated.
+
+## Design files
+
+All paths are relative to `hardware/`.
+
+| File | Content |
+|------|---------|
+| `ayab-silver-reed-esp32.kicad_sch` | Schematic |
+| `ayab-silver-reed-esp32.kicad_pcb` | PCB layout |
+| `ayab-silver-reed-esp32.kicad_dru` | JLCPCB design rules |
+| `symbols.kicad_sym`, `footprints/` | Project-local symbol and footprints (DIN connector, mounting hole) |
+| `3dmodels/` | 3D models of the DIN connector and trimmers |
+| `production/` | Gerbers, BOM and placement files generated with the Fabrication Toolkit plugin |
+| `datasheets/` | TPS54202 and trimmer datasheets |
+| `threshold_calculator.ods` | Comparator threshold calculation |
