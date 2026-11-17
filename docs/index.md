@@ -33,8 +33,8 @@ Installation, building, and uploading firmware
 **[Concepts](concepts/purpose.md)**
 Project purpose and how knitting machines work
 
-**[Hardware](hardware/shield.md)**
-Shield design, pin mapping, and connections
+**[Hardware](hardware/esp32-board.md)**
+Board design, pin mapping, and connections
 
 **[Firmware](firmware/architecture.md)**
 Architecture, components, and implementation
