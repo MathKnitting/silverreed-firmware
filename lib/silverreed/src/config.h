@@ -20,6 +20,20 @@
 #endif
 
 /**
+ * How CCP rising edges (start of a needle) are detected.
+ * - 1: hardware interrupt on CCP. Used on ESP32, where FreeRTOS and the USB
+ *   stack can delay loop() long enough to miss a CCP pulse when polling,
+ *   which shifts the rest of the row by one stitch.
+ * - 0: polling in knitting_loop(). Used on AVR: the UNO pin 5 has no external
+ *   interrupt, and loop() is fast enough there.
+ */
+#if defined(ARDUINO_ARCH_ESP32)
+#define CCP_USE_INTERRUPT 1
+#else
+#define CCP_USE_INTERRUPT 0
+#endif
+
+/**
  * @namespace PinsCorrespondance
  * @brief Hardware pin assignments for Silver Reed knitting machine interface
  *

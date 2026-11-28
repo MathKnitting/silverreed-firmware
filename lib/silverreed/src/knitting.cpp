@@ -25,6 +25,7 @@ void KnittingProcess_::reset() {
   this->current_needle_index = CARRIAGE_OFF_PATTERN;
   this->carriage.power_solenoid(LOW);
   this->is_start_out_of_pattern = false;
+  this->line_request_pending = false;
   DEBUG_WAIT_START();
 }
 
@@ -203,6 +204,14 @@ void KnittingProcess_::knitting_loop() {
         break;
       }
 
+#if CCP_USE_INTERRUPT
+      // Needles are counted in on_ccp_rising(); only the line request, which
+      // uses the serial port, is done here.
+      if (this->line_request_pending) {
+        this->line_request_pending = false;
+        Ayab.sendReqLine(this->current_row);
+      }
+#else
       bool start_of_needle = current_carriage_state.is_start_of_needle(
           this->previousCarriageState);  // check if the carriage is at the
                                          // start of the needle, always done
@@ -233,6 +242,7 @@ void KnittingProcess_::knitting_loop() {
         this->carriage.set_DOB_state(LOW);
         Ayab.sendReqLine(this->current_row);
       }
+#endif  // CCP_USE_INTERRUPT
     }
     default:
       break;
@@ -240,4 +250,51 @@ void KnittingProcess_::knitting_loop() {
 
   // Update the previous carriage to be able to do states comparisons
   this->previousCarriageState = current_carriage_state;
+}
+
+#if CCP_USE_INTERRUPT
+static void IRAM_ATTR ccp_rising_isr() { KnittingProcess.on_ccp_rising(); }
+#endif
+
+void KnittingProcess_::attach_ccp_interrupt() {
+  /**
+   * Attach the CCP rising edge interrupt (start of a needle).
+   * Does nothing when CCP_USE_INTERRUPT is not set: needles are then
+   * detected by polling in knitting_loop().
+   */
+#if CCP_USE_INTERRUPT
+  attachInterrupt(digitalPinToInterrupt(PinsCorrespondance::CCP),
+                  ccp_rising_isr, RISING);
+#endif
+}
+
+void KnittingProcess_::on_ccp_rising() {
+  /**
+   * Handle a CCP rising edge (start of a needle), called from the CCP
+   * interrupt when CCP_USE_INTERRUPT is set.
+   *
+   * Same behavior as the polling code of knitting_loop():
+   * - in the pattern section (KSL HIGH), select the next needle,
+   * - at the first needle after the pattern section (KSL LOW while a row is
+   *   being knitted), set DOB LOW and flag the next line request, sent by
+   *   knitting_loop() because the serial port cannot be used here.
+   */
+  if (this->knitting_state != Knitting || this->current_row == 0) {
+    return;
+  }
+
+  CarriageState carriage_state = CarriageState::read_from_pins();
+
+  if (carriage_state.is_in_pattern_section()) {
+    this->current_needle_index = this->current_needle_index + 1;
+    bool needle_state = this->pattern.get_needle_state(
+        this->current_needle_index, carriage_state.get_direction());
+    this->carriage.set_DOB_state(needle_state);
+  } else if (this->current_needle_index != CARRIAGE_OFF_PATTERN) {
+    this->current_needle_index = CARRIAGE_OFF_PATTERN;
+    // out of pattern section, the DOB must be low to avoid eating the
+    // solenoids.
+    this->carriage.set_DOB_state(LOW);
+    this->line_request_pending = true;
+  }
 }

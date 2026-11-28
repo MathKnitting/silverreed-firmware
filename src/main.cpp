@@ -1,6 +1,10 @@
 /**
  * Entry point of the Arduino.
  */
+// The ESP32 diagnostic firmware has its own setup()/loop(), see
+// debug_esp32.cpp.
+#ifndef DEBUG_ESP32
+
 #include <Arduino.h>
 
 #include "communication/ayab.h"
@@ -27,6 +31,7 @@ void setup() {
   // Initialize the program singletons.
   Ayab.init();
   KnittingProcess.reset();
+  KnittingProcess.attach_ccp_interrupt();
 
   // DEBUG
   DEBUG_START();
@@ -40,3 +45,5 @@ void loop() {
   Ayab.update();
   KnittingProcess.knitting_loop();
 }
+
+#endif  // DEBUG_ESP32
