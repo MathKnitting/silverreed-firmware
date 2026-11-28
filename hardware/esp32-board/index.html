@@ -1,0 +1,2357 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Open-source firmware for Silverreed knitting machines">
+      
+      
+        <meta name="author" content="Silverreed Firmware Team">
+      
+      
+        <link rel="canonical" href="https://github.com/MathKnitting/silverreed-firmware/hardware/esp32-board/">
+      
+      
+        <link rel="prev" href="../../concepts/ayab-protocol/">
+      
+      
+        <link rel="next" href="../pin-mapping/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+    
+    
+      
+        <title>ESP32-C3 Board - Silverreed Firmware Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#esp32-c3-board" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Silverreed Firmware Documentation" class="md-header__button md-logo" aria-label="Silverreed Firmware Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Silverreed Firmware Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              ESP32-C3 Board
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/MathKnitting/silverreed-firmware" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    MathKnitting/silverreed-firmware
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation.md" class="md-tabs__link">
+          
+  
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../concepts/purpose/" class="md-tabs__link">
+          
+  
+  
+  Concepts
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+  Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../firmware/architecture/" class="md-tabs__link">
+          
+  
+  
+  Firmware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../reference/references/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Reference
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Silverreed Firmware Documentation" class="md-nav__button md-logo" aria-label="Silverreed Firmware Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Silverreed Firmware Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/MathKnitting/silverreed-firmware" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    MathKnitting/silverreed-firmware
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installation.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quick-start.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/build.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build & Upload
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/configuration.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Concepts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/purpose/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project Purpose
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/knitting-machines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How Knitting Machines Work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/ayab-protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AYAB Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ESP32-C3 Board
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ESP32-C3 Board
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#connectors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Connectors
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Connectors">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#j5-carriage-connector-din-7-pins-shield" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        J5 — Carriage connector (DIN, 7 pins + shield)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#j6-dc-barrel-jack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        J6 — DC barrel jack
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#j1-usb-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        J1 — USB-C
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#j7-test-header-18-socket" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        J7 — Test header (1×8 socket)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#power" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Power
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Power">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#solenoid-buck-regulator-u1-tps54202" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Solenoid buck regulator (U1, TPS54202)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#current-limiter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Current limiter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Current limiter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#current-measurement-u2-ina180a1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Current measurement (U2, INA180A1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#comparator-with-hysteresis-u3-tl331" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparator with hysteresis (U3, TL331)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-the-loop-behaves" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the loop behaves
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#voltage-measurement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Voltage measurement
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#microcontroller-and-signal-adaptation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Microcontroller and signal adaptation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Microcontroller and signal adaptation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#esp32-c3-pin-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32-C3 pin mapping
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flashing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flashing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bill-of-materials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bill of materials
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#design-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design files
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pin-mapping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pin Mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wiring.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wiring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting Hardware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Firmware
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Firmware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../firmware/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#connectors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Connectors
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Connectors">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#j5-carriage-connector-din-7-pins-shield" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        J5 — Carriage connector (DIN, 7 pins + shield)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#j6-dc-barrel-jack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        J6 — DC barrel jack
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#j1-usb-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        J1 — USB-C
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#j7-test-header-18-socket" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        J7 — Test header (1×8 socket)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#power" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Power
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Power">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#solenoid-buck-regulator-u1-tps54202" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Solenoid buck regulator (U1, TPS54202)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#current-limiter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Current limiter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Current limiter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#current-measurement-u2-ina180a1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Current measurement (U2, INA180A1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#comparator-with-hysteresis-u3-tl331" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparator with hysteresis (U3, TL331)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-the-loop-behaves" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the loop behaves
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#voltage-measurement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Voltage measurement
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#microcontroller-and-signal-adaptation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Microcontroller and signal adaptation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Microcontroller and signal adaptation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#esp32-c3-pin-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32-C3 pin mapping
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flashing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flashing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bill-of-materials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bill of materials
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#design-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design files
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="esp32-c3-board">ESP32-C3 Board<a class="headerlink" href="#esp32-c3-board" title="Permanent link">&para;</a></h1>
+<p>This page documents the <strong>AYAB Silver Reed ESP32-C3 board</strong>, the interface board that connects a Silver Reed knitting machine carriage (SK840 and compatible) to the AYAB software. An ESP32-C3-WROOM-02 module is soldered on the board, so no separate Arduino is needed.</p>
+<p>The KiCad project lives in <a href="https://github.com/MathKnitting/silverreed-firmware/tree/main/hardware"><code>hardware/</code></a> (KiCad 10 file format).</p>
+<div class="admonition warning">
+<p class="admonition-title">Status: bring-up in progress</p>
+<p>The schematic (v0.5) passes the KiCad electrical rules check, and the PCB passes the design-rule and connectivity checks. The first v0.5 boards have been assembled by JLCPCB and are being tested. The routing was produced by an autorouter and has not been reviewed by hand.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">History</p>
+<p>The solenoid supply and the current limiter come from the earlier Arduino UNO shield (v0.4). The shield design was removed from the repository; it remains available in the git history.</p>
+</div>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<p>The board does four things:</p>
+<ol>
+<li><strong>Runs the firmware</strong> on an ESP32-C3 module, connected to the computer through its native USB port.</li>
+<li><strong>Adapts the carriage signals</strong> (ND1, KSL, DOB, CCP, HOK) between the 5V carriage and the 3.3V microcontroller.</li>
+<li><strong>Generates the solenoid supply</strong> (<code>Vsol</code>) from the DC jack with an adjustable buck regulator that the firmware can switch on and off.</li>
+<li><strong>Limits the solenoid current</strong> with an analog current-sense and comparator loop, and exposes the voltage and current measurements on two ADC pins.</li>
+</ol>
+<div class="highlight"><pre><span></span><code>                 +15V                         Vout          Vsol
+DC jack J6 ──┬────────► TPS54202 buck U1 ──► L1 ──┬── R3 50mΩ ──┬──► DIN pin 6 (solenoids)
+             │             ▲   ▲                  │   │     │   │
+        TVS D1, C1, C3     │   └─ FB ◄── R1/RV1/R2│   └─U2──┘   └─ R7/R8 ÷11 ──► IO1 (Vsol_div)
+             │             │        ▲             │   INA180A1
+             │             EN       │ Q1          │     │ Vsense = 1 V/A
+             │             │        └──── U3 ◄────┼─────┴──────────────────► IO4 (Vsense)
+             │             │           TL331      │
+             │      IO3 (SOLENOID_POWER)    threshold RV2
+             │
+             └──► TPS54202 buck U5 ──► +5V ──┬──────────────────────────► DIN pin 7 (carriage logic)
+                                              └─ D3 ─┐
+USB-C J1 ── VBUS ─────────────────────────────── D2 ─┴─► AP2112K U6 ──► +3V3 ──► ESP32-C3 U4
+
+ESP32 IO0/6/7/20 ◄── 74LVC1G17 ×4 ◄── DIN pins 1, 2, 4, 5 (carriage inputs)
+ESP32 IO10       ──► 74AHCT1G125   ──► DIN pin 3 (DOB)
+</code></pre></div>
+<p>Board: 2 layers, 68.6 × 47.3 mm, SMD parts on the top side, assembled by JLCPCB. The board is cut away under the module antenna, and the top layer under the module carries only ground.</p>
+<h2 id="connectors">Connectors<a class="headerlink" href="#connectors" title="Permanent link">&para;</a></h2>
+<h3 id="j5-carriage-connector-din-7-pins-shield">J5 — Carriage connector (DIN, 7 pins + shield)<a class="headerlink" href="#j5-carriage-connector-din-7-pins-shield" title="Permanent link">&para;</a></h3>
+<p>Pad numbers are those of the <code>DIN-704-M10</code> footprint.</p>
+<table>
+<thead>
+<tr>
+<th>J5 pad</th>
+<th>Net</th>
+<th>Direction (seen from the board)</th>
+<th>ESP32 pin</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ND1</td>
+<td>Input</td>
+<td>IO7</td>
+<td>Needle 1 / pattern position (not used by the firmware)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>KSL</td>
+<td>Input</td>
+<td>IO6</td>
+<td>Point CAM detection</td>
+</tr>
+<tr>
+<td>3</td>
+<td>DOB</td>
+<td>Output</td>
+<td>IO10</td>
+<td>Data Out Buffer, needle selection data</td>
+</tr>
+<tr>
+<td>4</td>
+<td>CCP</td>
+<td>Input</td>
+<td>IO0</td>
+<td>Carriage Clock Pulse, one pulse per needle</td>
+</tr>
+<tr>
+<td>5</td>
+<td>HOK</td>
+<td>Input</td>
+<td>IO20</td>
+<td>Carriage direction</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Vsol</td>
+<td>Power out</td>
+<td>—</td>
+<td>Solenoid supply, after the current-sense resistor</td>
+</tr>
+<tr>
+<td>7</td>
+<td>+5V</td>
+<td>Power out</td>
+<td>—</td>
+<td>Supply for the carriage sensors and logic</td>
+</tr>
+<tr>
+<td>8 (shell)</td>
+<td>GND</td>
+<td>—</td>
+<td>—</td>
+<td>Common ground</td>
+</tr>
+</tbody>
+</table>
+<p>The signals go through level shifters, described below.</p>
+<h3 id="j6-dc-barrel-jack">J6 — DC barrel jack<a class="headerlink" href="#j6-dc-barrel-jack" title="Permanent link">&para;</a></h3>
+<p>Main power input, net <code>+15V</code>. Protected by a TVS diode (D1, SMAJ18A, 18V stand-off), so the input must stay at or below about 16V.</p>
+<h3 id="j1-usb-c">J1 — USB-C<a class="headerlink" href="#j1-usb-c" title="Permanent link">&para;</a></h3>
+<p>Connected to the native USB port of the ESP32-C3 (IO18 = D−, IO19 = D+). There is no USB-serial chip. R13 and R14 (5.1k) on the CC pins identify the board as a USB device.</p>
+<h3 id="j7-test-header-18-socket">J7 — Test header (1×8 socket)<a class="headerlink" href="#j7-test-header-18-socket" title="Permanent link">&para;</a></h3>
+<p>Mirror of the carriage connector for probing or for wiring a carriage without the DIN plug.</p>
+<table>
+<thead>
+<tr>
+<th>J7 pin</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Net</td>
+<td>GND</td>
+<td>ND1</td>
+<td>KSL</td>
+<td>DOB</td>
+<td>CCP</td>
+<td>HOK</td>
+<td>Vsol</td>
+<td>+5V</td>
+</tr>
+</tbody>
+</table>
+<h2 id="power">Power<a class="headerlink" href="#power" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>DC jack (up to 16V)</strong>: powers the solenoids, the carriage 5V and the ESP32. This is enough to knit without a USB cable.</li>
+<li><strong>USB-C alone</strong>: powers the ESP32 only, for flashing and configuration. The carriage is not powered.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Parts</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input protection</td>
+<td>D1 SMAJ18A, C3 47µF, C1 10µF</td>
+<td>TVS diode, bulk and ceramic input capacitors</td>
+</tr>
+<tr>
+<td>Solenoid supply</td>
+<td>U1 TPS54202, L1, C4, C5, R1, RV1, R2, R22</td>
+<td>Adjustable buck regulator, switched by the firmware</td>
+</tr>
+<tr>
+<td>5V supply</td>
+<td>U5 TPS54202, L2, C11, C12, C13, R15, R16</td>
+<td>Second buck regulator, 15V to 5.07V, always on. Powers the carriage logic.</td>
+</tr>
+<tr>
+<td>3.3V supply</td>
+<td>U6 AP2112K-3.3, D2, D3, C14, C15</td>
+<td>Powers the ESP32 from the 5V buck or from USB, whichever is present.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="solenoid-buck-regulator-u1-tps54202">Solenoid buck regulator (U1, TPS54202)<a class="headerlink" href="#solenoid-buck-regulator-u1-tps54202" title="Permanent link">&para;</a></h3>
+<p>A synchronous 2A buck converter turns <code>+15V</code> into <code>Vout</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Ref</th>
+<th>Value</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U1</td>
+<td>TPS54202</td>
+<td>Buck regulator, 0.596V feedback reference</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>10µH</td>
+<td>Output inductor</td>
+</tr>
+<tr>
+<td>C4</td>
+<td>100nF</td>
+<td>Bootstrap capacitor (BOOT–SW)</td>
+</tr>
+<tr>
+<td>C5</td>
+<td>47µF, 25V</td>
+<td>Output capacitor</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>100k</td>
+<td>Feedback divider, top</td>
+</tr>
+<tr>
+<td>RV1 + R2</td>
+<td>10k trimmer + 4.7k</td>
+<td>Feedback divider, bottom</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output voltage</strong> is set with trimmer RV1:</p>
+<div class="highlight"><pre><span></span><code>Vout = 0.596 × (RV1 + R2 + R1) / (RV1 + R2)
+
+Vout_min = 0.596 × (10 + 4.7 + 100) / (10 + 4.7) = 4.65 V
+Vout_max = 0.596 × ( 0 + 4.7 + 100) / ( 0 + 4.7) = 13.28 V
+</code></pre></div>
+<p>This is the voltage the solenoids receive once the current limiter is active (see below).</p>
+<p><strong>Enable.</strong> The <code>EN</code> pin of U1 is driven by ESP32 IO3 (<code>SOLENOID_POWER</code>). R22 (100k) pulls it to ground, so:</p>
+<ul>
+<li>IO3 HIGH → regulator on, solenoids powered.</li>
+<li>IO3 LOW → regulator off.</li>
+<li>IO3 floating (ESP32 in reset or unprogrammed) → regulator <strong>off</strong>.</li>
+</ul>
+<p>The firmware drives IO3 LOW at start-up, turns it HIGH when knitting starts, and LOW again after 2 seconds of carriage inactivity (<code>SOLENOID_INACTIVITY_TIMEOUT_MS</code>) so the solenoids do not overheat. <code>Vsol</code> is therefore 0V while the board is idle.</p>
+<h2 id="current-limiter">Current limiter<a class="headerlink" href="#current-limiter" title="Permanent link">&para;</a></h2>
+<h3 id="current-measurement-u2-ina180a1">Current measurement (U2, INA180A1)<a class="headerlink" href="#current-measurement-u2-ina180a1" title="Permanent link">&para;</a></h3>
+<p><code>Vout</code> reaches the solenoids through R3, a 50mΩ shunt resistor. U2 amplifies the voltage across R3 by 20:</p>
+<div class="highlight"><pre><span></span><code>Vsense = 20 × 0.05 Ω × I = 1 V per ampere
+</code></pre></div>
+<p>U2 is powered from the 3.3V rail (decoupled by C2). <code>Vsense</code> goes to ESP32 IO4 and to the comparator. The ESP32-C3 ADC saturates around 2.5V, so <code>Vsense</code> can be read up to about 2.5A.</p>
+<h3 id="comparator-with-hysteresis-u3-tl331">Comparator with hysteresis (U3, TL331)<a class="headerlink" href="#comparator-with-hysteresis-u3-tl331" title="Permanent link">&para;</a></h3>
+<p>U3 compares <code>Vsense</code> (inverting input) against a threshold set with trimmer RV2 (non-inverting input).</p>
+<table>
+<thead>
+<tr>
+<th>Ref</th>
+<th>Value</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R4 + RV2</td>
+<td>220k + 50k trimmer</td>
+<td>Threshold divider from the 3.3V rail</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>100k</td>
+<td>Positive feedback, creates the hysteresis</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>10k</td>
+<td>Pull-up of the open-collector output to 3.3V</td>
+</tr>
+<tr>
+<td>C7</td>
+<td>100nF</td>
+<td>Decoupling of U3 (5V supply)</td>
+</tr>
+<tr>
+<td>Q1</td>
+<td>BSS138</td>
+<td>N-MOSFET between the buck <code>FB</code> node and GND</td>
+</tr>
+</tbody>
+</table>
+<p>The comparator is powered from 5V for input headroom, while its threshold and pull-up use the 3.3V rail.</p>
+<p>The thresholds depend on the RV2 setting. Values computed in <code>threshold_calculator.ods</code>:</p>
+<table>
+<thead>
+<tr>
+<th>RV2 position</th>
+<th>Upper threshold</th>
+<th>Lower threshold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Minimum</td>
+<td>0 A</td>
+<td>0 A</td>
+</tr>
+<tr>
+<td>20 %</td>
+<td>0.38 A</td>
+<td>0.12 A</td>
+</tr>
+<tr>
+<td>40 %</td>
+<td>0.69 A</td>
+<td>0.22 A</td>
+</tr>
+<tr>
+<td>60 %</td>
+<td>0.94 A</td>
+<td>0.31 A</td>
+</tr>
+<tr>
+<td>80 %</td>
+<td>1.15 A</td>
+<td>0.39 A</td>
+</tr>
+<tr>
+<td>Maximum</td>
+<td>1.34 A</td>
+<td>0.46 A</td>
+</tr>
+</tbody>
+</table>
+<h3 id="how-the-loop-behaves">How the loop behaves<a class="headerlink" href="#how-the-loop-behaves" title="Permanent link">&para;</a></h3>
+<p>Reading the netlist, the comparator output drives the gate of Q1, and Q1 shorts the buck feedback node to ground when it conducts:</p>
+<ul>
+<li><strong>Current below the lower threshold</strong> → comparator output high → Q1 on → <code>FB</code> held at 0V → the regulator pushes <code>Vout</code> as high as it can, close to the input voltage.</li>
+<li><strong>Current above the upper threshold</strong> → comparator output low → Q1 off → the regulator returns to the voltage set by RV1.</li>
+</ul>
+<p>The solenoids therefore receive the full input voltage while they draw little current, and the reduced RV1 voltage once the total current passes the limit. With an inductive load this keeps the average current between the two thresholds. With no load connected, <code>Vsol</code> sits close to the input voltage whatever the RV1 setting.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This description is deduced from the PCB connections, not from a written specification by the designer. Confirm it with an oscilloscope on <code>Vsol</code> and <code>Vsense</code> before relying on it.</p>
+</div>
+<h3 id="voltage-measurement">Voltage measurement<a class="headerlink" href="#voltage-measurement" title="Permanent link">&para;</a></h3>
+<p>R7 (100k) and R8 (10k) divide <code>Vsol</code> by 11 and feed ESP32 IO1 (<code>Vsol_div</code>). The 16V maximum input gives 1.45V on IO1.</p>
+<p>The current firmware does not read IO1 or IO4.</p>
+<h2 id="microcontroller-and-signal-adaptation">Microcontroller and signal adaptation<a class="headerlink" href="#microcontroller-and-signal-adaptation" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Parts</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Microcontroller</td>
+<td>U4 ESP32-C3-WROOM-02, C8, C9</td>
+<td>Runs the firmware. WiFi and Bluetooth LE are available for wireless knitting.</td>
+</tr>
+<tr>
+<td>Boot and reset</td>
+<td>R9, C10, SW1 (reset), R10, SW2 (boot), R11, R12</td>
+<td>Reset circuit and pull-ups on the strapping pins IO2, IO8, IO9.</td>
+</tr>
+<tr>
+<td>Input level shifters</td>
+<td>U7–U10 74LVC1G17, R17–R20</td>
+<td>Convert the 5V carriage signals to 3.3V. R17–R20 (47k) pull the carriage lines up to 5V.</td>
+</tr>
+<tr>
+<td>Output level shifter</td>
+<td>U11 74AHCT1G125, R21</td>
+<td>Converts the 3.3V <code>DOB</code> output to 5V. R21 holds <code>DOB</code> low while the ESP32 is in reset.</td>
+</tr>
+</tbody>
+</table>
+<p>The 74LVC1G17 are Schmitt-trigger buffers powered from 3.3V with 5V-tolerant inputs: their hysteresis cleans up slow or noisy edges on the carriage cable, which matters most for the <code>CCP</code> needle clock. The 74AHCT1G125 is powered from 5V and has TTL input thresholds, so it accepts the 3.3V output of the ESP32.</p>
+<h3 id="esp32-c3-pin-mapping">ESP32-C3 pin mapping<a class="headerlink" href="#esp32-c3-pin-mapping" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>GPIO</th>
+<th>Net</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IO0</td>
+<td>CCP_3V3</td>
+<td>Carriage Clock Pulse</td>
+</tr>
+<tr>
+<td>IO1</td>
+<td>Vsol_div</td>
+<td>Solenoid voltage ÷ 11 (ADC)</td>
+</tr>
+<tr>
+<td>IO2</td>
+<td>—</td>
+<td>Strapping pin, pulled up</td>
+</tr>
+<tr>
+<td>IO3</td>
+<td>EN</td>
+<td>Solenoid buck enable (<code>SOLENOID_POWER</code>)</td>
+</tr>
+<tr>
+<td>IO4</td>
+<td>Vsense</td>
+<td>Solenoid current, 1 V/A (ADC)</td>
+</tr>
+<tr>
+<td>IO5</td>
+<td>—</td>
+<td>Free</td>
+</tr>
+<tr>
+<td>IO6</td>
+<td>KSL_3V3</td>
+<td>Point CAM detection</td>
+</tr>
+<tr>
+<td>IO7</td>
+<td>ND1_3V3</td>
+<td>Needle 1 (not used by the firmware)</td>
+</tr>
+<tr>
+<td>IO8</td>
+<td>—</td>
+<td>Strapping pin, pulled up</td>
+</tr>
+<tr>
+<td>IO9</td>
+<td>BOOT</td>
+<td>Boot button</td>
+</tr>
+<tr>
+<td>IO10</td>
+<td>DOB_3V3</td>
+<td>Needle selection data</td>
+</tr>
+<tr>
+<td>IO18 / IO19</td>
+<td>USB_D- / USB_D+</td>
+<td>USB</td>
+</tr>
+<tr>
+<td>IO20</td>
+<td>HOK_3V3</td>
+<td>Carriage direction</td>
+</tr>
+<tr>
+<td>IO21</td>
+<td>—</td>
+<td>Free (UART0 TX, prints the boot log)</td>
+</tr>
+</tbody>
+</table>
+<p>The pins are assigned so that each signal leaves the module on the side where its destination sits on the PCB. IO20 is also the UART0 RX pin; this does not matter because the firmware uses the native USB port and the board is flashed over USB.</p>
+<p>The firmware selects these pins automatically when built for the ESP32:</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>task<span class="w"> </span>build<span class="w"> </span>-e<span class="w"> </span>esp32c3
+</code></pre></div>
+<h3 id="flashing">Flashing<a class="headerlink" href="#flashing" title="Permanent link">&para;</a></h3>
+<p>The board is flashed over USB-C. If the firmware does not start the USB port (for example after a crash), hold <strong>BOOT</strong> (SW2), press and release <strong>RESET</strong> (SW1), then release BOOT: the ESP32 starts its ROM bootloader, which always appears on USB.</p>
+<h2 id="bill-of-materials">Bill of materials<a class="headerlink" href="#bill-of-materials" title="Permanent link">&para;</a></h2>
+<p>Assembled parts for v0.5 (JLCPCB/LCSC part numbers), from <code>production/bom.csv</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Ref</th>
+<th>Value</th>
+<th>Package</th>
+<th>LCSC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1, C8, C11, C14, C15</td>
+<td>10µF</td>
+<td>0805</td>
+<td>C15850</td>
+</tr>
+<tr>
+<td>C2, C7, C9, C16, C17, C18</td>
+<td>100nF</td>
+<td>0603</td>
+<td>C14663</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>47µF electrolytic</td>
+<td>5×5.9mm</td>
+<td>C4747958</td>
+</tr>
+<tr>
+<td>C4, C12</td>
+<td>100nF</td>
+<td>0805</td>
+<td>C49678</td>
+</tr>
+<tr>
+<td>C5, C13</td>
+<td>47µF 25V</td>
+<td>1210</td>
+<td>C7432791</td>
+</tr>
+<tr>
+<td>C10</td>
+<td>1µF</td>
+<td>0603</td>
+<td>C15849</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>SMAJ18A</td>
+<td>SMA</td>
+<td>C908771</td>
+</tr>
+<tr>
+<td>D2, D3</td>
+<td>B5819W</td>
+<td>SOD-123</td>
+<td>C8598</td>
+</tr>
+<tr>
+<td>J1</td>
+<td>USB-C HRO TYPE-C-31-M-12</td>
+<td>SMD</td>
+<td>C165948</td>
+</tr>
+<tr>
+<td>J5</td>
+<td>DIN-704-M10</td>
+<td>Through-hole</td>
+<td>C20611695</td>
+</tr>
+<tr>
+<td>J6</td>
+<td>DC barrel jack</td>
+<td>Through-hole</td>
+<td>C720557</td>
+</tr>
+<tr>
+<td>L1, L2</td>
+<td>10µH</td>
+<td>FXL0518</td>
+<td>C475910</td>
+</tr>
+<tr>
+<td>Q1</td>
+<td>BSS138</td>
+<td>SOT-23</td>
+<td>C7420339</td>
+</tr>
+<tr>
+<td>R1, R5, R7, R21, R22</td>
+<td>100k</td>
+<td>0603</td>
+<td>C25803</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>4.7k</td>
+<td>0603</td>
+<td>C23162</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>50mΩ</td>
+<td>1206</td>
+<td>C5159739</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>220k</td>
+<td>0603</td>
+<td>C22961</td>
+</tr>
+<tr>
+<td>R6, R8, R9, R10, R11, R12, R16</td>
+<td>10k</td>
+<td>0603</td>
+<td>C25804</td>
+</tr>
+<tr>
+<td>R13, R14</td>
+<td>5.1k</td>
+<td>0603</td>
+<td>C23186</td>
+</tr>
+<tr>
+<td>R15</td>
+<td>75k</td>
+<td>0603</td>
+<td>C23242</td>
+</tr>
+<tr>
+<td>R17–R20</td>
+<td>47k</td>
+<td>0603</td>
+<td>C25819</td>
+</tr>
+<tr>
+<td>RV1</td>
+<td>10k trimmer</td>
+<td>Bourns TC33X</td>
+<td>C719176</td>
+</tr>
+<tr>
+<td>RV2</td>
+<td>50k trimmer</td>
+<td>Bourns TC33X</td>
+<td>C913246</td>
+</tr>
+<tr>
+<td>SW1, SW2</td>
+<td>Push button (reset, boot)</td>
+<td>TL3342 footprint</td>
+<td>C318884</td>
+</tr>
+<tr>
+<td>U1, U5</td>
+<td>TPS54202</td>
+<td>SOT-23-6</td>
+<td>C191884</td>
+</tr>
+<tr>
+<td>U2</td>
+<td>INA180A1</td>
+<td>SOT-23-5</td>
+<td>C122228</td>
+</tr>
+<tr>
+<td>U3</td>
+<td>TL331</td>
+<td>SOT-23-5</td>
+<td>C3658524</td>
+</tr>
+<tr>
+<td>U4</td>
+<td>ESP32-C3-WROOM-02-N4</td>
+<td>Module</td>
+<td>C2934560</td>
+</tr>
+<tr>
+<td>U6</td>
+<td>AP2112K-3.3</td>
+<td>SOT-23-5</td>
+<td>C51118</td>
+</tr>
+<tr>
+<td>U7–U10</td>
+<td>74LVC1G17</td>
+<td>SOT-23-5</td>
+<td>C7836</td>
+</tr>
+<tr>
+<td>U11</td>
+<td>74AHCT1G125</td>
+<td>SOT-23-5</td>
+<td>C7484</td>
+</tr>
+</tbody>
+</table>
+<p>Hand-soldered: test socket J7. C6 is not populated.</p>
+<h2 id="design-files">Design files<a class="headerlink" href="#design-files" title="Permanent link">&para;</a></h2>
+<p>All paths are relative to <code>hardware/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ayab-silver-reed-esp32.kicad_sch</code></td>
+<td>Schematic</td>
+</tr>
+<tr>
+<td><code>ayab-silver-reed-esp32.kicad_pcb</code></td>
+<td>PCB layout</td>
+</tr>
+<tr>
+<td><code>ayab-silver-reed-esp32.kicad_dru</code></td>
+<td>JLCPCB design rules</td>
+</tr>
+<tr>
+<td><code>symbols.kicad_sym</code>, <code>footprints/</code></td>
+<td>Project-local symbol and footprints (DIN connector, mounting hole)</td>
+</tr>
+<tr>
+<td><code>3dmodels/</code></td>
+<td>3D models of the DIN connector and trimmers</td>
+</tr>
+<tr>
+<td><code>production/</code></td>
+<td>Gerbers, BOM and placement files generated with the Fabrication Toolkit plugin</td>
+</tr>
+<tr>
+<td><code>datasheets/</code></td>
+<td>TPS54202 and trimmer datasheets</td>
+</tr>
+<tr>
+<td><code>threshold_calculator.ods</code></td>
+<td>Comparator threshold calculation</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>
