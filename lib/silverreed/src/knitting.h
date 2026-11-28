@@ -15,11 +15,15 @@ class KnittingProcess_ {
   Pattern pattern;
   CarriageState previousCarriageState = CarriageState();
 
-  int current_needle_index;
+  // volatile: written from the CCP interrupt when CCP_USE_INTERRUPT is set.
+  volatile int current_needle_index;
   uint8_t start_needle;
   uint8_t end_needle;
   bool is_last_line;
   bool is_start_out_of_pattern;
+  // Set by the CCP interrupt when the carriage leaves the pattern section;
+  // the next line is then requested from knitting_loop().
+  volatile bool line_request_pending = false;
 
   void start_knitting_if_carriage_moves(CarriageState carriage_state);
 
@@ -30,6 +34,8 @@ class KnittingProcess_ {
   KnittingProcess_& operator=(const KnittingProcess_&) = delete;
 
   void knitting_loop();
+  void attach_ccp_interrupt();
+  void on_ccp_rising();
   void reset();
   bool init();
   bool start_knitting(uint8_t start_needle, uint8_t end_needle,
