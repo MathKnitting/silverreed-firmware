@@ -48,6 +48,20 @@ jobs:
       - name: Build firmware for UNO R4 WiFi
         run: uv run task build -e uno_r4_wifi
 
+      - name: Build firmware for ESP32-C3
+        run: uv run task build -e esp32c3
+
+      # Merge the bootloader, partition table and application into a single
+      # image, to be flashed at offset 0x0.
+      - name: Merge ESP32-C3 firmware
+        run: |
+          uv run platformio pkg exec -p tool-esptoolpy -- \
+            esptool.py --chip esp32c3 merge_bin -o firmware-esp32c3.bin \
+            0x0 .pio/build/esp32c3/bootloader.bin \
+            0x8000 .pio/build/esp32c3/partitions.bin \
+            0xe000 ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin \
+            0x10000 .pio/build/esp32c3/firmware.bin
+
       - name: Rename firmware files
         run: |
           cp .pio/build/uno/firmware.hex firmware-uno.hex
@@ -59,6 +73,7 @@ jobs:
           files: |
             firmware-uno.hex
             firmware-uno-r4-wifi.bin
+            firmware-esp32c3.bin
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

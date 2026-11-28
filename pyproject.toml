@@ -21,6 +21,8 @@ dev = [
     "mkdocs-material>=9.5.0",
     "mkdocstrings>=0.26.0",
     "pymdown-extensions>=10.12",
+    # Needed by the PlatformIO tool-esptoolpy post-install script (ESP32).
+    "pip>=26.3",
 ]
 
 [tool.taskipy.tasks]
