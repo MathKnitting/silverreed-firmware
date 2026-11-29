@@ -1,3 +1,10 @@
+## [1.5.1](https://github.com/MathKnitting/silverreed-firmware/compare/v1.5.0...v1.5.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* make writtings bigger on enclosure ([4a6573f](https://github.com/MathKnitting/silverreed-firmware/commit/4a6573f9124b0d0789be4b11a12cf1cf34abb98c))
+
 # [1.5.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.4.4...v1.5.0) (2026-11-29)
 
 
