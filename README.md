@@ -4,6 +4,7 @@
 
 - [Installation](#installation)
 - [Usage](#usage)
+- [Communication videos](#communication-videos)
 - [License](#license)
 
 ## Installation
@@ -88,6 +89,12 @@ uv run task --list
 - `uno_r4_wifi` - Arduino UNO R4 WiFi
 - `simavr` - AVR simulator for testing
 - `native` - Native platform for desktop tests
+
+## Communication videos
+
+The [communication](./communication/README.md) folder contains the source of the
+videos explaining how AYAB works on Silver Reed machines. It is independent from
+the firmware project.
 
 ## License
 

@@ -66,6 +66,8 @@ uv run task --list
 - `uno` - Arduino UNO (default)
 - `unodebug` - Arduino UNO with DEBUG flag enabled
 - `uno_r4_wifi` - Arduino UNO R4 WiFi
+- `esp32c3` - ESP32-C3 board (see docs/hardware/esp32-board.md)
+- `debug_esp32` - ESP32-C3 diagnostic firmware ([src/debug_esp32.cpp](src/debug_esp32.cpp)): no AYAB, knits one needle out of two and prints the CCP needle count of each row on USB
 - `simavr` - AVR simulator for testing
 - `native` - Native platform for desktop tests
 

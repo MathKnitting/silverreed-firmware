@@ -1,0 +1,27 @@
+# Toolchain for the 3D-printed enclosure, managed by mise
+# (https://mise.jdx.dev). Independent from the firmware project.
+#
+#   cd hardware/enclosure
+#   mise trust && mise install
+#   mise run build
+
+[plugins]
+# Third-party plugin, pinned to a reviewed commit. It installs the official
+# snapshots from files.openscad.org and checks their SHA-256.
+openscad = "https://github.com/AgentEnder/mise-openscad#7cdb78a7eceb44986473b39c6b7e1726769c3870"
+
+[tools]
+# Development snapshot: the 2021.01 stable release has no Manifold backend
+openscad = "2026.03.16"
+
+[tasks.build]
+description = "Build tray.stl, lid.stl and cap.stl, in print orientation"
+sources = ["enclosure.scad", "ayab-logo.svg", "mise.toml"]
+outputs = ["tray.stl", "lid.stl", "cap.stl"]
+run = '''
+set -e
+for part in tray lid cap; do
+  openscad --backend Manifold --export-format binstl \
+    -D "part=\"${part}_print\"" -o "$part.stl" enclosure.scad
+done
+'''

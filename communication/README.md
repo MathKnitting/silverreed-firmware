@@ -1,0 +1,79 @@
+# AYAB communication videos
+
+Videos explaining how AYAB works, made with
+[Manim Community](https://www.manim.community/).
+
+This folder is independent from the firmware project: it has its own
+`mise.toml` (Python and uv versions), `pyproject.toml`, `uv.lock` and `.venv`.
+
+## Setup
+
+Manim needs Cairo and Pango to build some of its dependencies. On macOS:
+
+```bash
+brew install cairo pango pkgconf
+```
+
+See the [Manim documentation](https://docs.manim.community/en/stable/installation/uv.html)
+for other systems. LaTeX is not needed: the videos only use plain text.
+
+```bash
+cd communication
+mise trust && mise install
+```
+
+## Rendering
+
+```bash
+mise run preview    # draft, 480p
+mise run render     # final video, 1080p at 60 fps
+mise run sections   # same as render, plus one file per chapter
+
+# Portrait version (9:16), for YouTube Shorts and Instagram
+mise run preview-portrait    # draft, 480x854
+mise run render-portrait     # final video, 1080x1920 at 60 fps
+```
+
+These tasks install the dependencies first. The videos are written to
+`media/videos/silverreed_overview/` and
+`media/videos/silverreed_overview_portrait/`, which are not versioned.
+
+Both versions should last about 40 seconds. Check their duration after changing a text
+or an animation, and leave enough time to read.
+
+## Files
+
+| File | Content |
+|------|---------|
+| `videos/silverreed_overview.py` | AYAB on Silver Reed: the scenes and their text (in English) |
+| `videos/silverreed_overview_portrait.py` | Portrait version: only the layout (positions, sizes, cables) |
+| `videos/drawings.py` | Reusable drawings: machine, board, laptop, AYAB window, motif |
+| `assets/ayab_logo.jpg` | AYAB logo, copied from [ayab-desktop](https://github.com/AllYarnsAreBeautiful/ayab-desktop) |
+| `assets/fonts/` | [Nunito Sans](https://github.com/googlefonts/NunitoSans) (Medium, SemiBold, Bold) and its license, the SIL Open Font License (`OFL.txt`) |
+| `videos/theme.py` | Colors, font, text helpers and logo |
+
+Each chapter of a video is a method of its scene, called in order by `construct`.
+
+The two versions share their chapters, texts and timings: edit them in
+`silverreed_overview.py`, then render and check both. In portrait, keep anything
+important away from the top and the bottom, which the applications cover with
+their own buttons and texts.
+
+## Accuracy
+
+- The board is the ESP32-C3 board of
+  this repository (see [its documentation](../docs/hardware/esp32-board.md)),
+  with its three connectors: DIN (carriage), DC jack (15 – 16 V) and USB-C.
+  The connectors are moved around the board to keep the cables readable.
+- The machine follows the front view in the parts diagram of the Silver Reed
+  manual (rail, carriage with its stitch dial, arm, needle bed, sinker posts, row
+  counter). It is simplified: 41 needles are drawn instead of 200, and the yarn
+  and its tension mast are not shown. The curly cord plugs into a DIN socket
+  on the left of the carriage.
+- The AYAB window is a mock-up, not a screenshot. Its labels are the English
+  (en_US) ones of ayab-desktop, checked against commit
+  [`1610965`](https://github.com/AllYarnsAreBeautiful/ayab-desktop/commit/1610965)
+  (November 2, 2026): update them if the application changes.
+- The video assumes that the firmware is already on the board.
+- The font is loaded from `assets/fonts/`, so nothing needs to be installed. To
+  use another weight, add its file there and to the list in `videos/theme.py`.

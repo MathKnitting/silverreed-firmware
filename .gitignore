@@ -178,3 +178,6 @@ cmake-build-*/
 .python-version
 .vscode/
 .DS_Store
+
+### 3D-printed enclosure (built with `mise run build`)
+hardware/enclosure/*.stl
