@@ -32,11 +32,15 @@ mise run sections   # same as render, plus one file per chapter
 # Portrait version (9:16), for YouTube Shorts and Instagram
 mise run preview-portrait    # draft, 480x854
 mise run render-portrait     # final video, 1080x1920 at 60 fps
+
+# Landscape thumbnail (16:9), 1920x1080
+mise run thumbnail
 ```
 
 These tasks install the dependencies first. The videos are written to
 `media/videos/silverreed_overview/` and
-`media/videos/silverreed_overview_portrait/`, which are not versioned.
+`media/videos/silverreed_overview_portrait/`, and the thumbnail to
+`media/images/silverreed_thumbnail/`. They are not versioned.
 
 Both versions should last about 40 seconds. Check their duration after changing a text
 or an animation, and leave enough time to read.
@@ -47,6 +51,7 @@ or an animation, and leave enough time to read.
 |------|---------|
 | `videos/silverreed_overview.py` | AYAB on Silver Reed: the scenes and their text (in English) |
 | `videos/silverreed_overview_portrait.py` | Portrait version: only the layout (positions, sizes, cables) |
+| `videos/silverreed_thumbnail.py` | Landscape thumbnail of the video |
 | `videos/drawings.py` | Reusable drawings: machine, board, laptop, AYAB window, motif |
 | `assets/ayab_logo.jpg` | AYAB logo, copied from [ayab-desktop](https://github.com/AllYarnsAreBeautiful/ayab-desktop) |
 | `assets/fonts/` | [Nunito Sans](https://github.com/googlefonts/NunitoSans) (Medium, SemiBold, Bold) and its license, the SIL Open Font License (`OFL.txt`) |

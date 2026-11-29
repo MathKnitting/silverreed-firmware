@@ -42,6 +42,11 @@ description = "Final render of the portrait version, for Shorts and Reels (1080x
 depends = ["sync"]
 run = "uv run manim render -qh videos/silverreed_overview_portrait.py SilverReedOverviewPortrait"
 
+[tasks.thumbnail]
+description = "Landscape thumbnail of the video (PNG, 1920x1080)"
+depends = ["sync"]
+run = "uv run manim render -qh -s --format png -o silverreed_thumbnail videos/silverreed_thumbnail.py SilverReedThumbnail"
+
 [tasks.sections]
 description = "Final render of the Silver Reed video, plus one file per chapter"
 depends = ["sync"]
