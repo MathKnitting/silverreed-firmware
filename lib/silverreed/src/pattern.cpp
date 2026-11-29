@@ -1,3 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Portions adapted from AYAB's knitter.cpp.
+// Modified for Silver Reed since 2025.
+//
+// Original Work Copyright 2013-2015 Christian Obersteiner, Andreas Müller
+// Modified Work Copyright 2020-3 Sturla Lange, Tom Price
+// http://ayab-knitting.com
+// See NOTICE.md for details.
+
 #include "pattern.h"
 
 #include "Arduino.h"

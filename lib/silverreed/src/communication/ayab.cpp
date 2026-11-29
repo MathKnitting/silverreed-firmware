@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Portions adapted from AYAB's com.cpp, modified for Silver Reed since 2025:
+// Original Work Copyright 2013 Christian Obersteiner, Andreas Müller
+// Modified Work Copyright 2020-3 Sturla Lange, Tom Price
+// http://ayab-knitting.com
+// See NOTICE.md for details.
+
 /**
  * @file ayab.cpp
  * @brief Implementation of the Ayab communication protocol.
@@ -301,6 +309,15 @@ void Ayab_::sendIndState(CarriageDirection direction) {
 }
 
 uint8_t Ayab_::CRC8(const uint8_t* buffer, size_t len) const {
+  /**
+   * Calculate the CRC8 of a buffer.
+   *
+   * From AYAB, based on
+   * https://www.leonardomiliani.com/en/2013/un-semplice-crc8-per-arduino/
+   *
+   * CRC-8 - based on the CRC8 formulas by Dallas/Maxim
+   * code released under the terms of the GNU GPL 3.0 license
+   */
   uint8_t crc = 0x00U;
 
   while (len--) {

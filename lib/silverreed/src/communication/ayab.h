@@ -1,3 +1,11 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Portions adapted from AYAB's com.h, modified for Silver Reed since 2025:
+// Original Work Copyright 2013 Christian Obersteiner, Andreas Müller
+// Modified Work Copyright 2020 Sturla Lange, Tom Price
+// http://ayab-knitting.com
+// See NOTICE.md for details.
+
 #ifndef AYAB_H_
 #define AYAB_H_
 

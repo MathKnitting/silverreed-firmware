@@ -57,4 +57,4 @@ Contributions welcome! Report issues or submit PRs on [GitHub](https://github.co
 
 ## License
 
-MIT License - see [LICENSE](reference/license.md)
+GPL-3.0-or-later - see [LICENSE](https://github.com/MathKnitting/silverreed-firmware/blob/main/LICENSE) and [NOTICE](https://github.com/MathKnitting/silverreed-firmware/blob/main/NOTICE.md)
