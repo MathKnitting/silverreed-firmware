@@ -1,3 +1,18 @@
+# [1.5.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.4.4...v1.5.0) (2026-11-29)
+
+
+### Bug Fixes
+
+* enclosure screw head [#58](https://github.com/MathKnitting/silverreed-firmware/issues/58) ([964fcb3](https://github.com/MathKnitting/silverreed-firmware/commit/964fcb3833d0da83707b819ff841bc4110769970))
+* use interrupts for ESP32 CCP ([63a34d4](https://github.com/MathKnitting/silverreed-firmware/commit/63a34d4a08dd226b0be7d8878fffc1bec5832ffc))
+
+
+### Features
+
+* add enclosure ([4187ed9](https://github.com/MathKnitting/silverreed-firmware/commit/4187ed923a94a19238ebbe917142599cc5dd7e52))
+* add ESP32 ([f1593b3](https://github.com/MathKnitting/silverreed-firmware/commit/f1593b33120ead5323ce5b377f6e22c1aebf1e31))
+* migrate hardware to ESP32 ([1d9fd92](https://github.com/MathKnitting/silverreed-firmware/commit/1d9fd924b2d3ba55420b4a165213ff8879251c9a))
+
 ## [1.4.4](https://github.com/MathKnitting/silverreed-firmware/compare/v1.4.3...v1.4.4) (2026-01-22)
 
 
