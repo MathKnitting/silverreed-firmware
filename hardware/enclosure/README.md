@@ -1,7 +1,7 @@
 # 3D-printed enclosure
 
 Enclosure for the AYAB Silver Reed ESP32-C3 board (v0.5): a tray, a lid, and a cap glued on the lid over the DIN socket.
-Outside dimensions: 73.2 × 52.1 × 20.3 mm, 30.1 mm at the DIN cap. The DC jack sticks out 1.85 mm further.
+Outside dimensions: 73.2 × 52.1 × 20.3 mm, 29.3 mm at the DIN cap. The DC jack sticks out 1.85 mm further.
 
 ![Assembled](renders/assembled.png)
 ![Exploded](renders/exploded.png)
@@ -46,7 +46,7 @@ The screws cut their own thread in the plastic. There is no room for heat-set in
 
 ## Check on the first print
 
-- The position of the DIN socket (measured: 21 mm wide, 20 mm high; the cap leaves 1 mm above it), and the DIN plug: an overmould wider than the opening won't go in.
+- The position of the DIN socket (measured: 21 mm wide, 20 mm high; the cap leaves 0.2 mm above it), and the DIN plug: an overmould wider than the opening won't go in.
 - The USB-C plug clicks in fully. The model on the board is a GCT USB4105, close to the HRO connector that is fitted.
 - The jack fits its slot. Its model is KiCad's generic barrel jack.
 - The temperature after a long knitting session: airflow and heat have not been tested.

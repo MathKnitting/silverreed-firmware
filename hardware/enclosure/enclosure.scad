@@ -24,8 +24,8 @@ z_floor = -3.5;  // the longest pin reaches -2.31
 z_joint = 3.3;   // centre of the USB-C shell
 z_ceil = 12.8;   // the DC jack reaches 12.3
 z_top = 14.8;
-z_cap_ceil = 22.6;  // the DIN measures 20 mm above the PCB: 21.6 (3D model: 21.24)
-z_cap_top = 24.6;
+z_cap_ceil = 21.8;  // the DIN measures 20 mm above the PCB: 21.6 (3D model: 21.24)
+z_cap_top = 23.8;
 r_out = 3;
 r_in = 0.5;  // the PCB corners are square
 joint_gap = 0.15;  // the walls don't touch: the screws clamp the PCB
@@ -202,8 +202,9 @@ module lips() {
     lip(ix1, 50, ix1, 64, -1, 0);     // DIN side
 }
 
+// Thickened: the bold strokes alone are too thin for a 0.4 mm nozzle
 module label(s, size)
-    text(s, size = size, font = "Liberation Sans:style=Bold",
+    offset(delta = 0.1) text(s, size = size, font = "Liberation Sans:style=Bold",
          halign = "center", valign = "center");
 
 // Engrave a 2D shape in the jack side or in the USB side, readable from outside
@@ -216,10 +217,10 @@ module on_usb_side(x, z)
 // Standard polarity symbol, centre positive: (-)--C o--(+)
 // J6: pad 1 (centre pin) is +15V, pad 2 (sleeve) is GND.
 module centre_positive() {
-    t = 0.5;     // stroke
-    d = 3.6;     // circles
-    pitch = 5.2;
-    a = 0.75;    // half length of the signs
+    t = 0.7;     // stroke
+    d = 4.6;     // circles
+    pitch = 6.2;
+    a = 0.9;     // half length of the signs
     module ring() difference() { circle(d = d); circle(d = d - 2 * t); }
     module bar(x0, x1) translate([x0, -t / 2]) square([x1 - x0, t]);
     // Minus, connected to the sleeve
@@ -231,14 +232,14 @@ module centre_positive() {
         polygon([[0, 0], [d, d * 0.9], [d, -d * 0.9]]);
     }
     // Centre pin, connected to the plus
-    circle(d = 1.3);
+    circle(d = 1.6);
     bar(0, pitch - d / 2 + 0.1);
     translate([pitch, 0]) { ring(); bar(-a, a); rotate(90) bar(-a, a); }
 }
 
 // AYAB logo, from the silkscreen on the back of the board (26.06 x 8.4 mm)
 logo_size = [26.06, 8.4];
-logo_w = 52;
+logo_w = 62;
 
 module logo(cx, cy) {
     k = logo_w / logo_size[0];
@@ -279,9 +280,9 @@ module lid() {
 
         // Centred on the width, between the USB side and the cap
         logo((ox0 + ox1) / 2, (oy0 + cap_y - wall) / 2);
-        on_jack_side(66, 10.4) label("15-16V", 2.6);
-        on_jack_side(66, 6.6) centre_positive();
-        on_usb_side(usb[0], 10.2) label("USB", 2.6);
+        on_jack_side(66, 11.95) label("15-16V", 3.6);
+        on_jack_side(66, 6.7) centre_positive();
+        on_usb_side(usb[0], 11.05) label("USB", 4);
     }
 }
 
