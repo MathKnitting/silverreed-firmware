@@ -1,0 +1,48 @@
+# Toolchain for the AYAB communication videos, managed by mise
+# (https://mise.jdx.dev). Independent from the firmware project: it has its
+# own Python, its own uv project and its own virtual environment.
+#
+#   cd communication
+#   mise trust && mise install
+#   mise run preview
+
+[tools]
+python = "3.13"
+uv = "0.13.8"
+
+[env]
+# Make uv use the Python provided by mise instead of downloading its own
+UV_PYTHON_PREFERENCE = "only-system"
+UV_PYTHON_DOWNLOADS = "never"
+# Never reuse the virtual environment of the firmware project
+UV_PROJECT_ENVIRONMENT = "{{config_root}}/.venv"
+_.python.venv = { path = "{{config_root}}/.venv", create = false }
+
+[tasks.sync]
+description = "Create/update communication/.venv from uv.lock"
+run = "uv sync --locked"
+
+[tasks.preview]
+description = "Quick low-quality render of the Silver Reed video (480p15)"
+depends = ["sync"]
+run = "uv run manim render -ql videos/silverreed_overview.py SilverReedOverview"
+
+[tasks.render]
+description = "Final render of the Silver Reed video (1080p60)"
+depends = ["sync"]
+run = "uv run manim render -qh videos/silverreed_overview.py SilverReedOverview"
+
+[tasks.preview-portrait]
+description = "Quick low-quality render of the portrait version (480x854, 15 fps)"
+depends = ["sync"]
+run = "uv run manim render -ql videos/silverreed_overview_portrait.py SilverReedOverviewPortrait"
+
+[tasks.render-portrait]
+description = "Final render of the portrait version, for Shorts and Reels (1080x1920, 60 fps)"
+depends = ["sync"]
+run = "uv run manim render -qh videos/silverreed_overview_portrait.py SilverReedOverviewPortrait"
+
+[tasks.sections]
+description = "Final render of the Silver Reed video, plus one file per chapter"
+depends = ["sync"]
+run = "uv run manim render -qh --save_sections videos/silverreed_overview.py SilverReedOverview"

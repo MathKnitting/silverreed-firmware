@@ -1,0 +1,14 @@
+[project]
+name = "ayab-communication"
+version = "0.0.0"
+description = "Videos explaining how AYAB works, made with Manim"
+requires-python = "==3.13.*"
+dependencies = [
+    "manim==0.22.1",
+    # Installed by manim, and used directly to load the font
+    "manimpango",
+]
+
+[tool.uv]
+# Scripts, not a library: do not build/install it into the venv
+package = false
