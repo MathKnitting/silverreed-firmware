@@ -35,8 +35,8 @@ remove the lid to use them. Adjust the trimmers before closing the enclosure.
 
 ## Assembly
 
-Hardware: cyanoacrylate or epoxy glue, and 3 M3 round-head screws (pan or button head), 10 to 16 mm long under the head (12 mm recommended).
-The head recesses are 6.6 mm wide and 2.6 mm deep, for heads up to 6 mm wide and 2.4 mm high. Flanged heads and washers don't fit.
+Hardware: cyanoacrylate or epoxy glue, and 3 M3 round-head screws (pan or button head), 12 mm long under the head (10 to 14 mm works). **Don't use 16 mm screws:** they would push against the top of the lid.
+The head recesses are 6.6 mm wide and 3.2 mm deep, for heads up to 6 mm wide and 3 mm high. Flanged heads and washers don't fit.
 The screws cut their own thread in the plastic. There is no room for heat-set inserts: the MH3 hole is too close to the DIN flange.
 
 1. Unplug everything. Try the cap on the lid, then glue it.

@@ -33,12 +33,13 @@ joint_gap = 0.15;  // the walls don't touch: the screws clamp the PCB
 /* [Screws: M3 round head (pan or button), threaded into the plastic] */
 screw_clear = 3.4;
 screw_head = 6.6;  // heads up to 6 mm wide
-head_depth = 2.6;  // and 2.4 mm high: they sit below the surface
+head_depth = 3.2;  // and 3 mm high: they sit below the surface
 layer = 0.2;       // print layer, for the bridges above the head recess
 screw_pilot = 2.5;
-pilot_depth = 11.8;  // M3x16 at most
+pilot_depth = 11.8;  // M3x12; M3x14 at most (an M3x16 would hit the lid)
 post_d = 7;
 post_base_d = 10;  // thicker around the head recess
+post_base_h = head_depth - (z_floor - z_bottom) + 0.2;
 column_d = 6.6;
 
 /* [Fit] */
@@ -149,8 +150,8 @@ module tray() {
                 kbox(ix0 - 1, iy0 - 1, ix1 + 1, iy1 + 1, z_floor - 1, 1);
                 for (h = holes) kp(h) translate([0, 0, z_floor - e]) {
                     cylinder(d = post_d, h = -z_floor + e);
-                    cylinder(d = post_base_d, h = 0.8);
-                    translate([0, 0, 0.8 - e])
+                    cylinder(d = post_base_d, h = post_base_h);
+                    translate([0, 0, post_base_h - e])
                         cylinder(d1 = post_base_d, d2 = post_d, h = (post_base_d - post_d) / 2);
                 }
             }
