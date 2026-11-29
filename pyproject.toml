@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Open-source firmware for Silverreed knitting machines"
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "MIT" }
+license = { text = "GPL-3.0-or-later" }
 dependencies = [
     "platformio>=6.1.17",
 

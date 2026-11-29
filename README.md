@@ -91,4 +91,6 @@ uv run task --list
 
 ## License
 
-Distributed under the MIT License. See [LICENSE](./LICENSE) for more information.
+Distributed under the GNU General Public License, version 3 or (at your option) any later version
+(`GPL-3.0-or-later`). See [LICENSE](./LICENSE) for the full text and [NOTICE.md](./NOTICE.md) for
+attributions, including code adapted from AYAB.
