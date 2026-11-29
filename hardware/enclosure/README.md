@@ -1,0 +1,79 @@
+# 3D-printed enclosure
+
+Enclosure for the AYAB Silver Reed ESP32-C3 board (v0.5): a tray, a lid, and a cap glued on the lid over the DIN socket.
+Outside dimensions: 73.2 × 52.1 × 20.3 mm, 30.1 mm at the DIN cap. The DC jack sticks out 1.85 mm further.
+
+![Assembled](renders/assembled.png)
+![Exploded](renders/exploded.png)
+![Lid, top view](renders/lid_top.png)
+![Jack side](renders/jack_side.png)
+
+| File | Contents |
+|------|----------|
+| `enclosure.scad` | Parametric OpenSCAD source, in KiCad coordinates |
+| `ayab-logo.svg` | AYAB logo engraved on the lid, extracted from the silkscreen on the back of the board |
+| `mise.toml` | OpenSCAD version and build task |
+| `tray.stl`, `lid.stl`, `cap.stl` | Parts, already in print orientation. Not in git: see [Building the STL files](#building-the-stl-files) |
+
+> **Not printed yet.** The fit was only checked against the 3D model of the board. Print the tray first and try the board in it.
+
+## Openings
+
+- **USB-C**: shell-sized hole, with a 13.4 × 8 mm pocket for the cable overmould.
+- **DC jack**: goes through the wall. The voltage (15-16V) and the polarity (centre positive) are engraved next to it.
+- **DIN socket**: nothing in front of it.
+- **Vents**: some of the ribs on the two long sides go through the lid.
+
+The RESET and BOOT buttons, the RV1 (hold voltage) and RV2 (peak current) trimmers, and the test header J7 are covered:
+remove the lid to use them. Adjust the trimmers before closing the enclosure.
+
+## Printing
+
+- PETG recommended, 0.4 mm nozzle, 0.2 mm layers, 3 walls, 20 % infill.
+- **No supports.** The tray prints with its floor on the bed (with 0.2 mm layers, small bridges close the top of the screw head recesses); the lid and the cap print with their top on the bed.
+- The engravings are on the bed side: use elephant foot compensation, otherwise the small text under the logo may fill in.
+
+## Assembly
+
+Hardware: cyanoacrylate or epoxy glue, and 3 M3 round-head screws (pan or button head), 10 to 16 mm long under the head (12 mm recommended).
+The head recesses are 6.6 mm wide and 2.6 mm deep, for heads up to 6 mm wide and 2.4 mm high. Flanged heads and washers don't fit.
+The screws cut their own thread in the plastic. There is no room for heat-set inserts: the MH3 hole is too close to the DIN flange.
+
+1. Unplug everything. Try the cap on the lid, then glue it.
+2. Lower the board straight down into the tray.
+3. Fit the lid.
+4. Hold the enclosure closed, turn it over, and drive in the screws from below. Stop as soon as they are tight.
+
+## Check on the first print
+
+- The position of the DIN socket (measured: 21 mm wide, 20 mm high; the cap leaves 1 mm above it), and the DIN plug: an overmould wider than the opening won't go in.
+- The USB-C plug clicks in fully. The model on the board is a GCT USB4105, close to the HRO connector that is fitted.
+- The jack fits its slot. Its model is KiCad's generic barrel jack.
+- The temperature after a long knitting session: airflow and heat have not been tested.
+
+## Building the STL files
+
+With [mise](https://mise.jdx.dev) (macOS or Linux x86_64), which installs the right OpenSCAD version:
+
+```shell
+cd hardware/enclosure
+mise trust && mise install
+mise run build
+```
+
+The files are rebuilt only when the sources change; `mise run --force build` rebuilds them anyway.
+
+Any change to the board outline, the mounting holes or the component placement needs a new fit check.
+
+To show the board in the `assembly` and `exploded` views, export it and set `board_stl` to the file's path:
+
+```shell
+kicad-cli pcb export stl --subst-models -o board.stl ../ayab-silver-reed-esp32.kicad_pcb
+```
+
+## Credits
+
+The overall design (low lid with a glued DIN cap, screws from below, knitted-rib texture) is inspired by
+[Jonathan Perret's AYAB-SR-ESP32 enclosure](https://github.com/jonathanperret/ayab-hardware/tree/sr-esp32/ayab-sr-esp32/enclosure)
+(CC-BY-SA 4.0). The OpenSCAD code here was written for this board; none of its files are reused.
+The logo is the [AYAB project](https://ayab-knitting.com)'s.
