@@ -14,6 +14,15 @@
  * At the end of each row, a line is printed on the USB serial port (only
  * while the carriage is out of the pattern section):
  *   row=12 dir=TO_RIGHT needles=60
+ *
+ * When the carriage stops after a pass, the start of this pass is printed:
+ *   start hok=0001111111111111 edges_before_ksl=23
+ * - hok: HOK at each of the first CCP rising edges (1 = to left). It shows
+ *   how many needles HOK needs to give the new direction.
+ * - edges_before_ksl: CCP rising edges before the pattern section (-1 if it
+ *   was not reached).
+ * A new pass is only detected after a pause of the carriage: wait for this
+ * line before moving the carriage again.
  * Use "Upload and Monitor" to read it.
  */
 #ifdef DEBUG_ESP32
@@ -36,6 +45,14 @@ volatile int row_needles = 0;
 volatile bool row_hok = false;
 unsigned long row_number = 0;
 
+// Start of the pass, written by the interrupt, read by loop().
+const unsigned long PASS_PAUSE_MS = 1000;
+const int TRACE_LEN = 16;
+volatile bool trace_hok[TRACE_LEN];
+volatile int trace_edges = 0;
+volatile int edges_before_ksl = -1;
+volatile bool trace_pending = false;
+
 void set_solenoid_power(bool on) {
   if (solenoid_powered == on) return;
   solenoid_powered = on;
@@ -48,12 +65,30 @@ void manage_solenoid_power() {
   set_solenoid_power(now - last_movement_ms < SOLENOID_INACTIVITY_TIMEOUT_MS);
 }
 
+void IRAM_ATTR trace_pass_start(unsigned long now, bool ksl) {
+  /*
+   * Record HOK at the first CCP rising edges of a pass.
+   */
+  if (now - last_movement_ms >= PASS_PAUSE_MS) {
+    trace_edges = 0;
+    edges_before_ksl = -1;
+    trace_pending = true;
+  }
+  if (ksl == HIGH && edges_before_ksl < 0) edges_before_ksl = trace_edges;
+  if (trace_edges < TRACE_LEN) {
+    trace_hok[trace_edges] = digitalRead(PinsCorrespondance::HOK);
+  }
+  trace_edges = trace_edges + 1;
+}
+
 void IRAM_ATTR on_ccp_rising() {
   /*
    * Called on each CCP rising edge (start of a needle).
    */
-  last_movement_ms = millis();
+  unsigned long now = millis();
   bool ksl = digitalRead(PinsCorrespondance::KSL);
+  trace_pass_start(now, ksl);
+  last_movement_ms = now;
 
   if (ksl == HIGH) {
     needle_index = needle_index + 1;
@@ -84,6 +119,20 @@ void report_row() {
   Serial.println(row_needles);
 }
 
+void report_pass_start() {
+  // Only print once the carriage is stopped, out of the pattern section.
+  if (!trace_pending || needle_index != CARRIAGE_OFF_PATTERN) return;
+  if (millis() - last_movement_ms < PASS_PAUSE_MS) return;
+  trace_pending = false;
+
+  Serial.print("start hok=");
+  for (int i = 0; i < trace_edges && i < TRACE_LEN; i++) {
+    Serial.print(trace_hok[i] ? '1' : '0');
+  }
+  Serial.print(" edges_before_ksl=");
+  Serial.println(edges_before_ksl);
+}
+
 }  // namespace
 
 void setup() {
@@ -112,6 +161,7 @@ void setup() {
 void loop() {
   manage_solenoid_power();
   report_row();
+  report_pass_start();
 }
 
 #endif  // DEBUG_ESP32

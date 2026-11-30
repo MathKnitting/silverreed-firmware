@@ -1,10 +1,10 @@
 # 3D-printed enclosure
 
-Enclosure for the AYAB Silver Reed ESP32-C3 board: a tray, a lid, and a cap glued on the lid over the DIN socket.
+Enclosure for the AYAB Silver Reed ESP32-C3 board (v0.6): a tray, a lid, and a cap glued on the lid over the DIN socket.
 Outside dimensions: 73.2 × 52.1 × 20.7 mm, 30.7 mm at the DIN cap. The DC jack sticks out 0.85 mm further.
 
-This version is for boards made **after v0.5**, with the SMD DC jack. For a v0.5 board (through-hole jack), use the files from commit `5db5d04`.
-**Print the tray, the lid and the cap from the same version:** the lid is 0.4 mm higher than before, and the cap 0.4 mm shorter.
+This version is for **v0.6** boards, with the SMD DC jack. For a v0.5 board (through-hole jack, DIN-704-M10 only), use the files from the [`v1.5.1` tag](https://github.com/MathKnitting/silverreed-firmware/tree/v1.5.1/hardware/enclosure).
+**Print the tray, the lid and the cap from the same version:** the heights of the lid and the cap differ between versions.
 
 ![Assembled](renders/assembled.png)
 ![Exploded](renders/exploded.png)

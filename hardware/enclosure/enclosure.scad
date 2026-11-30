@@ -1,4 +1,4 @@
-// 3D-printed enclosure for the AYAB Silver Reed ESP32-C3 board (after v0.5, SMD DC jack).
+// 3D-printed enclosure for the AYAB Silver Reed ESP32-C3 board (v0.6, SMD DC jack).
 //
 // Frame: X = KiCad x, Y = -KiCad y, Z = 0 at the underside of the PCB.
 // Positions are written in KiCad coordinates and converted by kp() / kbox(),

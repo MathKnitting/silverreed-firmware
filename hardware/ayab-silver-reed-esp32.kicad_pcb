@@ -9,8 +9,8 @@
 	(paper "A4")
 	(title_block
 		(title "AYAB Silver Reed ESP32-C3 board")
-		(date "2026-11-16")
-		(rev "v0.5")
+		(date "2026-11-30")
+		(rev "v0.6")
 	)
 	(layers
 		(0 "F.Cu" signal)
@@ -17268,6 +17268,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -17279,6 +17280,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -17290,6 +17292,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -70244,7 +70247,7 @@
 			)
 		)
 	)
-	(gr_text "v0.5"
+	(gr_text "v0.6"
 		(at 104 66.75 0)
 		(layer "F.SilkS" knockout)
 		(uuid "6254c847-3202-4480-9562-fc9f9c785922")

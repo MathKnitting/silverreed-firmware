@@ -5,7 +5,7 @@ This page documents the **AYAB Silver Reed ESP32-C3 board**, the interface board
 The KiCad project lives in [`hardware/`](https://github.com/MathKnitting/silverreed-firmware/tree/main/hardware) (KiCad 10 file format).
 
 !!! warning "Status: bring-up in progress"
-    The schematic (v0.5) passes the KiCad electrical rules check, and the PCB passes the design-rule and connectivity checks. The first v0.5 boards have been assembled by JLCPCB and are being tested. The routing was produced by an autorouter and has not been reviewed by hand.
+    The current design is v0.6. Its schematic passes the KiCad electrical rules check, and its PCB passes the design-rule and connectivity checks. **No v0.6 board has been made or tested yet.** The first v0.5 boards have been assembled by JLCPCB and are being tested. v0.6 has the same circuit; it changes the footprints of the carriage connector (J5) and the DC jack (J6), and part of the placement and routing. The routing was produced by an autorouter and has not been reviewed by hand.
 
 !!! note "History"
     The solenoid supply and the current limiter come from the earlier Arduino UNO shield (v0.4). The shield design was removed from the repository; it remains available in the git history.
@@ -61,7 +61,7 @@ The signals go through level shifters, described below.
 
 #### Choosing the connector
 
-The HOOYA DIN-704-M10 is often out of stock ([#71](https://github.com/MathKnitting/silverreed-firmware/issues/71)). On boards made **after v0.5**, J5 accepts either of these connectors. Fit only one. **v0.5 boards only accept the DIN-704-M10.**
+The HOOYA DIN-704-M10 is often out of stock ([#71](https://github.com/MathKnitting/silverreed-firmware/issues/71)). On **v0.6** boards, J5 accepts either of these connectors. Fit only one. **v0.5 boards only accept the DIN-704-M10.**
 
 | | HOOYA DIN-704-M10 | Same Sky (formerly CUI) SDS-70J |
 |---|---|---|
@@ -85,7 +85,7 @@ The fit of both connectors in the dual footprint has not been tested. Before ord
 
 Main power input, net `+15V`. Protected by a TVS diode (D1, SMAJ18A, 18V stand-off), so the input must stay at or below about 16V.
 
-v0.5 boards use a through-hole jack (LCSC C720557). On boards made **after v0.5**, J6 is surface-mounted, which makes it easier to solder. Its footprint, `BarrelJack_SMD_SameSky-PJ-002AH-SMT_XKB-DC-005-SMT`, accepts any of these jacks, which take the same plug as before (2.0 mm centre pin):
+v0.5 boards use a through-hole jack (LCSC C720557). On **v0.6** boards, J6 is surface-mounted, which makes it easier to solder. Its footprint, `BarrelJack_SMD_SameSky-PJ-002AH-SMT_XKB-DC-005-SMT`, accepts any of these jacks, which take the same plug as before (2.0 mm centre pin):
 
 | Jack | Source | Rating |
 |---|---|---|
@@ -111,7 +111,7 @@ Connected to the native USB port of the ESP32-C3 (IO18 = D−, IO19 = D+). There
 
 ### J7 — Test header (1×8 socket)
 
-Mirror of the carriage connector for probing or for wiring a carriage without the DIN plug. After v0.5, J7 can be left empty or removed: no signal passes through its pads to reach another part. On v0.5, ND1, KSL, DOB, CCP, HOK and +5V change layers through the plated holes of J7, so damaging one can break the connection.
+Mirror of the carriage connector for probing or for wiring a carriage without the DIN plug. On v0.6, J7 can be left empty or removed: no signal passes through its pads to reach another part. On v0.5, ND1, KSL, DOB, CCP, HOK and +5V change layers through the plated holes of J7, so damaging one can break the connection.
 
 | J7 pin | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |--------|---|---|---|---|---|---|---|---|
@@ -285,7 +285,10 @@ Parts can be moved to align them or make room for text, but **in small steps**: 
 
 ## Bill of materials
 
-Assembled parts for v0.5 (JLCPCB/LCSC part numbers), from `production/bom.csv`:
+Assembled parts for v0.6 (JLCPCB/LCSC part numbers). The only different part on v0.5 is J6: a through-hole jack, C720557.
+
+!!! warning "Production files are still v0.5"
+    The files in `production/` have not been regenerated for v0.6. Do not use them to order v0.6 boards.
 
 | Ref | Value | Package | LCSC |
 |-----|-------|---------|------|
@@ -298,8 +301,8 @@ Assembled parts for v0.5 (JLCPCB/LCSC part numbers), from `production/bom.csv`:
 | D1 | SMAJ18A | SMA | C908771 |
 | D2, D3 | B5819W | SOD-123 | C8598 |
 | J1 | USB-C HRO TYPE-C-31-M-12 | SMD | C165948 |
-| J5 | DIN-704-M10 ([alternative after v0.5](#choosing-the-connector)) | Through-hole | C20611695 |
-| J6 | DC barrel jack ([SMD after v0.5](#j6-dc-barrel-jack)) | Through-hole | C720557 |
+| J5 | DIN-704-M10 ([alternative](#choosing-the-connector)) | Through-hole | C20611695 |
+| J6 | XKB DC-005-5A-2.0-SMT ([alternatives](#j6-dc-barrel-jack)) | SMD | C319134 |
 | L1, L2 | 10µH | FXL0518 | C475910 |
 | Q1 | BSS138 | SOT-23 | C7420339 |
 | R1, R5, R7, R21, R22 | 100k | 0603 | C25803 |
@@ -334,6 +337,6 @@ All paths are relative to `hardware/`.
 | `ayab-silver-reed-esp32.kicad_dru` | JLCPCB design rules |
 | `symbols.kicad_sym`, `footprints/` | Project-local symbol and footprints (DIN connector, DC jack, mounting hole) |
 | `3dmodels/` | 3D models of the DIN connector, DC jack and trimmers |
-| `production/` | Gerbers, BOM and placement files generated with the Fabrication Toolkit plugin |
+| `production/` | Gerbers, BOM and placement files generated with the Fabrication Toolkit plugin (still v0.5) |
 | `datasheets/` | TPS54202 and trimmer datasheets |
 | `threshold_calculator.ods` | Comparator threshold calculation |
