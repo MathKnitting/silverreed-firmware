@@ -153,6 +153,14 @@ The project enforces Google C++ style via:
 
 Pre-commit hooks run automatically on commit. Run manually with `uv run task lint`.
 
+## PCB Silkscreen and Placement
+
+Any change to the PCB ([hardware/ayab-silver-reed-esp32.kicad_pcb](hardware/ayab-silver-reed-esp32.kicad_pcb)) must follow the "Silkscreen rules" section of [docs/hardware/esp32-board.md](docs/hardware/esp32-board.md#silkscreen-rules). In short: every part shows its reference and never its value; text is 1 mm high, 0.8 mm wide and 0.15 mm thick; it sits right beside its part, never under a part or over a via hole; it is horizontal, or rotated by 90° if there is no room. If it still does not fit, either move a part, track or via by following the placement rules below, or use the clearest position and document the exception.
+
+Parts can be moved to align them or make room for text, but in small steps: one small area at a time, reviewed by the user before starting on another one. When moving parts or vias, follow the "Placement rules" section of [the same page](docs/hardware/esp32-board.md#placement-rules). In short: never move power supply parts (around U1 and U5) away from their regulator, and never add a via hole in an SMD pad. The DRC checks neither, so compare the distances and check the pads before installing a change.
+
+Close KiCad before editing its files with a script, otherwise saving in KiCad can overwrite the changes. After a scripted edit, check that no pad or existing via has changed net: KiCad can silently reassign a via touched by a new track. If copper, parts or vias changed, refill the zones. Always run `kicad-cli pcb drc`.
+
 ## Firmware Versioning
 
 The firmware version is automatically managed through git tags and injected at build time:

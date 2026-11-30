@@ -238,6 +238,31 @@ uv run task build -e esp32c3
 
 The board is flashed over USB-C. If the firmware does not start the USB port (for example after a crash), hold **BOOT** (SW2), press and release **RESET** (SW1), then release BOOT: the ESP32 starts its ROM bootloader, which always appears on USB.
 
+## Silkscreen rules
+
+The board must be easy to solder by hand: each part is identified on the board by its reference, and its value is in the [bill of materials](#bill-of-materials). Apply these rules whenever a part is added, moved or renamed.
+
+1. **Every part shows its reference** (`R12`, `C3`, `U5`...) on `F.Silkscreen`. Mounting holes and logos do not. Part values are never printed. Functional labels (RESET, BOOT, the J7 signals, Hold Voltage...) are added to the reference and do not replace it.
+2. **One text format for references:** height 1 mm, width 0.8 mm, thickness 0.15 mm. Do not shrink the text to make it fit: 1 mm high and 0.15 mm thick are the JLCPCB minimums in the `.kicad_dru` file.
+3. **Beside the part, never under it.** The text must stay readable once all the parts are soldered, so it must not be under any part or on any pad. Keep the letters at least 0.1 mm away from via holes as well: a hole can remove part of a letter. Known exceptions: C4 and R17 each overlap a ground via.
+4. **Right next to its part**, and closer to it than to any other part. Never list several references together away from their parts. Known exceptions, where there is no room:
+    - R14 is labelled to the right of R13 and R14, closer to R13. Both are 5.1k, so swapping them has no effect.
+    - J7 is labelled against the edge of its signal legend.
+5. **Horizontal by default.** If no horizontal position works, rotate the text by 90° (read from the right-hand side of the board). No other angle.
+6. **Preferred side:** above, then below, left, right. In a row or column of similar parts, use the same side and angle where possible. Rules 3 and 4 come first. Slide the text along the side if needed.
+7. **Leave at least 0.2 mm between two references**, so that they do not read as one word (`R7R8`).
+8. **If there is no room, try moving the text first.** If that is not enough, a part, track or via can be moved by following the [placement rules](#placement-rules). Otherwise, choose the clearest position and add it to the known exceptions.
+
+After changing only text, check that the tracks, vias, parts and zones have not changed. If anything else changed, refill the zones (`B` in the PCB editor). Then run the DRC. It must report no clearance, connection or silkscreen problem. The DRC does not check that every reference is visible, close to its part, or clear of part bodies and via holes: check this by eye in the 3D viewer, with and without the parts.
+
+## Placement rules
+
+Parts can be moved to align them or make room for text, but **in small steps**: many moves at once are hard to review. The electrical layout comes before the look of the board. The trimmers, connectors, buttons and mounting holes must stay in place: the enclosure depends on their position.
+
+1. **Do not move power supply parts away from their regulator.** This applies to U1 and U5 with their inductors and their input, output and bootstrap capacitors (C1, C4, C5 and L1 for U1; C11, C12, C13 and L2 for U5). Following the layout guidelines in the TPS54202 datasheet (section 7.4.1), keep the input and output capacitors as close to the regulator as possible and the `SW` copper short and wide. After a move, compare the pad-to-pad distances with the previous version: the input capacitor to VIN and GND, and the inductor to SW, must not get longer.
+2. **No new via holes in SMD pads.** Solder can flow into the hole and weaken the joint, especially when soldering by hand. The DRC does not report this: check it by eye after moving a part or a via. Existing cases, all on GND pads: C8, C14, C17, R22, U3, U5 and U6. The thermal vias under U4 are intentional.
+3. **Work in small steps.** Change one small area at a time, and move one part at a time. After each move, refill the zones and run the DRC. If a move causes an error or makes rule 1 or 2 fail, undo it. Review the routing of the area before starting on another one.
+
 ## Bill of materials
 
 Assembled parts for v0.5 (JLCPCB/LCSC part numbers), from `production/bom.csv`:
