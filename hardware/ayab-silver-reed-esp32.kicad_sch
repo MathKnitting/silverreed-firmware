@@ -8432,7 +8432,7 @@
 		)
 		(uuid "7a3a7d7b-7c5c-4ed8-8741-6408eacdcbfb")
 	)
-	(text "Vout = 0.596 * (RV1+R2+R1) / (RV1+R2)\nVout_min = 0.596 * (10+4.7+100) / (10+4.7) = 4.65V\nVout_max = 0.596 * (0+4.7+100) / (0+4.7) = 13.28V"
+	(text "Vout = 0.596 * (R1+R2) / R2\nVout = 0.596 * (100k+10.5k) / 10.5k = 6.27V"
 		(exclude_from_sim no)
 		(at 41.91 147.32 0)
 		(effects
@@ -8535,6 +8535,12 @@
 		(uuid "10b904ad-67e3-440d-845d-9df7a5668531")
 	)
 	(junction
+		(at 210.82 135.89)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d1e9137b-8433-4bba-aff5-331a58dfbde4")
+	)
+	(junction
 		(at 193.04 46.99)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -8599,12 +8605,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "93d77951-536c-40c0-b23d-2fa60ef0aa07")
-	)
-	(junction
-		(at 101.6 137.16)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "93f99410-11c5-40d7-9326-3bb02c92de99")
 	)
 	(junction
 		(at 157.48 135.89)
@@ -8826,16 +8826,6 @@
 	)
 	(wire
 		(pts
-			(xy 105.41 142.24) (xy 105.41 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "317d45a0-5c99-4e52-a500-29beafeddb67")
-	)
-	(wire
-		(pts
 			(xy 171.45 116.84) (xy 168.91 116.84)
 		)
 		(stroke
@@ -8906,7 +8896,7 @@
 	)
 	(wire
 		(pts
-			(xy 215.9 135.89) (xy 214.63 135.89)
+			(xy 215.9 135.89) (xy 210.82 135.89)
 		)
 		(stroke
 			(width 0)
@@ -8936,7 +8926,7 @@
 	)
 	(wire
 		(pts
-			(xy 101.6 137.16) (xy 101.6 138.43)
+			(xy 101.6 137.16) (xy 101.6 146.05)
 		)
 		(stroke
 			(width 0)
@@ -9056,7 +9046,7 @@
 	)
 	(wire
 		(pts
-			(xy 210.82 139.7) (xy 210.82 148.59)
+			(xy 210.82 143.51) (xy 210.82 148.59)
 		)
 		(stroke
 			(width 0)
@@ -9246,7 +9236,7 @@
 	)
 	(wire
 		(pts
-			(xy 210.82 130.81) (xy 210.82 132.08)
+			(xy 210.82 130.81) (xy 210.82 135.89)
 		)
 		(stroke
 			(width 0)
@@ -9373,16 +9363,6 @@
 			(type default)
 		)
 		(uuid "c52778a4-1c84-4358-a155-cf0bc7b273fd")
-	)
-	(wire
-		(pts
-			(xy 105.41 137.16) (xy 101.6 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c69cacec-cebb-4c23-85fa-457b3a770727")
 	)
 	(wire
 		(pts
@@ -15647,168 +15627,6 @@
 		)
 	)
 	(symbol
-		(lib_name "R_Potentiometer_Trim_1")
-		(lib_id "Device:R_Potentiometer_Trim")
-		(at 101.6 142.24 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "5d30194d-8423-4f35-97e0-3b6c76e2edb0")
-		(property "Reference" "RV1"
-			(at 110.49 140.97 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "10k"
-			(at 110.49 143.51 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Potentiometer_SMD:Potentiometer_Bourns_TC33X_Vertical"
-			(at 101.6 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 101.6 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Trim-potentiometer"
-			(at 101.6 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Sim.Device" "R"
-			(at 101.6 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Sim.Type" "POT"
-			(at 101.6 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Sim.Pins" "1=r0 2=wiper 3=r1"
-			(at 101.6 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 101.6 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Ref" ""
-			(at 101.6 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C719176"
-			(at 101.6 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "FT Rotation Offset" "180"
-			(at 101.6 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d6da5059-4d8f-44d9-99e5-a580e63e7d1f")
-		)
-		(pin "2"
-			(uuid "eeb038c5-11f0-49d7-811c-c2bc4fe27fde")
-		)
-		(pin "3"
-			(uuid "d20721bc-169a-4605-8e5c-e63779c3307b")
-		)
-		(instances
-			(project "ayab-silver-reed-esp32"
-				(path "/e63e39d7-6ac0-4ffd-8aa3-1841a4541b55"
-					(reference "RV1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 179.07 102.87 0)
 		(mirror y)
@@ -16039,7 +15857,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "10.5k"
 			(at 106.68 151.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16126,7 +15944,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23162"
+		(property "LCSC" "C22855"
 			(at 101.6 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -17200,6 +17018,132 @@
 			(project "ayab-silver-reed-esp32"
 				(path "/e63e39d7-6ac0-4ffd-8aa3-1841a4541b55"
 					(reference "R4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 210.82 139.7 0)
+		(mirror y)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e66ad56e-def4-42a0-ae46-b685d841a696")
+		(property "Reference" "R23"
+			(at 213.36 138.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "40.2k"
+			(at 213.36 140.97 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 212.598 139.7 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 210.82 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 210.82 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 210.82 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Ref" ""
+			(at 210.82 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 210.82 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C12447"
+			(at 210.82 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7bea086f-3333-43ff-9dc8-74e41bf6da99")
+		)
+		(pin "2"
+			(uuid "9a11588a-4873-4db5-b7a4-7ddb82047d97")
+		)
+		(instances
+			(project "ayab-silver-reed-esp32"
+				(path "/e63e39d7-6ac0-4ffd-8aa3-1841a4541b55"
+					(reference "R23")
 					(unit 1)
 				)
 			)
@@ -23232,168 +23176,6 @@
 			(project "ayab-silver-reed-esp32"
 				(path "/e63e39d7-6ac0-4ffd-8aa3-1841a4541b55"
 					(reference "U9")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R_Potentiometer_Trim")
-		(at 210.82 135.89 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "f3c85138-6f03-4694-8dcf-fb6595b62dfd")
-		(property "Reference" "RV2"
-			(at 208.28 134.6199 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "50k"
-			(at 208.28 137.1599 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Potentiometer_SMD:Potentiometer_Bourns_TC33X_Vertical"
-			(at 210.82 135.89 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.bourns.com/pdfs/TC33.pdf"
-			(at 210.82 135.89 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Trim-potentiometer"
-			(at 210.82 135.89 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Sim.Device" "R"
-			(at 210.82 135.89 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Sim.Type" "POT"
-			(at 210.82 135.89 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Sim.Pins" "1=r0 2=wiper 3=r1"
-			(at 210.82 135.89 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 210.82 135.89 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Ref" ""
-			(at 210.82 135.89 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C913246"
-			(at 210.82 135.89 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "FT Rotation Offset" "-90"
-			(at 210.82 135.89 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "14c6b061-cbda-41dd-89a5-b72c3554982b")
-		)
-		(pin "3"
-			(uuid "92c2a138-ffdc-433e-a3e3-0380a5431cbd")
-		)
-		(pin "1"
-			(uuid "3b7f84d4-d783-4403-ac72-b37c02c83ff8")
-		)
-		(instances
-			(project "ayab-silver-reed-esp32"
-				(path "/e63e39d7-6ac0-4ffd-8aa3-1841a4541b55"
-					(reference "RV2")
 					(unit 1)
 				)
 			)

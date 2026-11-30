@@ -5,7 +5,7 @@ This page documents the **AYAB Silver Reed ESP32-C3 board**, the interface board
 The KiCad project lives in [`hardware/`](https://github.com/MathKnitting/silverreed-firmware/tree/main/hardware) (KiCad 10 file format).
 
 !!! warning "Status: bring-up in progress"
-    The current design is v0.6. Its schematic passes the KiCad electrical rules check, and its PCB passes the design-rule and connectivity checks. **No v0.6 board has been made or tested yet.** The first v0.5 boards have been assembled by JLCPCB and are being tested. v0.6 has the same circuit; it changes the footprints of the carriage connector (J5) and the DC jack (J6), and part of the placement and routing. The routing was produced by an autorouter and has not been reviewed by hand.
+    The current design is v0.6. Its schematic passes the KiCad electrical rules check, and its PCB passes the design-rule and connectivity checks. **No v0.6 board has been made or tested yet.** The first v0.5 boards have been assembled by JLCPCB and are being tested. v0.6 changes the footprints of the carriage connector (J5) and the DC jack (J6), replaces the two trimmers with fixed resistors, and changes part of the placement and routing. The rest of the circuit is the same. Most of the routing was produced by an autorouter and has not been reviewed by hand.
 
 !!! note "History"
     The solenoid supply and the current limiter come from the earlier Arduino UNO shield (v0.4). The shield design was removed from the repository; it remains available in the git history.
@@ -16,19 +16,19 @@ The board does four things:
 
 1. **Runs the firmware** on an ESP32-C3 module, connected to the computer through its native USB port.
 2. **Adapts the carriage signals** (ND1, KSL, DOB, CCP, HOK) between the 5V carriage and the 3.3V microcontroller.
-3. **Generates the solenoid supply** (`Vsol`) from the DC jack with an adjustable buck regulator that the firmware can switch on and off.
+3. **Generates the solenoid supply** (`Vsol`) from the DC jack with a buck regulator that the firmware can switch on and off.
 4. **Limits the solenoid current** with an analog current-sense and comparator loop, and exposes the voltage and current measurements on two ADC pins.
 
 ```
                  +15V                         Vout          Vsol
 DC jack J6 ──┬────────► TPS54202 buck U1 ──► L1 ──┬── R3 50mΩ ──┬──► DIN pin 6 (solenoids)
              │             ▲   ▲                  │   │     │   │
-        TVS D1, C1, C3     │   └─ FB ◄── R1/RV1/R2│   └─U2──┘   └─ R7/R8 ÷11 ──► IO1 (Vsol_div)
+        TVS D1, C1, C3     │   └─ FB ◄────── R1/R2│   └─U2──┘   └─ R7/R8 ÷11 ──► IO1 (Vsol_div)
              │             │        ▲             │   INA180A1
              │             EN       │ Q1          │     │ Vsense = 1 V/A
              │             │        └──── U3 ◄────┼─────┴──────────────────► IO4 (Vsense)
              │             │           TL331      │
-             │      IO3 (SOLENOID_POWER)    threshold RV2
+             │      IO3 (SOLENOID_POWER)    threshold R4/R23
              │
              └──► TPS54202 buck U5 ──► +5V ──┬──────────────────────────► DIN pin 7 (carriage logic)
                                               └─ D3 ─┐
@@ -125,7 +125,7 @@ Mirror of the carriage connector for probing or for wiring a carriage without th
 | Block | Parts | Role |
 |-------|-------|------|
 | Input protection | D1 SMAJ18A, C3 47µF, C1 10µF | TVS diode, bulk and ceramic input capacitors |
-| Solenoid supply | U1 TPS54202, L1, C4, C5, R1, RV1, R2, R22 | Adjustable buck regulator, switched by the firmware |
+| Solenoid supply | U1 TPS54202, L1, C4, C5, R1, R2, R22 | Buck regulator, switched by the firmware |
 | 5V supply | U5 TPS54202, L2, C11, C12, C13, R15, R16 | Second buck regulator, 15V to 5.07V, always on. Powers the carriage logic. |
 | 3.3V supply | U6 AP2112K-3.3, D2, D3, C14, C15 | Powers the ESP32 from the 5V buck or from USB, whichever is present. |
 
@@ -140,18 +140,20 @@ A synchronous 2A buck converter turns `+15V` into `Vout`.
 | C4 | 100nF | Bootstrap capacitor (BOOT–SW) |
 | C5 | 47µF, 25V | Output capacitor |
 | R1 | 100k | Feedback divider, top |
-| RV1 + R2 | 10k trimmer + 4.7k | Feedback divider, bottom |
+| R2 | 10.5k, 1 % | Feedback divider, bottom |
 
-**Output voltage** is set with trimmer RV1:
+**Output voltage** is set by R1 and R2:
 
 ```
-Vout = 0.596 × (RV1 + R2 + R1) / (RV1 + R2)
-
-Vout_min = 0.596 × (10 + 4.7 + 100) / (10 + 4.7) = 4.65 V
-Vout_max = 0.596 × ( 0 + 4.7 + 100) / ( 0 + 4.7) = 13.28 V
+Vout = 0.596 × (R1 + R2) / R2 = 0.596 × (100 + 10.5) / 10.5 = 6.27 V
 ```
 
 This is the voltage the solenoids receive once the current limiter is active (see below).
+
+!!! note "Fixed values since v0.6"
+    On v0.5, trimmers set this voltage (RV1, 10k, in series with R2, 4.7k) and the current threshold (RV2, 50k, in series with R4). v0.6 replaces them with fixed resistors close to the settings that worked on an **SK840**. These settings were measured with a 15 V input and no carriage connected: RV1 = 5.7k (measured in circuit, so the real value can be up to 6.03k, or 6.15 to 6.33 V) and 1.18 V on the wiper of RV2 (1.18 A).
+
+    The voltage and current were not measured with a carriage, and no other carriage has been tested. A carriage with different solenoids may need other values for R2 and R23. On the first v0.6 board, knit with the SK840, measure the hold voltage and check the temperature of the solenoids before making more boards.
 
 **Enable.** The `EN` pin of U1 is driven by ESP32 IO3 (`SOLENOID_POWER`). R22 (100k) pulls it to ground, so:
 
@@ -175,11 +177,11 @@ U2 is powered from the 3.3V rail (decoupled by C2). `Vsense` goes to ESP32 IO4 a
 
 ### Comparator with hysteresis (U3, TL331)
 
-U3 compares `Vsense` (inverting input) against a threshold set with trimmer RV2 (non-inverting input).
+U3 compares `Vsense` (inverting input) against a threshold set by R4 and R23 (non-inverting input).
 
 | Ref | Value | Role |
 |-----|-------|------|
-| R4 + RV2 | 220k + 50k trimmer | Threshold divider from the 3.3V rail |
+| R4, R23 | 220k, 40.2k (1 %) | Threshold divider from the 3.3V rail |
 | R5 | 100k | Positive feedback, creates the hysteresis |
 | R6 | 10k | Pull-up of the open-collector output to 3.3V |
 | C7 | 100nF | Decoupling of U3 (5V supply) |
@@ -187,25 +189,23 @@ U3 compares `Vsense` (inverting input) against a threshold set with trimmer RV2 
 
 The comparator is powered from 5V for input headroom, while its threshold and pull-up use the 3.3V rail.
 
-The thresholds depend on the RV2 setting. Values computed in `threshold_calculator.ods`:
+Calculated thresholds:
 
-| RV2 position | Upper threshold | Lower threshold |
-|--------------|-----------------|-----------------|
-| Minimum | 0 A | 0 A |
-| 20 % | 0.38 A | 0.12 A |
-| 40 % | 0.69 A | 0.22 A |
-| 60 % | 0.94 A | 0.31 A |
-| 80 % | 1.15 A | 0.39 A |
-| Maximum | 1.34 A | 0.46 A |
+| | Upper threshold | Lower threshold |
+|---|---|---|
+| v0.6 (R4 = 220k, R23 = 40.2k) | 1.17 A | 0.41 A |
+| v0.5, RV2 at 1.18 V (reference) | 1.18 A | 0.40 A |
+
+`threshold_calculator.ods` is set up for the v0.5 trimmer. To calculate the v0.6 thresholds with it, set `Rpot` to 0, `Rtop_fixed` to 220 and `Rbot_fixed` to 40.2. All the rows then give the same result.
 
 ### How the loop behaves
 
 Reading the netlist, the comparator output drives the gate of Q1, and Q1 shorts the buck feedback node to ground when it conducts:
 
 - **Current below the lower threshold** → comparator output high → Q1 on → `FB` held at 0V → the regulator pushes `Vout` as high as it can, close to the input voltage.
-- **Current above the upper threshold** → comparator output low → Q1 off → the regulator returns to the voltage set by RV1.
+- **Current above the upper threshold** → comparator output low → Q1 off → the regulator returns to the voltage set by R1 and R2 (6.27 V).
 
-The solenoids therefore receive the full input voltage while they draw little current, and the reduced RV1 voltage once the total current passes the limit. If the current then falls below the lower threshold, the regulator returns to the higher voltage and the cycle repeats. Otherwise it stays at the RV1 voltage, and RV1 sets the steady current. This is the expected case with a 5 Ω load: even at 4.65 V it draws about 0.93 A, above the highest lower threshold (0.46 A). The upper threshold is not a strict limit: the current may briefly exceed it while C5 discharges. With no load connected, `Vsol` sits close to the input voltage whatever the RV1 setting.
+The solenoids therefore receive the full input voltage while they draw little current, and the reduced voltage (6.27 V) once the total current passes the limit. If the current then falls below the lower threshold, the regulator returns to the higher voltage and the cycle repeats. Otherwise it stays at the reduced voltage, which sets the steady current. This is the expected case with a 5 Ω load: at 6.27 V it draws about 1.25 A, above the lower threshold (0.41 A). With a 15 V input, a total load above about 12.8 Ω never reaches the upper threshold: the solenoids then stay close to the input voltage. The upper threshold is not a strict limit: the current may briefly exceed it while C5 discharges. With no load connected, `Vsol` sits close to the input voltage, so the reduced voltage cannot be measured.
 
 !!! note
     This description is deduced from the PCB connections, not from a written specification by the designer. Confirm it with an oscilloscope on `Vsol` and `Vsense` before relying on it.
@@ -262,7 +262,7 @@ The board is flashed over USB-C. If the firmware does not start the USB port (fo
 
 The board must be easy to solder by hand: each part is identified on the board by its reference, and its value is in the [bill of materials](#bill-of-materials). Apply these rules whenever a part is added, moved or renamed.
 
-1. **Every part shows its reference** (`R12`, `C3`, `U5`...) on `F.Silkscreen`. Mounting holes and logos do not. Part values are never printed. Functional labels (RESET, BOOT, the J7 signals, Hold Voltage...) are added to the reference and do not replace it.
+1. **Every part shows its reference** (`R12`, `C3`, `U5`...) on `F.Silkscreen`. Mounting holes and logos do not. Part values are never printed. Functional labels (RESET, BOOT, the J7 signals...) are added to the reference and do not replace it.
 2. **One text format for references:** height 1 mm, width 0.8 mm, thickness 0.15 mm. Do not shrink the text to make it fit: 1 mm high and 0.15 mm thick are the JLCPCB minimums in the `.kicad_dru` file.
 3. **Beside the part, never under it.** The text must stay readable once all the parts are soldered, so it must not be under any part or on any pad. Keep the letters at least 0.1 mm away from via holes as well: a hole can remove part of a letter. Known exceptions: C4 and R17 each overlap a ground via.
 4. **Right next to its part**, and closer to it than to any other part. Never list several references together away from their parts. Known exceptions, where there is no room:
@@ -277,7 +277,7 @@ After changing only text, check that the tracks, vias, parts and zones have not 
 
 ## Placement rules
 
-Parts can be moved to align them or make room for text, but **in small steps**: many moves at once are hard to review. The electrical layout comes before the look of the board. The trimmers, connectors, buttons and mounting holes must stay in place: the enclosure depends on their position.
+Parts can be moved to align them or make room for text, but **in small steps**: many moves at once are hard to review. The electrical layout comes before the look of the board. The connectors, buttons and mounting holes must stay in place: the enclosure depends on their position.
 
 1. **Do not move power supply parts away from their regulator.** This applies to U1 and U5 with their inductors and their input, output and bootstrap capacitors (C1, C4, C5 and L1 for U1; C11, C12, C13 and L2 for U5). Following the layout guidelines in the TPS54202 datasheet (section 7.4.1), keep the input and output capacitors as close to the regulator as possible and the `SW` copper short and wide. After a move, compare the pad-to-pad distances with the previous version: the input capacitor to VIN and GND, and the inductor to SW, must not get longer.
 2. **No new via holes in SMD pads.** Solder can flow into the hole and weaken the joint, especially when soldering by hand. The DRC does not report this: check it by eye after moving a part or a via. Existing cases, all on GND pads: C8, C14, C17, R22, U3, U5 and U6. The thermal vias under U4 are intentional.
@@ -285,7 +285,7 @@ Parts can be moved to align them or make room for text, but **in small steps**: 
 
 ## Bill of materials
 
-Assembled parts for v0.6 (JLCPCB/LCSC part numbers). The only different part on v0.5 is J6: a through-hole jack, C720557.
+Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J6 is a through-hole jack (C720557), R2 is 4.7k (C23162), there is no R23, and there are two Bourns TC33X trimmers, RV1 (10k, C719176) and RV2 (50k, C913246).
 
 !!! warning "Production files are still v0.5"
     The files in `production/` have not been regenerated for v0.6. Do not use them to order v0.6 boards.
@@ -306,15 +306,14 @@ Assembled parts for v0.6 (JLCPCB/LCSC part numbers). The only different part on 
 | L1, L2 | 10µH | FXL0518 | C475910 |
 | Q1 | BSS138 | SOT-23 | C7420339 |
 | R1, R5, R7, R21, R22 | 100k | 0603 | C25803 |
-| R2 | 4.7k | 0603 | C23162 |
+| R2 | 10.5k 1 % | 0603 | C22855 |
 | R3 | 50mΩ | 1206 | C5159739 |
 | R4 | 220k | 0603 | C22961 |
 | R6, R8, R9, R10, R11, R12, R16 | 10k | 0603 | C25804 |
 | R13, R14 | 5.1k | 0603 | C23186 |
 | R15 | 75k | 0603 | C23242 |
 | R17–R20 | 47k | 0603 | C25819 |
-| RV1 | 10k trimmer | Bourns TC33X | C719176 |
-| RV2 | 50k trimmer | Bourns TC33X | C913246 |
+| R23 | 40.2k 1 % | 0603 | C12447 |
 | SW1, SW2 | Push button (reset, boot) | TL3342 footprint | C318884 |
 | U1, U5 | TPS54202 | SOT-23-6 | C191884 |
 | U2 | INA180A1 | SOT-23-5 | C122228 |
@@ -336,7 +335,7 @@ All paths are relative to `hardware/`.
 | `ayab-silver-reed-esp32.kicad_pcb` | PCB layout |
 | `ayab-silver-reed-esp32.kicad_dru` | JLCPCB design rules |
 | `symbols.kicad_sym`, `footprints/` | Project-local symbol and footprints (DIN connector, DC jack, mounting hole) |
-| `3dmodels/` | 3D models of the DIN connector, DC jack and trimmers |
+| `3dmodels/` | 3D models of the DIN connector, DC jack and trimmers (trimmers: v0.5 only) |
 | `production/` | Gerbers, BOM and placement files generated with the Fabrication Toolkit plugin (still v0.5) |
-| `datasheets/` | TPS54202 and trimmer datasheets |
+| `datasheets/` | TPS54202 and trimmer (v0.5 only) datasheets |
 | `threshold_calculator.ods` | Comparator threshold calculation |

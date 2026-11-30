@@ -27,8 +27,7 @@ This version is for **v0.6** boards, with the SMD DC jack. For a v0.5 board (thr
 - **DIN socket**: nothing in front of it.
 - **Vents**: some of the ribs on the two long sides go through the lid.
 
-The RESET and BOOT buttons, the RV1 (hold voltage) and RV2 (peak current) trimmers, and the test header J7 are covered:
-remove the lid to use them. Adjust the trimmers before closing the enclosure.
+The RESET and BOOT buttons and the test header J7 are covered: remove the lid to use them.
 
 ## Printing
 
