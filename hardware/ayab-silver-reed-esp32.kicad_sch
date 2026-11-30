@@ -5730,7 +5730,7 @@
 					(justify right)
 				)
 			)
-			(property "Footprint" "Locals:DIN-704-M10"
+			(property "Footprint" "Locals:DIN-7_HOOYA-704-M10_SameSky-SDS-70J"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -14638,7 +14638,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Locals:DIN-704-M10"
+		(property "Footprint" "Locals:DIN-7_HOOYA-704-M10_SameSky-SDS-70J"
 			(at 123.19 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -14715,7 +14715,7 @@
 				)
 			)
 		)
-		(property "FT Position Offset" "0,-4.318"
+		(property "FT Position Offset" "0,-4.468"
 			(at 123.19 44.45 90)
 			(hide yes)
 			(show_name no)

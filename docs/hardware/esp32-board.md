@@ -44,7 +44,7 @@ Board: 2 layers, 68.6 × 47.3 mm, SMD parts on the top side, assembled by JLCPCB
 
 ### J5 — Carriage connector (DIN, 7 pins + shield)
 
-Pad numbers are those of the `DIN-704-M10` footprint.
+Pad numbers are the same for both supported connectors (see [Choosing the connector](#choosing-the-connector)).
 
 | J5 pad | Net | Direction (seen from the board) | ESP32 pin | Description |
 |--------|-----|---------------------------------|-----------|-------------|
@@ -59,6 +59,28 @@ Pad numbers are those of the `DIN-704-M10` footprint.
 
 The signals go through level shifters, described below.
 
+#### Choosing the connector
+
+The HOOYA DIN-704-M10 is often out of stock ([#71](https://github.com/MathKnitting/silverreed-firmware/issues/71)). On boards made **after v0.5**, J5 accepts either of these connectors. Fit only one. **v0.5 boards only accept the DIN-704-M10.**
+
+| | HOOYA DIN-704-M10 | Same Sky (formerly CUI) SDS-70J |
+|---|---|---|
+| Order code | LCSC C20611695 | Digi-Key CP-2370-ND |
+| Signal holes | 1.2 mm (pad 2: 1.3 mm, shared) | 1.3 mm |
+| Locating pegs | None | Two, in 2.4 mm unplated holes |
+| Height above the PCB | 20 mm (measured) | 21.1 ± 0.3 mm (datasheet) |
+| Rated current | Not verified | **1 A at 24 V DC**, 2 A at 100 V AC |
+| Datasheet | — | [SDS-J series](https://www.sameskydevices.com/product/resource/sds-j.pdf), page 4 |
+
+Check that the distributor's manufacturer part number is `SDS-70J` before ordering.
+
+- **Footprint:** `DIN-7_HOOYA-704-M10_SameSky-SDS-70J`. Both connectors have the same pinout. Pad 2 is shared; every other signal has one pad per connector, and the shield has two. Pads with the same number are on the same net.
+- **Fitting:** put all the pins of the connector in its own set of holes. The SDS-70J pegs go in the two large holes. The other set of holes stays empty; no signal depends on it.
+- **Assembly files:** the BOM lists the DIN-704-M10. To use the SDS-70J, solder it by hand and leave J5 out of the assembly order. The `FT Position Offset` of J5 (`0,-4.468`) is set for the DIN-704-M10. In the generated `positions.csv`, J5 must be at X = 54.232, Y = 17.2; also check it in the JLCPCB preview.
+- **Enclosure:** the current DIN cap fits both connectors, based on their dimensions. Earlier caps are too low for the SDS-70J.
+
+The fit of both connectors in the dual footprint has not been tested. Before ordering boards, print the footprint at 1:1, try the connector on it, and plug the carriage cable into the connector.
+
 ### J6 — DC barrel jack
 
 Main power input, net `+15V`. Protected by a TVS diode (D1, SMAJ18A, 18V stand-off), so the input must stay at or below about 16V.
@@ -69,7 +91,7 @@ Connected to the native USB port of the ESP32-C3 (IO18 = D−, IO19 = D+). There
 
 ### J7 — Test header (1×8 socket)
 
-Mirror of the carriage connector for probing or for wiring a carriage without the DIN plug.
+Mirror of the carriage connector for probing or for wiring a carriage without the DIN plug. After v0.5, J7 can be left empty or removed: no signal passes through its pads to reach another part. On v0.5, ND1, KSL, DOB, CCP, HOK and +5V change layers through the plated holes of J7, so damaging one can break the connection.
 
 | J7 pin | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |--------|---|---|---|---|---|---|---|---|
@@ -163,7 +185,7 @@ Reading the netlist, the comparator output drives the gate of Q1, and Q1 shorts 
 - **Current below the lower threshold** → comparator output high → Q1 on → `FB` held at 0V → the regulator pushes `Vout` as high as it can, close to the input voltage.
 - **Current above the upper threshold** → comparator output low → Q1 off → the regulator returns to the voltage set by RV1.
 
-The solenoids therefore receive the full input voltage while they draw little current, and the reduced RV1 voltage once the total current passes the limit. With an inductive load this keeps the average current between the two thresholds. With no load connected, `Vsol` sits close to the input voltage whatever the RV1 setting.
+The solenoids therefore receive the full input voltage while they draw little current, and the reduced RV1 voltage once the total current passes the limit. If the current then falls below the lower threshold, the regulator returns to the higher voltage and the cycle repeats. Otherwise it stays at the RV1 voltage, and RV1 sets the steady current. This is the expected case with a 5 Ω load: even at 4.65 V it draws about 0.93 A, above the highest lower threshold (0.46 A). The upper threshold is not a strict limit: the current may briefly exceed it while C5 discharges. With no load connected, `Vsol` sits close to the input voltage whatever the RV1 setting.
 
 !!! note
     This description is deduced from the PCB connections, not from a written specification by the designer. Confirm it with an oscilloscope on `Vsol` and `Vsense` before relying on it.
@@ -231,7 +253,7 @@ Assembled parts for v0.5 (JLCPCB/LCSC part numbers), from `production/bom.csv`:
 | D1 | SMAJ18A | SMA | C908771 |
 | D2, D3 | B5819W | SOD-123 | C8598 |
 | J1 | USB-C HRO TYPE-C-31-M-12 | SMD | C165948 |
-| J5 | DIN-704-M10 | Through-hole | C20611695 |
+| J5 | DIN-704-M10 ([alternative after v0.5](#choosing-the-connector)) | Through-hole | C20611695 |
 | J6 | DC barrel jack | Through-hole | C720557 |
 | L1, L2 | 10µH | FXL0518 | C475910 |
 | Q1 | BSS138 | SOT-23 | C7420339 |

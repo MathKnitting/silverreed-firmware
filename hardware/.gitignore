@@ -1,0 +1,5 @@
+### KiCad
+*.lck
+*-backups/
+fp-info-cache
+.history/

@@ -27,7 +27,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Locals:DIN-704-M10"
+		(property "Footprint" "Locals:DIN-7_HOOYA-704-M10_SameSky-SDS-70J"
 			(at 0 0 0)
 			(effects
 				(font
