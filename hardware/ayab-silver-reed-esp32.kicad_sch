@@ -13680,7 +13680,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7836"
+		(property "LCSC" "C6076"
 			(at 320.04 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -18210,7 +18210,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3658524"
+		(property "LCSC" "C80942"
 			(at 227.33 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -19891,7 +19891,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7836"
+		(property "LCSC" "C6076"
 			(at 320.04 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -20665,7 +20665,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7836"
+		(property "LCSC" "C6076"
 			(at 320.04 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -23146,7 +23146,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7836"
+		(property "LCSC" "C6076"
 			(at 320.04 109.22 0)
 			(hide yes)
 			(show_name no)

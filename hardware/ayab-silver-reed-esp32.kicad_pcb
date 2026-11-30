@@ -10700,7 +10700,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7836"
+		(property "LCSC" "C6076"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -14209,7 +14209,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7836"
+		(property "LCSC" "C6076"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -32849,7 +32849,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3658524"
+		(property "LCSC" "C80942"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -35049,7 +35049,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7836"
+		(property "LCSC" "C6076"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -35462,7 +35462,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7836"
+		(property "LCSC" "C6076"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")

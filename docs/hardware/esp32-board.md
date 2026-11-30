@@ -65,7 +65,7 @@ The HOOYA DIN-704-M10 is often out of stock ([#71](https://github.com/MathKnitti
 
 | | HOOYA DIN-704-M10 | Same Sky (formerly CUI) SDS-70J |
 |---|---|---|
-| Order code | LCSC C20611695 | Digi-Key CP-2370-ND |
+| Order code | LCSC C20611695 | Mouser 490-SDS-70J, Digi-Key CP-2370-ND |
 | Signal holes | 1.2 mm (pad 2: 1.3 mm, shared) | 1.3 mm |
 | Locating pegs | None | Two, in 2.4 mm unplated holes |
 | Height above the PCB | 20 mm (measured) | 21.1 ± 0.3 mm (datasheet) |
@@ -285,10 +285,10 @@ Parts can be moved to align them or make room for text, but **in small steps**: 
 
 ## Bill of materials
 
-Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J6 is a through-hole jack (C720557), R2 is 4.7k (C23162), there is no R23, and there are two Bourns TC33X trimmers, RV1 (10k, C719176) and RV2 (50k, C913246).
+Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J6 is a through-hole jack (C720557), R2 is 4.7k (C23162), there is no R23, U3 is C3658524, U7–U10 are C7836, and there are two Bourns TC33X trimmers, RV1 (10k, C719176) and RV2 (50k, C913246).
 
-!!! warning "Production files are still v0.5"
-    The files in `production/` have not been regenerated for v0.6. Do not use them to order v0.6 boards.
+!!! warning "Use the v0.6 archive"
+    In `production/`, the CSV files, `netlist.ipc` and `AYAB_Silver_Reed_ESP32-C3_board_v0.6.zip` are for v0.6. `AYAB_Silver_Reed_ESP32-C3_board_v0.5.zip` is the previous version: do not use it with these files. No v0.6 board has been made or tested yet: start with a small batch, after the 1:1 fit checks.
 
 | Ref | Value | Package | LCSC |
 |-----|-------|---------|------|
@@ -317,13 +317,30 @@ Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J
 | SW1, SW2 | Push button (reset, boot) | TL3342 footprint | C318884 |
 | U1, U5 | TPS54202 | SOT-23-6 | C191884 |
 | U2 | INA180A1 | SOT-23-5 | C122228 |
-| U3 | TL331 | SOT-23-5 | C3658524 |
+| U3 | TL331 | SOT-23-5 | C80942 |
 | U4 | ESP32-C3-WROOM-02-N4 | Module | C2934560 |
 | U6 | AP2112K-3.3 | SOT-23-5 | C51118 |
-| U7–U10 | 74LVC1G17 | SOT-23-5 | C7836 |
+| U7–U10 | 74LVC1G17 | SOT-23-5 (SOT-753) | C6076 |
 | U11 | 74AHCT1G125 | SOT-23-5 | C7484 |
 
 Hand-soldered: test socket J7. C6 is not populated.
+
+### Ordering the parts
+
+The board can be assembled by JLCPCB or by hand:
+
+- **JLCPCB:** use the part numbers in the table above. They come from the `LCSC` field in KiCad, which is used to generate the production BOM. JLCPCB has its own stock, separate from LCSC: check every line in the quote, especially J5 and U11.
+- **By hand:** [`bom_sourcing.csv`](https://github.com/MathKnitting/silverreed-firmware/blob/main/hardware/bom_sourcing.csv) lists a Mouser part for each line, chosen for the same footprint, and its LCSC code if known. For the Mouser BOM tool, use the `Mouser MPN` and `Quantity` columns (quantities are for one board). Read the notes before replacing a part: some similar part numbers have another gain, pinout, package or saturation current.
+
+!!! warning "U1 and U5: do not swap the Mouser parts"
+    If TPS54202 is not available, `bom_sourcing.csv` uses a different chip for each regulator. Both have the same package and similar names, so solder them one at a time:
+
+    - **U1: TPS54202H.** It has the same current limit as the TPS54202, but it stays off when `EN` is floating. This works on U1, where the ESP32 drives `EN`. On U5, `EN` is not connected: with this chip, there is no 5 V, and the DC jack no longer powers the ESP32.
+    - **U5: TPS54302.** It starts when `EN` is floating. Do not use it on U1: its high-side current limit is 4 to 6 A, instead of 2.5 to 3.9 A.
+
+    This was checked in the datasheets, but not tested on a board. Before connecting a carriage, check that the 5 V supply is between 4.8 and 5.3 V.
+
+No board has been assembled with the Mouser parts yet. When a part changes in KiCad, update `bom_sourcing.csv` too.
 
 ## Design files
 
@@ -336,6 +353,7 @@ All paths are relative to `hardware/`.
 | `ayab-silver-reed-esp32.kicad_dru` | JLCPCB design rules |
 | `symbols.kicad_sym`, `footprints/` | Project-local symbol and footprints (DIN connector, DC jack, mounting hole) |
 | `3dmodels/` | 3D models of the DIN connector, DC jack and trimmers (trimmers: v0.5 only) |
-| `production/` | Gerbers, BOM and placement files generated with the Fabrication Toolkit plugin (still v0.5) |
+| `production/` | Gerbers, BOM and placement files generated with the Fabrication Toolkit plugin (v0.6, plus the v0.5 Gerbers) |
 | `datasheets/` | TPS54202 and trimmer (v0.5 only) datasheets |
+| `bom_sourcing.csv` | JLCPCB and Mouser parts for each line of the BOM |
 | `threshold_calculator.ods` | Comparator threshold calculation |
