@@ -1,0 +1,213 @@
+(footprint "LED_Kingbright_KA-2810_2.8x1.2mm_Side"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "Kingbright KA-2810 side-emitting LED, 2.8x1.2x0.8mm. Light goes towards +Y (flat side). Recommended pattern, page 1. Pin 1 is the cathode")
+	(tags "LED side right angle KA-2810")
+	(property "Reference" "REF**"
+		(at 0 -2.6 0)
+		(layer "F.SilkS")
+		(uuid "42424254-0754-4b75-898c-b5c2c36dd499")
+		(effects
+			(font
+				(size 1 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "KA-2810AZGS"
+		(at 0 2.4 0)
+		(layer "F.Fab")
+		(uuid "d93a2ce4-bc91-4bd5-bfd0-d3512a7ca512")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/1c6a8641add6a43e71bbeea808aa13ce.pdf?productCode=C598215"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9cb99688-0a5b-439e-b179-953a36ae4cc2")
+		(effects
+			(font
+				(size 1 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d51bed54-4ab3-4b4c-a818-4a2cd3d5e4d6")
+		(effects
+			(font
+				(size 1 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_line
+		(start -1.25 -0.6)
+		(end 1.25 -0.6)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "7ac60c3a-ae69-4f1f-ae33-f7e60ac866f4")
+	)
+	(fp_line
+		(start 1.25 -0.6)
+		(end 1.25 0.6)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "ee7d1f74-708e-44b7-852c-4e626e85dc0d")
+	)
+	(fp_line
+		(start 1.25 0.6)
+		(end -1.25 0.6)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "0d68aa33-53e9-4bf3-b6ba-bfe7425d3439")
+	)
+	(fp_line
+		(start -1.25 0.6)
+		(end -1.25 -0.6)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "8c57988c-7b33-4772-a943-c77a1e4b6cc7")
+	)
+	(fp_line
+		(start -2.15 -0.95)
+		(end 2.15 -0.95)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "64e0d258-f19c-400b-aaca-f08e9ed0866d")
+	)
+	(fp_line
+		(start 2.15 -0.95)
+		(end 2.15 1.05)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "d284d98f-afb8-4807-a465-f606e169815f")
+	)
+	(fp_line
+		(start 2.15 1.05)
+		(end -2.15 1.05)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "177d5b24-26ff-4583-99ad-f2c510aa8147")
+	)
+	(fp_line
+		(start -2.15 1.05)
+		(end -2.15 -0.95)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "0b9bf542-2ac8-4609-87c7-425eaa5a4a4f")
+	)
+	(fp_line
+		(start 0 0)
+		(end 0 0.6)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "c7fc90f3-591d-4842-b886-40528ff83777")
+	)
+	(fp_line
+		(start -0.3 0.3)
+		(end 0 0.6)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "7a858982-1ae9-47d0-908d-73d7ab8e6726")
+	)
+	(fp_line
+		(start 0.3 0.3)
+		(end 0 0.6)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "65404396-4a85-404b-a859-3a59983f7ea7")
+	)
+	(fp_line
+		(start -1.1 -0.76)
+		(end 1.1 -0.76)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "cd055c51-e5f0-4f5e-bc37-153d4d17a9e5")
+	)
+	(fp_poly
+		(pts
+			(xy -1.9 -0.75) (xy -1.5 -0.75) (xy -1.9 -0.4)
+		)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "2646541d-c417-4898-8de1-c8a5167e799e")
+	)
+	(pad "1" smd roundrect
+		(at -1.2 0.35)
+		(size 1.4 0.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+		(uuid "4e25507e-e55b-4817-becb-38efcf10a6cc")
+	)
+	(pad "2" smd roundrect
+		(at 1.2 0.35)
+		(size 1.4 0.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+		(uuid "1dcb50c6-3295-4b84-8805-75b13d47d5d1")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3dmodels/LED_KA-2810_Side.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)
