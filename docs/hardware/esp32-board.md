@@ -85,6 +85,26 @@ The fit of both connectors in the dual footprint has not been tested. Before ord
 
 Main power input, net `+15V`. Protected by a TVS diode (D1, SMAJ18A, 18V stand-off), so the input must stay at or below about 16V.
 
+v0.5 boards use a through-hole jack (LCSC C720557). On boards made **after v0.5**, J6 is surface-mounted, which makes it easier to solder. Its footprint, `BarrelJack_SMD_SameSky-PJ-002AH-SMT_XKB-DC-005-SMT`, accepts any of these jacks, which take the same plug as before (2.0 mm centre pin):
+
+| Jack | Source | Rating |
+|---|---|---|
+| XKB DC-005-5A-2.0-SMT (default) | LCSC C319134 | 24 V, 5 A in the part number, 2.5 A on LCSC |
+| Same Sky PJ-002AH-SMT-TR | Mouser, Digi-Key | 24 V, 5 A |
+| hanxia HX DC050 QT | LCSC C5184830 | 30 V, 2 A |
+| XUNPU DC-050-A200 | LCSC C41429012 | 24 V, 3 A |
+| XKB DC-005-2.5A-2.0-SMT | LCSC C2880543 | 24 V, 2.5 A |
+
+!!! warning "Check the voltage rating"
+    Do not use the SHOU HAN DC050-T (LCSC C431534). It has the same dimensions as the HX DC050 QT, but its datasheet limits it to 12 V and 1.5 A, and the board is powered with 15-16 V. Several other DC-050 jacks are also limited to 12 V: check the datasheet before using another model.
+
+- **Pads:** the two pads marked 1 are the centre pin (+15V). The two pads marked 2 are GND: the sleeve and the switch contact. Terminal numbers differ between manufacturers: compare the drawings, not the numbers.
+- **Fitting:** put the two pegs in their holes, then solder **all four** terminals: they hold the jack in place.
+- **Pad size:** the pads stop 7.2 mm from the jack axis, instead of 8.5 mm in the Same Sky datasheet, to stay clear of the GND vias and of the enclosure column around MH2.
+- **3D model:** simplified, drawn from the nominal dimensions in the PJ-002AH-SMT-TR datasheet. The other jacks may differ slightly: check their datasheets for exact dimensions.
+
+The fit has not been tested. Before ordering boards, print the footprint at 1:1 and try the jack on it. Also check the position and rotation of J6 in the JLCPCB preview. The current enclosure is made for this jack, but has not been printed yet.
+
 ### J1 — USB-C
 
 Connected to the native USB port of the ESP32-C3 (IO18 = D−, IO19 = D+). There is no USB-serial chip. R13 and R14 (5.1k) on the CC pins identify the board as a USB device.
@@ -279,7 +299,7 @@ Assembled parts for v0.5 (JLCPCB/LCSC part numbers), from `production/bom.csv`:
 | D2, D3 | B5819W | SOD-123 | C8598 |
 | J1 | USB-C HRO TYPE-C-31-M-12 | SMD | C165948 |
 | J5 | DIN-704-M10 ([alternative after v0.5](#choosing-the-connector)) | Through-hole | C20611695 |
-| J6 | DC barrel jack | Through-hole | C720557 |
+| J6 | DC barrel jack ([SMD after v0.5](#j6-dc-barrel-jack)) | Through-hole | C720557 |
 | L1, L2 | 10µH | FXL0518 | C475910 |
 | Q1 | BSS138 | SOT-23 | C7420339 |
 | R1, R5, R7, R21, R22 | 100k | 0603 | C25803 |
@@ -312,8 +332,8 @@ All paths are relative to `hardware/`.
 | `ayab-silver-reed-esp32.kicad_sch` | Schematic |
 | `ayab-silver-reed-esp32.kicad_pcb` | PCB layout |
 | `ayab-silver-reed-esp32.kicad_dru` | JLCPCB design rules |
-| `symbols.kicad_sym`, `footprints/` | Project-local symbol and footprints (DIN connector, mounting hole) |
-| `3dmodels/` | 3D models of the DIN connector and trimmers |
+| `symbols.kicad_sym`, `footprints/` | Project-local symbol and footprints (DIN connector, DC jack, mounting hole) |
+| `3dmodels/` | 3D models of the DIN connector, DC jack and trimmers |
 | `production/` | Gerbers, BOM and placement files generated with the Fabrication Toolkit plugin |
 | `datasheets/` | TPS54202 and trimmer datasheets |
 | `threshold_calculator.ods` | Comparator threshold calculation |

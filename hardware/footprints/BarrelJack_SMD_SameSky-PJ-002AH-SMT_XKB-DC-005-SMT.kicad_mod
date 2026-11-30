@@ -1,0 +1,374 @@
+(footprint "BarrelJack_SMD_SameSky-PJ-002AH-SMT_XKB-DC-005-SMT"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "SMD DC jack for Same Sky PJ-002AH-SMT-TR or XKB DC-005-SMT")
+	(tags "DC power barrel jack SMD")
+	(property "Reference" "REF**"
+		(at 0 -5.43 0)
+		(layer "F.SilkS")
+		(uuid "2f91883d-1935-4f8b-b733-3e9749e94ad5")
+		(effects
+			(font
+				(size 1 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "BarrelJack_SMD_SameSky-PJ-002AH-SMT_XKB-DC-005-SMT"
+		(at 0 9 0)
+		(layer "F.Fab")
+		(uuid "38150bdf-5cfa-4989-992f-47e76e627b48")
+		(effects
+			(font
+				(size 1 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" "https://www.sameskydevices.com/product/resource/pj-002ah-smt-tr.pdf"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ff601720-9990-47b7-8058-bc55161896b2")
+		(effects
+			(font
+				(size 1 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" "SMD DC jack, 2.0 mm centre pin: Same Sky PJ-002AH-SMT-TR, XKB DC-005-5A-2.0-SMT or DC-005-2.5A-2.0-SMT. Pad 1: centre pin, pad 2: sleeve and switch contact"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "8c6f83c1-b9a9-4ac5-9cbd-c32acf9174fb")
+		(effects
+			(font
+				(size 1 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_line
+		(start -8.05 -4.5)
+		(end 5.95 -4.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "8adc61d2-3733-4195-a06f-b98e414168ee")
+	)
+	(fp_line
+		(start 5.95 -4.5)
+		(end 5.95 1.7)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "845bfb87-84b2-4fc6-9433-44a838690f8a")
+	)
+	(fp_line
+		(start 5.95 1.7)
+		(end 6.85 1.7)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "fa515b51-818c-47e1-b290-c63266edef3a")
+	)
+	(fp_line
+		(start 6.85 1.7)
+		(end 6.85 4.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "c0cdf879-ca8a-41e3-b34c-794db078dbe2")
+	)
+	(fp_line
+		(start 6.85 4.5)
+		(end -8.05 4.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "9dfa8864-cef6-4cec-8015-909bbe371629")
+	)
+	(fp_line
+		(start -8.05 4.5)
+		(end -8.05 -4.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "23b7d93d-93fb-4210-af23-8c4caef0e848")
+	)
+	(fp_line
+		(start -1.5 -4.61)
+		(end 1.5 -4.61)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "25e4476d-1870-462d-8fac-1278367220a8")
+	)
+	(fp_line
+		(start -1.5 4.61)
+		(end 1.5 4.61)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "c1942e84-de65-4fd7-aa60-9a0fe8df8fdd")
+	)
+	(fp_line
+		(start 4.6 -4.61)
+		(end 6.06 -4.61)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "80e7e585-24e8-4182-8bf5-ba757aa84668")
+	)
+	(fp_line
+		(start 6.06 -4.61)
+		(end 6.06 1.59)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "d8fb43bb-cf20-404d-8b81-32155f6d9eb2")
+	)
+	(fp_line
+		(start 6.06 1.59)
+		(end 6.96 1.59)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "518d7283-d988-4f7e-8bd8-a377c8ff93ea")
+	)
+	(fp_line
+		(start 6.96 1.59)
+		(end 6.96 4.61)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "172657c9-1714-4b18-bb39-d82a78745479")
+	)
+	(fp_line
+		(start 6.96 4.61)
+		(end 4.6 4.61)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "ed6a9d8d-ea41-4ab9-9d3d-182fe5a380df")
+	)
+	(fp_line
+		(start -8.3 -4.75)
+		(end -4.55 -4.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "a917b033-a4d0-4f4d-a749-8d0ab451da67")
+	)
+	(fp_line
+		(start -4.55 -4.75)
+		(end -4.55 -7.45)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "78baac6c-831e-4378-b262-db9b593fb64e")
+	)
+	(fp_line
+		(start -4.55 -7.45)
+		(end 4.55 -7.45)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "409e7ff6-c4e5-4153-a434-ef3eb9ff5d96")
+	)
+	(fp_line
+		(start 4.55 -7.45)
+		(end 4.55 -4.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "42f88a18-0750-49e0-8b6b-e19b8a005d71")
+	)
+	(fp_line
+		(start 4.55 -4.75)
+		(end 6.45 -4.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "a978ea6f-eaeb-4c1e-8bf8-d7adb4ff52ba")
+	)
+	(fp_line
+		(start 6.45 -4.75)
+		(end 6.45 -1.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "d7b7a3d8-75d8-429c-8820-2d2c83a407c1")
+	)
+	(fp_line
+		(start 6.45 -1.5)
+		(end 7.4 -1.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "dce52b3e-143c-4169-80b3-1ddab7e3ece0")
+	)
+	(fp_line
+		(start 7.4 -1.5)
+		(end 7.4 4.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "27ab2637-1dfe-4572-8168-1e5747526342")
+	)
+	(fp_line
+		(start 7.4 4.75)
+		(end 4.55 4.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "8f6bba61-a111-4226-b311-a799ea32ed69")
+	)
+	(fp_line
+		(start 4.55 4.75)
+		(end 4.55 7.45)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "4466a127-945a-4d78-b538-f1b5055f384f")
+	)
+	(fp_line
+		(start 4.55 7.45)
+		(end -4.55 7.45)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "08a0a5ff-589c-426d-bb05-fbe46adc7cf6")
+	)
+	(fp_line
+		(start -4.55 7.45)
+		(end -4.55 4.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "b8aaa385-1584-4c60-9a16-8396f5a2dcae")
+	)
+	(fp_line
+		(start -4.55 4.75)
+		(end -8.3 4.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "637f07bb-f215-4a9a-8cb6-3e9075225b54")
+	)
+	(fp_line
+		(start -8.3 4.75)
+		(end -8.3 -4.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "a49b6690-2972-4aa4-9597-e7d5b83ce5d9")
+	)
+	(pad "" np_thru_hole circle
+		(at -3.05 0)
+		(size 1.7 1.7)
+		(drill 1.7)
+		(layers "*.Cu" "*.Mask")
+		(uuid "9ba8b8ea-8c61-473c-b507-ef66a8ee0243")
+	)
+	(pad "" np_thru_hole circle
+		(at 1.45 0)
+		(size 2.0 2.0)
+		(drill 2.0)
+		(layers "*.Cu" "*.Mask")
+		(uuid "151d1e21-ec19-4f56-ab91-9c71e2387f49")
+	)
+	(pad "1" smd rect
+		(at -3.05 -5.7)
+		(size 2.5 3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "de78e4a5-9520-400a-8c44-89ddbfdc4409")
+	)
+	(pad "1" smd rect
+		(at 3.05 -5.7)
+		(size 2.5 3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "bcf5da0c-b394-4351-bf6f-50fb1c8d90ab")
+	)
+	(pad "2" smd rect
+		(at -3.05 5.7)
+		(size 2.5 3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "c60a305f-63f8-4baf-b805-f1d0b10f7d6d")
+	)
+	(pad "2" smd rect
+		(at 3.05 5.7)
+		(size 2.5 3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "5fc44e45-47c0-4100-870f-0cfb6b062c2c")
+	)
+	(model "${KIPRJMOD}/3dmodels/BarrelJack_SMD_SameSky-PJ-002AH-SMT.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

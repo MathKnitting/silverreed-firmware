@@ -1,4 +1,4 @@
-// 3D-printed enclosure for the AYAB Silver Reed ESP32-C3 board (v0.5).
+// 3D-printed enclosure for the AYAB Silver Reed ESP32-C3 board (after v0.5, SMD DC jack).
 //
 // Frame: X = KiCad x, Y = -KiCad y, Z = 0 at the underside of the PCB.
 // Positions are written in KiCad coordinates and converted by kp() / kbox(),
@@ -22,8 +22,8 @@ gap_usb = 0.5;  // USB / antenna side: the module overhangs the PCB by 0.25
 z_bottom = -5.5;
 z_floor = -3.5;  // the longest pin reaches -2.31
 z_joint = 3.3;   // centre of the USB-C shell
-z_ceil = 12.8;   // the DC jack reaches 12.3
-z_top = 14.8;
+z_ceil = 13.2;   // the DC jack reaches 12.6, 13.06 at most with the solder and the PCB tolerance
+z_top = 15.2;
 z_cap_ceil = 23.2;  // tallest DIN, SDS-70J: 21.1 +/-0.3 mm above the PCB, 23.0 at most (DIN-704-M10: 21.6)
 z_cap_top = 25.2;
 r_out = 3;
@@ -71,7 +71,7 @@ cap_x = 148.5;
 cap_y = 71.9;
 
 usb = [156, 3.32];        // x, z of the shell centre
-jack_y = [75.43, 84.43];  // body sides; the body goes from z = 1.5 to 12.3
+jack_y = [75.43, 84.43];  // body sides; the body goes from z = 1.6 to 12.6
 
 module kp(p) translate([p[0], -p[1], 0]) children();
 
@@ -100,8 +100,8 @@ module openings() {
     // USB-C: shell-sized hole, then a pocket for the cable overmould
     usb_slot(9.6, 3.8, 1.6, oy0 - 1, iy0 + 0.5);
     usb_slot(13.4, 8, 2, oy0 - 1, oy0 + 1.2);
-    // DC jack: sticks out 1.85 mm from the wall
-    kbox(ox0 - 1, jack_y[0] - 0.35, ix0 + e, jack_y[1] + 0.5, 1.1, 12.65);
+    // DC jack: sticks out 0.85 mm from the wall
+    kbox(ox0 - 1, jack_y[0] - 0.5, ix0 + e, jack_y[1] + 0.5, 1.1, z_ceil - 0.05);
     // DIN: nothing in front of the socket
     kbox(ix1 - e, cap_y, ox1 + 1, iy1, 1.35, z_cap_ceil);
 }
@@ -280,8 +280,8 @@ module lid() {
 
         // Centred on the width, between the USB side and the cap
         logo((ox0 + ox1) / 2, (oy0 + cap_y - wall) / 2);
-        on_jack_side(66, 11.95) label("15-16V", 3.6);
-        on_jack_side(66, 6.7) centre_positive();
+        on_jack_side(65.9, 11.95) label("15-16V", 3.6);
+        on_jack_side(65.9, 6.7) centre_positive();
         on_usb_side(usb[0], 11.05) label("USB", 4);
     }
 }

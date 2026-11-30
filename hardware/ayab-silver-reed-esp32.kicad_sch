@@ -10496,7 +10496,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_BarrelJack:BarrelJack_Horizontal"
+		(property "Footprint" "Locals:BarrelJack_SMD_SameSky-PJ-002AH-SMT_XKB-DC-005-SMT"
 			(at 172.72 42.926 0)
 			(hide yes)
 			(show_name no)
@@ -10551,7 +10551,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C720557"
+		(property "LCSC" "C319134"
 			(at 171.45 41.91 0)
 			(hide yes)
 			(show_name no)
