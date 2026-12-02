@@ -293,19 +293,21 @@ Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J
 | Ref | Value | Package | LCSC |
 |-----|-------|---------|------|
 | C1, C8, C11, C14, C15 | 10µF | 0805 | C15850 |
-| C2, C7, C9, C16, C17, C18 | 100nF | 0603 | C14663 |
+| C2, C7, C9, C16–C20 | 100nF | 0603 | C14663 |
 | C3 | 47µF electrolytic | 5×5.9mm | C4747958 |
 | C4, C12 | 100nF | 0805 | C49678 |
 | C5, C13 | 47µF 25V | 1210 | C7432791 |
 | C10 | 1µF | 0603 | C15849 |
 | D1 | SMAJ18A | SMA | C908771 |
 | D2, D3 | B5819W | SOD-123 | C8598 |
+| D4 | KA-2810AZGS green LED, side view (16V: 5 V buck on) | 2.8×1.2mm | C598215 |
+| D5, D6 | XL-4020RGBC-2812B RGB LED, side view (D5: PC/knitting, D6: solenoids) | 4.0×1.7mm | C3647024 |
 | J1 | USB-C HRO TYPE-C-31-M-12 | SMD | C165948 |
 | J5 | DIN-704-M10 ([alternative](#choosing-the-connector)) | Through-hole | C20611695 |
 | J6 | XKB DC-005-5A-2.0-SMT ([alternatives](#j6-dc-barrel-jack)) | SMD | C319134 |
 | L1, L2 | 10µH | FXL0518 | C475910 |
 | Q1 | BSS138 | SOT-23 | C7420339 |
-| R1, R5, R7, R21, R22 | 100k | 0603 | C25803 |
+| R1, R5, R7, R21, R22, R25 | 100k | 0603 | C25803 |
 | R2 | 10.5k 1 % | 0603 | C22855 |
 | R3 | 50mΩ | 1206 | C5159739 |
 | R4 | 220k | 0603 | C22961 |
@@ -314,6 +316,8 @@ Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J
 | R15 | 75k | 0603 | C23242 |
 | R17–R20 | 47k | 0603 | C25819 |
 | R23 | 40.2k 1 % | 0603 | C12447 |
+| R24 | 470 | 0603 | C23179 |
+| R26 | 2.2k | 0603 | C4190 |
 | SW1, SW2 | Push button (reset, boot) | TL3342 footprint | C318884 |
 | U1, U5 | TPS54202 | SOT-23-6 | C191884 |
 | U2 | INA180A1 | SOT-23-5 | C122228 |

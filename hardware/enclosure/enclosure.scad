@@ -11,7 +11,7 @@ part = "assembly";
 board_stl = "";
 
 /* [Board] */
-pcb = [100, 46.66, 168.58, 94];  // x0, y0, x1, y1 (KiCad)
+pcb = [100, 46.66, 171.58, 94];  // x0, y0, x1, y1 (KiCad)
 pcb_t = 1.6;
 holes = [[104, 62], [104, 90.5], [166, 69.3]];  // MH1, MH2, MH3
 
@@ -67,10 +67,13 @@ ox1 = ix1 + wall;
 oy1 = iy1 + wall;
 
 // Inside of the DIN cap: open towards the socket
-cap_x = 148.5;
+cap_x = 151.5;
 cap_y = 71.9;
 
 usb = [156, 3.32];        // x, z of the shell centre
+// Status LEDs D4, D5, D6, emitting sideways through the DIN-side edge:
+// y centre, half width of the lens
+leds = [[50.4, 1.15], [58.7, 1.51], [67, 1.51]];
 jack_y = [75.43, 84.43];  // body sides; the body goes from z = 1.6 to 12.6
 
 module kp(p) translate([p[0], -p[1], 0]) children();
@@ -106,6 +109,11 @@ module openings() {
     kbox(ix1 - e, cap_y, ox1 + 1, iy1, 1.35, z_cap_ceil);
 }
 
+// Status LEDs: a notch in the top of the tray wall in front of each lens
+// (lenses from z = 1.75 to 3.26), closed above by the lid wall
+module led_windows()
+    for (l = leds) kbox(ix1 - e, l[0] - l[1] - 0.5, ox1 + 1, l[0] + l[1] + 0.5, pcb_t, z_joint + 1);
+
 // --- knitted-rib texture -----------------------------------------------------
 
 module groove(x, y, z0 = z_bottom + 1.5, z1 = z_top - 1.5)
@@ -121,7 +129,7 @@ module ribs(label_area = false) {
     for (y = [oy0 + 5 : rib_pitch : oy1 - 5]) {
         if ((y < jack_y[0] - 2 || y > jack_y[1] + 2)
             && !(label_area && y > 57.5 && y < jack_y[0])) groove(ox0, y);
-        if (y < cap_y - 4) groove(ox1, y);
+        // No groove on the DIN side: it would leave thin slivers next to the LED windows
     }
 }
 
@@ -156,8 +164,8 @@ module tray() {
                 }
             }
             // Corner rests on the right, next to the DIN and the USB-C
-            kbox(166.3, 92.2, ix1 + e, iy1 + e, z_floor - e, -0.1);
-            kbox(166.3, iy0 - e, ix1 + e, 48.8, z_floor - e, -0.1);
+            kbox(169.3, 92.2, ix1 + e, iy1 + e, z_floor - e, -0.1);
+            kbox(169.3, iy0 - e, ix1 + e, 48.8, z_floor - e, -0.1);
         }
         for (h = holes) kp(h) {
             translate([0, 0, z_bottom - 1]) cylinder(d = screw_clear, h = 10);
@@ -174,6 +182,7 @@ module tray() {
             }
         }
         openings();
+        led_windows();
         ribs();
     }
 }
@@ -182,8 +191,7 @@ module tray() {
 
 // Length of locating lip against an inside wall: 45 degree chamfer above the
 // joint, so it prints without supports. Corners are on the inside face.
-module lip(x0, y0, x1, y1, dx, dy) {
-    z0 = pcb_t + 0.4;
+module lip(x0, y0, x1, y1, dx, dy, z0 = pcb_t + 0.4) {
     module slab(a, b, z, h)
         kbox(min(x0 + a * dx, x1 + b * dx), min(y0 + a * dy, y1 + b * dy),
              max(x0 + a * dx, x1 + b * dx), max(y0 + a * dy, y1 + b * dy), z, z + h);
@@ -199,7 +207,10 @@ module lips() {
     lip(102, iy0, 118, iy0, 0, 1);    // USB side, left of the antenna
     lip(106, iy1, 145, iy1, 0, -1);   // opposite side
     lip(ix0, 49, ix0, 72, 1, 0);      // jack side
-    lip(ix1, 50, ix1, 64, -1, 0);     // DIN side
+    // DIN side: between the LEDs, never in front of a lens, and above
+    // R26, C19 and C20 (0603, at most 0.9 mm high)
+    lip(ix1, 52.2, ix1, 56.1, -1, 0, pcb_t + 1.2);
+    lip(ix1, 61.3, ix1, 64.3, -1, 0, pcb_t + 1.2);
 }
 
 // Thickened: the bold strokes alone are too thin for a 0.4 mm nozzle
@@ -301,18 +312,18 @@ module cap() {
             translate([cx0 + 4, -y, z_cap_top]) rotate([0, 90, 0])
                 rotate(360 / 32) cylinder(d = rib_w, h = 40, $fn = 16);
     }
-    // Tongue inside the lid opening, clear of the DIN flange (x > 166.9).
+    // Tongue inside the lid opening, clear of the DIN flange (x > 169.9).
     // It starts at the cap ceiling, to print without supports.
     t0 = tongue_gap;
     t1 = tongue_gap + 1;
     z0 = z_ceil + 0.2;
     difference() {
-        kbox(cap_x - e, cap_y - e, 166.3, iy1 + e, z0, z_cap_ceil + e);
-        kbox(cap_x + t1, cap_y + t1, 170, iy1 - t1, z0 - 1, z_cap_ceil);
+        kbox(cap_x - e, cap_y - e, 169.3, iy1 + e, z0, z_cap_ceil + e);
+        kbox(cap_x + t1, cap_y + t1, 173, iy1 - t1, z0 - 1, z_cap_ceil);
         // Clearance to the lid, below the glue joint
         difference() {
-            kbox(cap_x - 1, cap_y - 1, 170, iy1 + 1, z0 - 1, z_top);
-            kbox(cap_x + t0, cap_y + t0, 171, iy1 - t0, z0 - 2, z_top + 1);
+            kbox(cap_x - 1, cap_y - 1, 173, iy1 + 1, z0 - 1, z_top);
+            kbox(cap_x + t0, cap_y + t0, 174, iy1 - t0, z0 - 2, z_top + 1);
         }
     }
 }

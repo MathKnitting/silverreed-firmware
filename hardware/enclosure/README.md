@@ -1,15 +1,16 @@
 # 3D-printed enclosure
 
 Enclosure for the AYAB Silver Reed ESP32-C3 board (v0.6): a tray, a lid, and a cap glued on the lid over the DIN socket.
-Outside dimensions: 73.2 × 52.1 × 20.7 mm, 30.7 mm at the DIN cap. The DC jack sticks out 0.85 mm further.
+Outside dimensions: 76.2 × 52.1 × 20.7 mm, 30.7 mm at the DIN cap. The DC jack sticks out 0.85 mm further.
 
-This version is for **v0.6** boards, with the SMD DC jack. For a v0.5 board (through-hole jack, DIN-704-M10 only), use the files from the [`v1.5.1` tag](https://github.com/MathKnitting/silverreed-firmware/tree/v1.5.1/hardware/enclosure).
+This version is for **v0.6** boards with the SMD DC jack and the status LEDs (D4–D6; board 71.6 mm wide, DIN socket 3 mm further right). It does not fit a board without the LEDs. For a v0.5 board (through-hole jack, DIN-704-M10 only), use the files from the [`v1.5.1` tag](https://github.com/MathKnitting/silverreed-firmware/tree/v1.5.1/hardware/enclosure).
 **Print the tray, the lid and the cap from the same version:** the heights of the lid and the cap differ between versions.
 
 ![Assembled](renders/assembled.png)
 ![Exploded](renders/exploded.png)
 ![Lid, top view](renders/lid_top.png)
 ![Jack side](renders/jack_side.png)
+![DIN side, with the LED windows](renders/din_side.png)
 
 | File | Contents |
 |------|----------|
@@ -25,6 +26,7 @@ This version is for **v0.6** boards, with the SMD DC jack. For a v0.5 board (thr
 - **USB-C**: shell-sized hole, with a 13.4 × 8 mm pocket for the cable overmould.
 - **DC jack**: goes through the wall. The voltage (15-16V) and the polarity (centre positive) are engraved next to it.
 - **DIN socket**: nothing in front of it.
+- **Status LEDs**: a notch in the top of the tray wall on the DIN side, in front of each LED, closed above by the lid. There are no ribs on this side.
 - **Vents**: some of the ribs on the two long sides go through the lid.
 
 The RESET and BOOT buttons and the test header J7 are covered: remove the lid to use them.
@@ -51,6 +53,7 @@ The screws cut their own thread in the plastic. There is no room for heat-set in
 - The position of the DIN socket (DIN-704-M10, measured: 21 mm wide, 20 mm high; SDS-70J, datasheet: 20 mm wide, 21.1 ± 0.3 mm high; the cap leaves 1.6 mm above the first, 0.2 to 0.8 mm above the second), and the DIN plug: an overmould wider than the opening won't go in.
 - The USB-C plug clicks in fully. The model on the board is a GCT USB4105, close to the HRO connector that is fitted.
 - The jack fits its slot: 0.5 mm on each side, and 0.09 mm above the tallest jack (11.2 mm, on a 1.76 mm PCB with 0.1 mm of solder). This was checked against the largest datasheet dimensions of the Same Sky and XKB jacks; the HX DC050 QT and the DC-050-A200 have the same 9 × 11 mm body. The HX DC050 QT sticks out 0.1 mm further. The board model uses the nominal dimensions of the Same Sky jack. Check that the plug goes in fully and does not push on the jack.
+- The LEDs can be seen through their windows, and the DIN-side lip of the lid (two short lengths between the LEDs) holds the lid in place.
 - The temperature after a long knitting session: airflow and heat have not been tested.
 
 ## Building the STL files
