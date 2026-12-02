@@ -114,9 +114,21 @@ void test_knitting_waiting_start_carriage_detection() {
   digitalWrite(PinsCorrespondance::HOK, LOW);
   KnittingProcess.knitting_loop();
 
-  // Simulate carriage movement (CCP transition)
+  // CCP rising edges before the last one needed: nothing is sent.
+  // The solenoid power is turned on together with the direction message
+  // (indState), so it shows when the message is sent.
+  for (uint8_t i = 1; i < START_CCP_RISING_EDGES; i++) {
+    digitalWrite(PinsCorrespondance::CCP, HIGH);
+    KnittingProcess.knitting_loop();
+    digitalWrite(PinsCorrespondance::CCP, LOW);
+    KnittingProcess.knitting_loop();
+    TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::SOLENOID_POWER));
+  }
+
+  // Last rising edge needed: the direction is sent
   digitalWrite(PinsCorrespondance::CCP, HIGH);
   KnittingProcess.knitting_loop();
+  TEST_ASSERT_EQUAL(HIGH, digitalRead(PinsCorrespondance::SOLENOID_POWER));
 
   // Should still be in WaitingStart but carriage movement detected
   TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());

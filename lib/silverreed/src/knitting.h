@@ -21,6 +21,8 @@ class KnittingProcess_ {
   uint8_t end_needle;
   bool is_last_line;
   bool is_start_out_of_pattern;
+  // CCP rising edges seen in WaitingStart, up to START_CCP_RISING_EDGES.
+  uint8_t start_edge_count = 0;
   // Set by the CCP interrupt when the carriage leaves the pattern section;
   // the next line is then requested from knitting_loop().
   volatile bool line_request_pending = false;
