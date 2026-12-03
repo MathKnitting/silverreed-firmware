@@ -5,7 +5,7 @@ This page documents the **AYAB Silver Reed ESP32-C3 board**, the interface board
 The KiCad project lives in [`hardware/`](https://github.com/MathKnitting/silverreed-firmware/tree/main/hardware) (KiCad 10 file format).
 
 !!! warning "Status: bring-up in progress"
-    The current design is v0.6. Its schematic passes the KiCad electrical rules check, and its PCB passes the design-rule and connectivity checks. **No v0.6 board has been made or tested yet.** The first v0.5 boards have been assembled by JLCPCB and are being tested. v0.6 changes the footprint of the carriage connector (J5), replaces the DC jack with a USB-C power input that asks the charger for 15 V (J6, [USB Power Delivery](#j6-usb-c-power-input-usb-pd)), replaces the two trimmers with fixed resistors, and changes part of the placement and routing. The rest of the circuit is the same. Most of the routing was produced by an autorouter and has not been reviewed by hand; the USB-C power input was routed by hand.
+    The current design is v0.6. Its schematic passes the KiCad electrical rules check, and its PCB passes the design-rule and connectivity checks. **No v0.6 board has been made or tested yet.** The first v0.5 boards have been assembled by JLCPCB and are being tested. v0.6 changes the footprint of the carriage connector (J5), replaces the DC jack with a USB-C power input that asks the charger for 15 V (J6, [USB Power Delivery](#j6-usb-c-power-input-usb-pd)), replaces the two trimmers with fixed resistors, adds three [status LEDs](#status-leds), and changes part of the placement and routing. The rest of the circuit is the same. Most of the routing was produced by an autorouter and has not been reviewed by hand; the USB-C power input was routed by hand.
 
 !!! note "History"
     The solenoid supply and the current limiter come from the earlier Arduino UNO shield (v0.4). The shield design was removed from the repository; it remains available in the git history.
@@ -80,7 +80,7 @@ Check that the distributor's manufacturer part number is `SDS-70J` before orderi
 
 - **Footprint:** `DIN-7_HOOYA-704-M10_SameSky-SDS-70J`. Both connectors have the same pinout. Pad 2 is shared; every other signal has one pad per connector, and the shield has two. Pads with the same number are on the same net.
 - **Fitting:** put all the pins of the connector in its own set of holes. The SDS-70J pegs go in the two large holes. The other set of holes stays empty; no signal depends on it.
-- **Assembly files:** the BOM lists the DIN-704-M10. To use the SDS-70J, solder it by hand and leave J5 out of the assembly order. The `FT Position Offset` of J5 (`0,-4.468`) is set for the DIN-704-M10. In the generated `positions.csv`, J5 must be at X = 54.232, Y = 17.2; also check it in the JLCPCB preview.
+- **Assembly files:** the BOM lists the DIN-704-M10. To use the SDS-70J, solder it by hand and leave J5 out of the assembly order. The `FT Position Offset` of J5 (`0,-4.468`) is set for the DIN-704-M10. In the generated `positions.csv`, J5 must be at X = 57.232, Y = 17.2; also check it in the JLCPCB preview.
 - **Enclosure:** the current DIN cap fits both connectors, based on their dimensions. Earlier caps are too low for the SDS-70J.
 
 The fit of both connectors in the dual footprint has not been tested. Before ordering boards, print the footprint at 1:1, try the connector on it, and plug the carriage cable into the connector.
@@ -103,7 +103,7 @@ J6 only carries power. The computer stays connected to [J1](#j1-usb-c), which ca
 
 **How it works.**
 
-1. When the cable is plugged in, the charger supplies 5 V. Only U12 and C21 (1 µF) are connected to `VBUS_PD`. The USB Type-C specification limits the capacitance on VBUS to 10 µF at this stage, and the board has more than 100 µF on `+15V`.
+1. When the cable is plugged in, the charger supplies 5 V. Q2 is meant to stay off, so that only U12 and C21 (1 µF) are connected to `VBUS_PD`: the USB Type-C specification limits the capacitance on VBUS to 10 µF at this stage, and the board has more than 100 µF on `+15V`. C22 can turn Q2 on for a moment at this stage, see the warning below.
 2. U12 negotiates 15 V on CC1/CC2, then pulls `PG` low.
 3. Q2 turns on slowly. Calculated, not measured: the `+15V` net rises in about 1.5 ms, and the current that charges its capacitors (C1, C3, C11, about 70 µF) stays below 1 A.
 
@@ -116,12 +116,14 @@ When the cable is unplugged, R28 turns Q2 off. D1 (SMAJ18A) still protects `+15V
 - `CFG2` and `CFG3` are not connected: the I²C mode of the CH224Q is not used. `DP` and `DM` are not connected either, because J6 has no data pins. Only USB PD works: a charger that only supports QC or BC1.2 stays at 5 V.
 - CC1 and CC2 are swapped between J6 and U12, so that the two tracks do not cross. It makes no difference: the plug can be inserted either way.
 - The two VBUS pads of J6 are connected through the bottom layer.
+- **Assembly files:** U12 has an `FT Rotation Offset` of 270. The JLCPCB footprint of the CH224Q (C46061833) is turned by 90° compared with the KiCad footprint, so `positions.csv` must give U12 a rotation of 180. In the JLCPCB preview, check that the pin 1 dot of U12 is in the corner next to C21.
 
 !!! warning "Not tested"
     - Nothing in this circuit has been built or measured yet.
     - The CH224 datasheet does not say what U12 does if the charger has no 15 V profile, or if a 5 V-only charger is connected, nor exactly when it pulls `PG` low. At worst, `+15V` gets 5 V: the regulators then do not work properly. U12 never asks for 20 V. Try a few chargers on the first board, and measure `+15V` before connecting a carriage.
     - The footprint of U12 is the KiCad footprint of the TI DSQ0010A package (`Texas_DSQ0010A_WSON-10-1EP_2x2mm_P0.4mm_EP0.9x1.5mm`). It matches the DFN-10 drawing in the CH224 datasheet: 2 × 2 mm body, 0.4 mm pitch, 0.2 × 0.3 mm leads, 1.5 × 0.9 mm exposed pad. With a 0.4 mm pitch and a pad under the chip, solder U12 with a stencil and a hot plate or hot air, not with an iron.
-    - The fit of J6 has not been tested. KiCad has no 3D model of the HRO TYPE-C-31-M-17: the board uses the model of the GCT USB4125, which has the same footprint. Check the position of J6 in the JLCPCB preview, and the plug in the [enclosure](https://github.com/MathKnitting/silverreed-firmware/tree/main/hardware/enclosure).
+    - C22 couples the gate of Q2 to its drain, and R28 needs about 1 ms to bring the gate back to the source voltage. If the charger raises its 5 V in less than about 10 ms, Q2 conducts while VBUS rises and charges `+15V` to about 4 V before the negotiation (calculated, not measured). This does no harm, but U5 can start for a moment (its input threshold is 3.9 to 4.4 V). On the first board, watch `+15V` with an oscilloscope while plugging the charger in. If this is a problem, a 100 to 220 nF capacitor between the gate and the source of Q2, in parallel with R28, keeps Q2 off; the board has no pad for it.
+    - The fit of J6 has not been tested. KiCad has no 3D model of the HRO TYPE-C-31-M-17: the board uses the model of the GCT USB4125, which has the same pad positions (GCT recommends 0.6 mm wide shell slots; this footprint has 0.5 mm, as recommended by HRO). Check the position of J6 in the JLCPCB preview, and the plug in the [enclosure](https://github.com/MathKnitting/silverreed-firmware/tree/main/hardware/enclosure).
 
 On **v0.5** boards, J6 is a through-hole DC jack (LCSC C720557, 2.0 mm centre pin, 15-16 V, centre positive).
 
@@ -245,8 +247,24 @@ The current firmware does not read IO1 or IO4.
 | Boot and reset | R9, C10, SW1 (reset), R10, SW2 (boot), R11, R12 | Reset circuit and pull-ups on the strapping pins IO2, IO8, IO9. |
 | Input level shifters | U7–U10 74LVC1G17, R17–R20 | Convert the 5V carriage signals to 3.3V. R17–R20 (47k) pull the carriage lines up to 5V. |
 | Output level shifter | U11 74AHCT1G125, R21 | Converts the 3.3V `DOB` output to 5V. R21 holds `DOB` low while the ESP32 is in reset. |
+| Status LEDs | D4, D5, D6, R24–R26, C19, C20 | Power indicator (D4) and two addressable RGB LEDs (D5, D6). See [Status LEDs](#status-leds). |
 
 The 74LVC1G17 are Schmitt-trigger buffers powered from 3.3V with 5V-tolerant inputs: their hysteresis cleans up slow or noisy edges on the carriage cable, which matters most for the `CCP` needle clock. The 74AHCT1G125 is powered from 5V and has TTL input thresholds, so it accepts the 3.3V output of the ESP32.
+
+### Status LEDs
+
+Three side-view LEDs sit on the DIN side of the board, next to the carriage connector. They shine sideways through the board edge and through notches in the wall of the [enclosure](https://github.com/MathKnitting/silverreed-firmware/tree/main/hardware/enclosure).
+
+| Ref | Silkscreen | Part | Use |
+|-----|------------|------|-----|
+| D4 | 15V | Green LED KA-2810AZGS, fed from +5V through R26 (2.2k, about 1 mA) | Lights while the 5V buck (U5) runs, so when J6 delivers power |
+| D5 | PC | RGB LED OPSCO SK6812SIDE-A-S (SK6812, same protocol as the WS2812B) | Meant to show the computer connection and knitting |
+| D6 | SOL | Same as D5, chained after it | Meant to show the solenoid supply |
+
+- ESP32 IO5 (`LED_DATA`) drives D5 through R24 (470 Ω, next to the LEDs), and D5 passes the data on to D6. R25 (100k) holds the line low while the ESP32 is in reset.
+- D5 and D6 are powered from `VSYS` (about 4.6 V, from J1 or from the 5V buck) and decoupled by C19 and C20, so they also work with J1 alone. Their data input accepts a high level from 2.6 V, so the 3.3V output of the ESP32 is enough. Each one draws up to 36 mA in white at full brightness.
+- The firmware does not drive D5 and D6 yet: they stay off.
+- Not tested on a board.
 
 ### ESP32-C3 pin mapping
 
@@ -257,7 +275,7 @@ The 74LVC1G17 are Schmitt-trigger buffers powered from 3.3V with 5V-tolerant inp
 | IO2 | — | Strapping pin, pulled up |
 | IO3 | EN | Solenoid buck enable (`SOLENOID_POWER`) |
 | IO4 | Vsense | Solenoid current, 1 V/A (ADC) |
-| IO5 | — | Free |
+| IO5 | LED_DATA | Status LEDs D5 and D6 |
 | IO6 | KSL_3V3 | Point CAM detection |
 | IO7 | ND1_3V3 | Needle 1 (not used by the firmware) |
 | IO8 | — | Strapping pin, pulled up |
@@ -309,7 +327,7 @@ Parts can be moved to align them or make room for text, but **in small steps**: 
 Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J6 is a through-hole jack (C720557), there are no U12, Q2, R27–R29, C21 and C22, R2 is 4.7k (C23162), there is no R23, U3 is C3658524, U7–U10 are C7836, and there are two Bourns TC33X trimmers, RV1 (10k, C719176) and RV2 (50k, C913246).
 
 !!! warning "Use the v0.6 archive"
-    The files in `production/` were generated before the USB-C power input was added: regenerate them before ordering. In `production/`, the CSV files, `netlist.ipc` and `AYAB_Silver_Reed_ESP32-C3_board_v0.6.zip` are for v0.6. `AYAB_Silver_Reed_ESP32-C3_board_v0.5.zip` is the previous version: do not use it with these files. No v0.6 board has been made or tested yet: start with a small batch, after the 1:1 fit checks.
+    The files in `production/` were regenerated on 2026-12-03 from the current v0.6 board, with the USB-C power input and the status LEDs: regenerate them after any change to the board. In `production/`, the CSV files, `netlist.ipc` and `AYAB_Silver_Reed_ESP32-C3_board_v0.6.zip` are for v0.6. `AYAB_Silver_Reed_ESP32-C3_board_v0.5.zip` is the previous version: do not use it with these files. No v0.6 board has been made or tested yet: start with a small batch, after the 1:1 fit checks.
 
 | Ref | Value | Package | LCSC |
 |-----|-------|---------|------|
@@ -322,8 +340,8 @@ Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J
 | C22 | 10nF | 0603 | C57112 |
 | D1 | SMAJ18A | SMA | C908771 |
 | D2, D3 | B5819W | SOD-123 | C8598 |
-| D4 | KA-2810AZGS green LED, side view (16V: 5 V buck on) | 2.8×1.2mm | C598215 |
-| D5, D6 | XL-4020RGBC-2812B RGB LED, side view (D5: PC/knitting, D6: solenoids) | 4.0×1.7mm | C3647024 |
+| D4 | KA-2810AZGS green LED, side view (15V: 5 V buck on) | 2.8×1.2mm | C598215 |
+| D5, D6 | SK6812SIDE-A-S RGB LED, side view (D5: PC/knitting, D6: solenoids) | 4.0×1.6mm | C5378737 |
 | J1 | USB-C HRO TYPE-C-31-M-12 | SMD | C165948 |
 | J5 | DIN-704-M10 ([alternative](#choosing-the-connector)) | Through-hole | C20611695 |
 | J6 | USB-C HRO TYPE-C-31-M-17 (power only, 6 pins) | SMD | C283540 |
@@ -348,7 +366,7 @@ Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J
 | U3 | TL331 | SOT-23-5 | C80942 |
 | U4 | ESP32-C3-WROOM-02-N4 | Module | C2934560 |
 | U6 | AP2112K-3.3 | SOT-23-5 | C51118 |
-| U7–U10 | 74LVC1G17 | SOT-23-5 (SOT-753) | C6076 |
+| U7–U10 | 74LVC1G17 (UMW SN74LVC1G17DBVR) | SOT-23-5 | C7394021 |
 | U11 | 74AHCT1G125 | SOT-23-5 | C7484 |
 | U12 | CH224Q | DFN-10 2×2mm | C46061833 |
 
@@ -358,7 +376,7 @@ Hand-soldered: test socket J7. C6 is not populated.
 
 The board can be assembled by JLCPCB or by hand:
 
-- **JLCPCB:** use the part numbers in the table above. They come from the `LCSC` field in KiCad, which is used to generate the production BOM. JLCPCB has its own stock, separate from LCSC: check every line in the quote, especially J5 and U11.
+- **JLCPCB:** use the part numbers in the table above. They come from the `LCSC` field in KiCad, which is used to generate the production BOM. JLCPCB has its own stock, separate from LCSC: check every line in the quote, especially J5 and U11. All the parts accept JLCPCB's Economic assembly. D4, D5, D6, J1 and J6 have an `FT Origin` field set to `Center`: for them, `positions.csv` gives the centre of the pads, which is the origin of the JLCPCB footprint, and not the origin of the KiCad footprint.
 - **By hand:** [`bom_sourcing.csv`](https://github.com/MathKnitting/silverreed-firmware/blob/main/hardware/bom_sourcing.csv) lists a Mouser part for each line, chosen for the same footprint, and its LCSC code if known. For the Mouser BOM tool, use the `Mouser MPN` and `Quantity` columns (quantities are for one board). Read the notes before replacing a part: some similar part numbers have another gain, pinout, package or saturation current.
 
 !!! warning "U1 and U5: do not swap the Mouser parts"
@@ -383,8 +401,8 @@ All paths are relative to `hardware/`.
 | `ayab-silver-reed-esp32.kicad_sch` | Schematic |
 | `ayab-silver-reed-esp32.kicad_pcb` | PCB layout |
 | `ayab-silver-reed-esp32.kicad_dru` | JLCPCB design rules |
-| `symbols.kicad_sym`, `footprints/` | Project-local symbols (DIN connector, CH224A and CH224Q, RGB LED) and footprints (DIN connector, side-view LEDs, mounting hole; the DC jack footprint is no longer used) |
-| `3dmodels/` | 3D models of the DIN connector, LEDs, DC jack and trimmers (DC jack and trimmers: no longer used) |
+| `symbols.kicad_sym`, `footprints/` | Project-local symbols (DIN connector, CH224A and CH224Q, RGB LEDs) and footprints (DIN connector, side-view LEDs, mounting hole; the DC jack and XL-4020 LED footprints are no longer used) |
+| `3dmodels/` | 3D models of the DIN connector, LEDs, DC jack and trimmers (DC jack, trimmers and XL-4020 LED: no longer used) |
 | `production/` | Gerbers, BOM and placement files generated with the Fabrication Toolkit plugin (v0.6, plus the v0.5 Gerbers) |
 | `datasheets/` | TPS54202 and trimmer (v0.5 only) datasheets |
 | `bom_sourcing.csv` | JLCPCB and Mouser parts for each line of the BOM |

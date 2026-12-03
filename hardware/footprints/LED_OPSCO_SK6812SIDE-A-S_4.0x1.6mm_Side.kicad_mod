@@ -1,0 +1,261 @@
+(footprint "LED_OPSCO_SK6812SIDE-A-S_4.0x1.6mm_Side"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "OPSCO SK6812SIDE-A-S side-emitting addressable RGB LED, 4.0x1.6x2.0mm, LCSC C5378737. Light goes towards +Y. Pads from the datasheet recommended pad size (page 5, same as the JLCPCB footprint): they end 0.36mm behind the body, and pads 1 and 4 reach 0.3mm past the ends of the body, so that the joints are visible")
+	(tags "LED RGB addressable side SK6812 4020")
+	(property "Reference" "REF**"
+		(at 0 -2.4 0)
+		(layer "F.SilkS")
+		(uuid "98118dff-6d52-4ac3-bdbf-2ec5621e96f4")
+		(effects
+			(font
+				(size 1 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "SK6812SIDE-A-S"
+		(at 0 2 0)
+		(layer "F.Fab")
+		(uuid "e77640c1-3758-42bb-88eb-d9fcb6e6f454")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/138728e42f83d0a5f7461ae6eb415d7f.pdf?productCode=C5378737"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b433a484-356e-4bb0-8607-70c281dc76ec")
+		(effects
+			(font
+				(size 1 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "33b43e0a-5636-4f68-9baa-36b166def04f")
+		(effects
+			(font
+				(size 1 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_line
+		(start -2.0 -0.8)
+		(end 2.0 -0.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "7d91eb8c-740e-4d53-825e-64a2db5a810f")
+	)
+	(fp_line
+		(start 2.0 -0.8)
+		(end 2.0 0.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "9d5ca4a1-c80b-44f7-8ee9-e3d5b93ff28e")
+	)
+	(fp_line
+		(start 2.0 0.8)
+		(end -2.0 0.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "d725ee49-1009-4dfc-84fc-f1075ca72765")
+	)
+	(fp_line
+		(start -2.0 0.8)
+		(end -2.0 -0.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "751028fa-e2ed-43ed-bcd2-41e5920ccf1c")
+	)
+	(fp_line
+		(start 0 0)
+		(end 0 0.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "7e56755e-bf32-443c-9a0f-56547345c3a7")
+	)
+	(fp_line
+		(start -0.3 0.5)
+		(end 0 0.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "888264ec-ea95-4a67-a6e6-d43014396e84")
+	)
+	(fp_line
+		(start 0.3 0.5)
+		(end 0 0.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "4fff9379-d202-473c-b8bd-dc646b5405c7")
+	)
+	(fp_line
+		(start -2.55 -1.7)
+		(end 2.55 -1.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "df79b7aa-5029-4861-8537-5508c3280b26")
+	)
+	(fp_line
+		(start 2.55 -1.7)
+		(end 2.55 0.85)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "66708f72-a1cc-4cb6-a3ac-a14bd27a21e3")
+	)
+	(fp_line
+		(start 2.55 0.85)
+		(end -2.55 0.85)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "e1ba71f8-f60e-4ba4-9592-ebe0251db838")
+	)
+	(fp_line
+		(start -2.55 0.85)
+		(end -2.55 -1.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "27ee68df-4284-4c0b-8704-ee5399e4c9de")
+	)
+	(fp_line
+		(start -2.12 -0.1)
+		(end -2.12 0.4)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "0238138d-be1d-4074-b6d9-30dca868941d")
+	)
+	(fp_line
+		(start 2.12 -0.1)
+		(end 2.12 0.4)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "7e69e1a4-fe0f-481b-998a-c50ad5602ed9")
+	)
+	(fp_poly
+		(pts
+			(xy -2.3 -1.55) (xy -2.05 -1.55) (xy -2.3 -1.3)
+		)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "2c424077-4107-4742-8789-f3b74727da61")
+	)
+	(pad "1" smd custom
+		(at -1.575 -0.56)
+		(size 0.55 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(options
+			(clearance outline)
+			(anchor rect)
+		)
+		(primitives
+			(gr_poly
+				(pts
+					(xy -0.725 -0.35) (xy -0.275 -0.35) (xy -0.275 0.2) (xy -0.725 0.2)
+				)
+				(width 0)
+				(fill yes)
+			)
+		)
+		(uuid "a1d34de9-63cc-4cfd-a5e1-69f3025e1a63")
+	)
+	(pad "2" smd roundrect
+		(at -0.45 -0.56)
+		(size 0.7 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+		(uuid "a2c0f5b1-603b-4ae0-990c-4b21b429f186")
+	)
+	(pad "3" smd roundrect
+		(at 0.575 -0.56)
+		(size 0.45 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+		(uuid "96b3245d-1e81-434b-9c1e-3926babab7ae")
+	)
+	(pad "4" smd custom
+		(at 1.575 -0.56)
+		(size 0.55 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(options
+			(clearance outline)
+			(anchor rect)
+		)
+		(primitives
+			(gr_poly
+				(pts
+					(xy 0.275 -0.35) (xy 0.725 -0.35) (xy 0.725 0.2) (xy 0.275 0.2)
+				)
+				(width 0)
+				(fill yes)
+			)
+		)
+		(uuid "c158a022-bd82-4b14-a014-aaebd4e68675")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3dmodels/LED_SK6812SIDE_Side.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

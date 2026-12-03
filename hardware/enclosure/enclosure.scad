@@ -117,7 +117,7 @@ module openings() {
 }
 
 // Status LEDs: a notch in the top of the tray wall in front of each lens
-// (lenses from z = 1.75 to 3.26), closed above by the lid wall
+// (the LED bodies reach z = 3.6), closed above by the lid wall
 module led_windows()
     for (l = leds) kbox(ix1 - e, l[0] - l[1] - 0.5, ox1 + 1, l[0] + l[1] + 0.5, pcb_t, z_joint + 1);
 

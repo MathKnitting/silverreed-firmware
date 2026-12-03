@@ -8166,7 +8166,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "symbols:XL-4020RGBC-2812B"
+		(symbol "symbols:SK6812SIDE-A-S"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -8179,7 +8179,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "XL-4020RGBC-2812B"
+			(property "Value" "SK6812SIDE-A-S"
 				(at 2.54 -6.35 0)
 				(effects
 					(font
@@ -8188,7 +8188,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Locals:LED_XL-4020RGBC-2812B_4.0x1.7mm_Side"
+			(property "Footprint" "Locals:LED_SK6812SIDE-A-S_4.0x1.7mm_Side"
 				(at 0 0 0)
 				(hide yes)
 				(effects
@@ -8197,7 +8197,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/465de0a083a357d1464b1f1df5468c47.pdf?productCode=C3647024"
+			(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/138728e42f83d0a5f7461ae6eb415d7f.pdf?productCode=C5378737"
 				(at 0 0 0)
 				(hide yes)
 				(effects
@@ -8206,7 +8206,7 @@
 					)
 				)
 			)
-			(property "Description" "Addressable RGB LED, side emitting, 24-bit GRB, 4.0x1.7x2.0mm"
+			(property "Description" "Addressable RGB LED SK6812, side emitting, 24-bit GRB, 4.0x1.6x2.0mm, data input high from 2.6 V"
 				(at 0 0 0)
 				(hide yes)
 				(effects
@@ -8215,7 +8215,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "RGB LED addressable WS2812"
+			(property "ki_keywords" "RGB LED addressable SK6812 WS2812"
 				(at 0 0 0)
 				(hide yes)
 				(effects
@@ -8224,7 +8224,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "LED*4020*"
+			(property "ki_fp_filters" "LED*SK6812SIDE*"
 				(at 0 0 0)
 				(hide yes)
 				(effects
@@ -8233,7 +8233,7 @@
 					)
 				)
 			)
-			(symbol "XL-4020RGBC-2812B_0_1"
+			(symbol "SK6812SIDE-A-S_0_1"
 				(rectangle
 					(start -7.62 5.08)
 					(end 7.62 -5.08)
@@ -8246,7 +8246,7 @@
 					)
 				)
 			)
-			(symbol "XL-4020RGBC-2812B_1_1"
+			(symbol "SK6812SIDE-A-S_1_1"
 				(pin power_in line
 					(at 0 -7.62 90)
 					(length 2.54)
@@ -8257,7 +8257,7 @@
 							)
 						)
 					)
-					(number "1"
+					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -8268,14 +8268,14 @@
 				(pin input line
 					(at -10.16 0 0)
 					(length 2.54)
-					(name "DI"
+					(name "DIN"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "4"
+					(number "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -8293,7 +8293,7 @@
 							)
 						)
 					)
-					(number "3"
+					(number "2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -8304,14 +8304,14 @@
 				(pin output line
 					(at 10.16 0 180)
 					(length 2.54)
-					(name "DO"
+					(name "DOUT"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "2"
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -9947,7 +9947,7 @@
 		(uuid "172b2abb-ac3e-4a6b-bdf7-bdf100497a31")
 	)
 	(symbol
-		(lib_id "symbols:XL-4020RGBC-2812B")
+		(lib_id "symbols:SK6812SIDE-A-S")
 		(at 83.82 269.24 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -9964,7 +9964,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "XL-4020RGBC-2812B"
+		(property "Value" "SK6812SIDE-A-S"
 			(at 86.36 262.89 0)
 			(effects
 				(font
@@ -9973,7 +9973,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C3647024"
+		(property "LCSC" "C5378737"
 			(at 83.82 269.24 0)
 			(hide yes)
 			(effects
@@ -9982,7 +9982,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Locals:LED_XL-4020RGBC-2812B_4.0x1.7mm_Side"
+		(property "Footprint" "Locals:LED_OPSCO_SK6812SIDE-A-S_4.0x1.6mm_Side"
 			(at 83.82 269.24 0)
 			(hide yes)
 			(effects
@@ -9991,7 +9991,16 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/465de0a083a357d1464b1f1df5468c47.pdf?productCode=C3647024"
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/138728e42f83d0a5f7461ae6eb415d7f.pdf?productCode=C5378737"
+			(at 83.82 269.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "FT Origin" "Center"
 			(at 83.82 269.24 0)
 			(hide yes)
 			(effects
@@ -10064,7 +10073,7 @@
 		)
 	)
 	(symbol
-		(lib_id "symbols:XL-4020RGBC-2812B")
+		(lib_id "symbols:SK6812SIDE-A-S")
 		(at 121.92 269.24 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -10081,7 +10090,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "XL-4020RGBC-2812B"
+		(property "Value" "SK6812SIDE-A-S"
 			(at 124.46000000000001 262.89 0)
 			(effects
 				(font
@@ -10090,7 +10099,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C3647024"
+		(property "LCSC" "C5378737"
 			(at 121.92 269.24 0)
 			(hide yes)
 			(effects
@@ -10099,7 +10108,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Locals:LED_XL-4020RGBC-2812B_4.0x1.7mm_Side"
+		(property "Footprint" "Locals:LED_OPSCO_SK6812SIDE-A-S_4.0x1.6mm_Side"
 			(at 121.92 269.24 0)
 			(hide yes)
 			(effects
@@ -10108,7 +10117,16 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/465de0a083a357d1464b1f1df5468c47.pdf?productCode=C3647024"
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/138728e42f83d0a5f7461ae6eb415d7f.pdf?productCode=C5378737"
+			(at 121.92 269.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "FT Origin" "Center"
 			(at 121.92 269.24 0)
 			(hide yes)
 			(effects
@@ -10528,7 +10546,7 @@
 			)
 		)
 	)
-	(label "LED_16V"
+	(label "LED_15V"
 		(at 200.66 270.51 270)
 		(effects
 			(font
@@ -10592,6 +10610,15 @@
 				)
 			)
 		)
+		(property "FT Origin" "Center"
+			(at 222.25 267.97 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(instances
 			(project "ayab-silver-reed-esp32"
 				(path "/e63e39d7-6ac0-4ffd-8aa3-1841a4541b55"
@@ -10601,7 +10628,7 @@
 			)
 		)
 	)
-	(label "LED_16V"
+	(label "LED_15V"
 		(at 226.06 267.97 0)
 		(effects
 			(font
@@ -14549,6 +14576,15 @@
 		(pin "B8"
 			(uuid "27937212-2ae5-4118-8cad-b69170ee6876")
 		)
+		(property "FT Origin" "Center"
+			(at 154.94 208.28 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(instances
 			(project "ayab-silver-reed-esp32"
 				(path "/e63e39d7-6ac0-4ffd-8aa3-1841a4541b55"
@@ -15594,7 +15630,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6076"
+		(property "LCSC" "C7394021"
 			(at 320.04 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -21727,7 +21763,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6076"
+		(property "LCSC" "C7394021"
 			(at 320.04 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -22501,7 +22537,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6076"
+		(property "LCSC" "C7394021"
 			(at 320.04 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -24982,7 +25018,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6076"
+		(property "LCSC" "C7394021"
 			(at 320.04 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -25542,6 +25578,15 @@
 			)
 		)
 		(property "Footprint" "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-17"
+			(at 172.72 43.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "FT Origin" "Center"
 			(at 172.72 43.18 0)
 			(hide yes)
 			(effects
@@ -26148,6 +26193,15 @@
 			)
 		)
 		(property "Footprint" "Package_DFN_QFN:Texas_DSQ0010A_WSON-10-1EP_2x2mm_P0.4mm_EP0.9x1.5mm"
+			(at 215.9 63.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "FT Rotation Offset" "270"
 			(at 215.9 63.5 0)
 			(hide yes)
 			(effects
