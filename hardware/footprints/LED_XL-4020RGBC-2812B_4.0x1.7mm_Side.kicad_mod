@@ -1,0 +1,237 @@
+(footprint "LED_XL-4020RGBC-2812B_4.0x1.7mm_Side"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "XINGLIGHT XL-4020RGBC-2812B side-emitting addressable RGB LED, 3.95x1.70x1.95mm. Light goes towards +Y. Datasheet page 11. Pads end 0.4mm behind the body so that the joints are visible")
+	(tags "LED RGB addressable side 4020 WS2812")
+	(property "Reference" "REF**"
+		(at 0 -2.6 0)
+		(layer "F.SilkS")
+		(uuid "16a5e0c3-cc0b-442f-9f59-e0acb327b0d0")
+		(effects
+			(font
+				(size 1 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "XL-4020RGBC-2812B"
+		(at 0 2.4 0)
+		(layer "F.Fab")
+		(uuid "be715e45-5789-4a62-a232-67d1902c66da")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/465de0a083a357d1464b1f1df5468c47.pdf?productCode=C3647024"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9f9e2f07-4484-4a99-9946-c9811c15caab")
+		(effects
+			(font
+				(size 1 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "5ce41d4a-b010-4b4c-880e-4d3c8a84ced9")
+		(effects
+			(font
+				(size 1 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_line
+		(start -1.975 -0.85)
+		(end 1.975 -0.85)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "7c5aca00-3242-4a64-bff9-2362ccc8ae70")
+	)
+	(fp_line
+		(start 1.975 -0.85)
+		(end 1.975 0.85)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "82779d9a-de93-4525-9832-5a86c7a34ad4")
+	)
+	(fp_line
+		(start 1.975 0.85)
+		(end -1.975 0.85)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "dadc6fe6-8561-47dd-9c0a-8f10eb314e62")
+	)
+	(fp_line
+		(start -1.975 0.85)
+		(end -1.975 -0.85)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "1751b10d-35aa-46c0-9751-1e96d7615a0b")
+	)
+	(fp_line
+		(start -2.25 -1.5)
+		(end 2.25 -1.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "4f262e1b-7400-4786-a778-e2d9267916a3")
+	)
+	(fp_line
+		(start 2.25 -1.5)
+		(end 2.25 0.9)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "e8c019fe-ba05-47cd-a97d-17a82f1a0bcd")
+	)
+	(fp_line
+		(start 2.25 0.9)
+		(end -2.25 0.9)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "94315580-38f5-4732-88e6-87ada41286c6")
+	)
+	(fp_line
+		(start -2.25 0.9)
+		(end -2.25 -1.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "9a19b03c-0189-4e81-87c2-d62e692c7e63")
+	)
+	(fp_line
+		(start 0 0)
+		(end 0 0.85)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "232e6af3-9d1e-4ea1-8c70-deb715bc6a8c")
+	)
+	(fp_line
+		(start -0.3 0.55)
+		(end 0 0.85)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "07673729-d91f-4c3a-a618-f57c666ac513")
+	)
+	(fp_line
+		(start 0.3 0.55)
+		(end 0 0.85)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "46b9a352-4828-4357-ac1b-b11c692893fa")
+	)
+	(fp_line
+		(start -2.09 -0.85)
+		(end -2.09 0.4)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "f46b586d-01e9-433c-b871-ebef04edf963")
+	)
+	(fp_line
+		(start 2.09 -0.75)
+		(end 2.09 0.4)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "1083322d-bdba-4371-bbdc-c04fc677434c")
+	)
+	(fp_poly
+		(pts
+			(xy 1.85 -1.35) (xy 2.2 -1.35) (xy 1.85 -1.0)
+		)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "1cb98d5a-d941-4559-b66d-7bcc61271795")
+	)
+	(pad "1" smd roundrect
+		(at 1.275 -0.575)
+		(size 0.43 1.35)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+		(uuid "3eab8cac-de3d-4036-b4e9-2d970076d254")
+	)
+	(pad "2" smd roundrect
+		(at 0.425 -0.575)
+		(size 0.43 1.35)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+		(uuid "9956dee2-61a8-453f-8472-bb4dc4d29052")
+	)
+	(pad "3" smd roundrect
+		(at -0.425 -0.575)
+		(size 0.43 1.35)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+		(uuid "900e9d49-1432-4231-9acf-9e776be7fd0d")
+	)
+	(pad "4" smd roundrect
+		(at -1.275 -0.575)
+		(size 0.43 1.35)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+		(uuid "5a20d889-2656-4b49-8832-4cb194c9505e")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3dmodels/LED_XL-4020_Side.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

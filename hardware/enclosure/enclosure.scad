@@ -1,4 +1,4 @@
-// 3D-printed enclosure for the AYAB Silver Reed ESP32-C3 board (v0.5).
+// 3D-printed enclosure for the AYAB Silver Reed ESP32-C3 board (v0.6, USB-C PD power input).
 //
 // Frame: X = KiCad x, Y = -KiCad y, Z = 0 at the underside of the PCB.
 // Positions are written in KiCad coordinates and converted by kp() / kbox(),
@@ -11,7 +11,7 @@ part = "assembly";
 board_stl = "";
 
 /* [Board] */
-pcb = [100, 46.66, 168.58, 94];  // x0, y0, x1, y1 (KiCad)
+pcb = [100, 46.66, 171.58, 94];  // x0, y0, x1, y1 (KiCad)
 pcb_t = 1.6;
 holes = [[104, 62], [104, 90.5], [166, 69.3]];  // MH1, MH2, MH3
 
@@ -22,10 +22,10 @@ gap_usb = 0.5;  // USB / antenna side: the module overhangs the PCB by 0.25
 z_bottom = -5.5;
 z_floor = -3.5;  // the longest pin reaches -2.31
 z_joint = 3.3;   // centre of the USB-C shell
-z_ceil = 12.8;   // the DC jack reaches 12.3
-z_top = 14.8;
-z_cap_ceil = 21.8;  // the DIN measures 20 mm above the PCB: 21.6 (3D model: 21.24)
-z_cap_top = 23.8;
+z_ceil = 13.2;   // kept from the DC jack version (12.6); the tallest part is now J7 (8.5 mm socket, z = 10.1)
+z_top = 15.2;
+z_cap_ceil = 23.2;  // tallest DIN, SDS-70J: 21.1 +/-0.3 mm above the PCB, 23.0 at most (DIN-704-M10: 21.6)
+z_cap_top = 25.2;
 r_out = 3;
 r_in = 0.5;  // the PCB corners are square
 joint_gap = 0.15;  // the walls don't touch: the screws clamp the PCB
@@ -67,11 +67,14 @@ ox1 = ix1 + wall;
 oy1 = iy1 + wall;
 
 // Inside of the DIN cap: open towards the socket
-cap_x = 148.5;
+cap_x = 151.5;
 cap_y = 71.9;
 
 usb = [156, 3.32];        // x, z of the shell centre
-jack_y = [75.43, 84.43];  // body sides; the body goes from z = 1.5 to 12.3
+pwr = [80, 3.32];         // USB-C PD power input J6: KiCad y, z of the shell centre
+// Status LEDs D4, D5, D6, emitting sideways through the DIN-side edge:
+// y centre, half width of the lens
+leds = [[50.4, 1.15], [58.7, 1.51], [67, 1.51]];
 
 module kp(p) translate([p[0], -p[1], 0]) children();
 
@@ -96,15 +99,27 @@ module usb_slot(w, h, r, y0, y1)
         linear_extrude(y1 - y0)
             offset(r) square([w - 2 * r, h - 2 * r], center = true);
 
+// Same, through the jack side (J6, power input)
+module pwr_slot(w, h, r, x0, x1)
+    translate([x0, -pwr[0], pwr[1]]) rotate([90, 0, 90])
+        linear_extrude(x1 - x0)
+            offset(r) square([w - 2 * r, h - 2 * r], center = true);
+
 module openings() {
     // USB-C: shell-sized hole, then a pocket for the cable overmould
     usb_slot(9.6, 3.8, 1.6, oy0 - 1, iy0 + 0.5);
     usb_slot(13.4, 8, 2, oy0 - 1, oy0 + 1.2);
-    // DC jack: sticks out 1.85 mm from the wall
-    kbox(ox0 - 1, jack_y[0] - 0.35, ix0 + e, jack_y[1] + 0.5, 1.1, 12.65);
+    // USB-C power input: same openings as the data port
+    pwr_slot(9.6, 3.8, 1.6, ox0 - 1, ix0 + 0.5);
+    pwr_slot(13.4, 8, 2, ox0 - 1, ox0 + 1.2);
     // DIN: nothing in front of the socket
     kbox(ix1 - e, cap_y, ox1 + 1, iy1, 1.35, z_cap_ceil);
 }
+
+// Status LEDs: a notch in the top of the tray wall in front of each lens
+// (the LED bodies reach z = 3.6), closed above by the lid wall
+module led_windows()
+    for (l = leds) kbox(ix1 - e, l[0] - l[1] - 0.5, ox1 + 1, l[0] + l[1] + 0.5, pcb_t, z_joint + 1);
 
 // --- knitted-rib texture -----------------------------------------------------
 
@@ -112,16 +127,16 @@ module groove(x, y, z0 = z_bottom + 1.5, z1 = z_top - 1.5)
     // Turned by half a facet: no vertex may lie exactly in the wall plane
     translate([x, -y, z0]) rotate(360 / 32) cylinder(d = rib_w, h = z1 - z0, $fn = 16);
 
-// The lid has a smooth area next to the jack, for the label
+// The lid has a smooth area next to the power input, for the label
 module ribs(label_area = false) {
     for (x = [ox0 + 5 : rib_pitch : ox1 - 5]) {
         groove(x, oy1);
         if (abs(x - usb[0]) > 8.5) groove(x, oy0);
     }
     for (y = [oy0 + 5 : rib_pitch : oy1 - 5]) {
-        if ((y < jack_y[0] - 2 || y > jack_y[1] + 2)
-            && !(label_area && y > 57.5 && y < jack_y[0])) groove(ox0, y);
-        if (y < cap_y - 4) groove(ox1, y);
+        if (abs(y - pwr[0]) > 8.5
+            && !(label_area && y > 71 && y < pwr[0])) groove(ox0, y);
+        // No groove on the DIN side: it would leave thin slivers next to the LED windows
     }
 }
 
@@ -156,8 +171,8 @@ module tray() {
                 }
             }
             // Corner rests on the right, next to the DIN and the USB-C
-            kbox(166.3, 92.2, ix1 + e, iy1 + e, z_floor - e, -0.1);
-            kbox(166.3, iy0 - e, ix1 + e, 48.8, z_floor - e, -0.1);
+            kbox(169.3, 92.2, ix1 + e, iy1 + e, z_floor - e, -0.1);
+            kbox(169.3, iy0 - e, ix1 + e, 48.8, z_floor - e, -0.1);
         }
         for (h = holes) kp(h) {
             translate([0, 0, z_bottom - 1]) cylinder(d = screw_clear, h = 10);
@@ -174,6 +189,7 @@ module tray() {
             }
         }
         openings();
+        led_windows();
         ribs();
     }
 }
@@ -182,8 +198,7 @@ module tray() {
 
 // Length of locating lip against an inside wall: 45 degree chamfer above the
 // joint, so it prints without supports. Corners are on the inside face.
-module lip(x0, y0, x1, y1, dx, dy) {
-    z0 = pcb_t + 0.4;
+module lip(x0, y0, x1, y1, dx, dy, z0 = pcb_t + 0.4) {
     module slab(a, b, z, h)
         kbox(min(x0 + a * dx, x1 + b * dx), min(y0 + a * dy, y1 + b * dy),
              max(x0 + a * dx, x1 + b * dx), max(y0 + a * dy, y1 + b * dy), z, z + h);
@@ -199,7 +214,10 @@ module lips() {
     lip(102, iy0, 118, iy0, 0, 1);    // USB side, left of the antenna
     lip(106, iy1, 145, iy1, 0, -1);   // opposite side
     lip(ix0, 49, ix0, 72, 1, 0);      // jack side
-    lip(ix1, 50, ix1, 64, -1, 0);     // DIN side
+    // DIN side: between the LEDs, never in front of a lens, and above
+    // R26, C19 and C20 (0603, at most 0.9 mm high)
+    lip(ix1, 52.2, ix1, 56.1, -1, 0, pcb_t + 1.2);
+    lip(ix1, 61.3, ix1, 64.3, -1, 0, pcb_t + 1.2);
 }
 
 // Thickened: the bold strokes alone are too thin for a 0.4 mm nozzle
@@ -213,29 +231,6 @@ module on_jack_side(y, z)
 
 module on_usb_side(x, z)
     translate([x, -oy0 - engrave, z]) rotate([90, 0, 180]) linear_extrude(1) children();
-
-// Standard polarity symbol, centre positive: (-)--C o--(+)
-// J6: pad 1 (centre pin) is +15V, pad 2 (sleeve) is GND.
-module centre_positive() {
-    t = 0.7;     // stroke
-    d = 4.6;     // circles
-    pitch = 6.2;
-    a = 0.9;     // half length of the signs
-    module ring() difference() { circle(d = d); circle(d = d - 2 * t); }
-    module bar(x0, x1) translate([x0, -t / 2]) square([x1 - x0, t]);
-    // Minus, connected to the sleeve
-    translate([-pitch, 0]) { ring(); bar(-a, a); }
-    bar(-pitch + d / 2 - 0.1, -d / 2 + 0.1);
-    // Sleeve, open on the plus side
-    difference() {
-        ring();
-        polygon([[0, 0], [d, d * 0.9], [d, -d * 0.9]]);
-    }
-    // Centre pin, connected to the plus
-    circle(d = 1.6);
-    bar(0, pitch - d / 2 + 0.1);
-    translate([pitch, 0]) { ring(); bar(-a, a); rotate(90) bar(-a, a); }
-}
 
 // AYAB logo, from the silkscreen on the back of the board (26.06 x 8.4 mm)
 logo_size = [26.06, 8.4];
@@ -280,8 +275,9 @@ module lid() {
 
         // Centred on the width, between the USB side and the cap
         logo((ox0 + ox1) / 2, (oy0 + cap_y - wall) / 2);
-        on_jack_side(66, 11.95) label("15-16V", 3.6);
-        on_jack_side(66, 6.7) centre_positive();
+        // Above the cable pocket, which reaches z = 7.32
+        on_jack_side(pwr[0], 13.1) label("POWER", 3);
+        on_jack_side(pwr[0], 9.4) label("PD 15V", 3);
         on_usb_side(usb[0], 11.05) label("USB", 4);
     }
 }
@@ -301,18 +297,18 @@ module cap() {
             translate([cx0 + 4, -y, z_cap_top]) rotate([0, 90, 0])
                 rotate(360 / 32) cylinder(d = rib_w, h = 40, $fn = 16);
     }
-    // Tongue inside the lid opening, clear of the DIN flange (x > 166.9).
+    // Tongue inside the lid opening, clear of the DIN flange (x > 169.9).
     // It starts at the cap ceiling, to print without supports.
     t0 = tongue_gap;
     t1 = tongue_gap + 1;
     z0 = z_ceil + 0.2;
     difference() {
-        kbox(cap_x - e, cap_y - e, 166.3, iy1 + e, z0, z_cap_ceil + e);
-        kbox(cap_x + t1, cap_y + t1, 170, iy1 - t1, z0 - 1, z_cap_ceil);
+        kbox(cap_x - e, cap_y - e, 169.3, iy1 + e, z0, z_cap_ceil + e);
+        kbox(cap_x + t1, cap_y + t1, 173, iy1 - t1, z0 - 1, z_cap_ceil);
         // Clearance to the lid, below the glue joint
         difference() {
-            kbox(cap_x - 1, cap_y - 1, 170, iy1 + 1, z0 - 1, z_top);
-            kbox(cap_x + t0, cap_y + t0, 171, iy1 - t0, z0 - 2, z_top + 1);
+            kbox(cap_x - 1, cap_y - 1, 173, iy1 + 1, z0 - 1, z_top);
+            kbox(cap_x + t0, cap_y + t0, 174, iy1 - t0, z0 - 2, z_top + 1);
         }
     }
 }
