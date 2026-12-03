@@ -1,3 +1,10 @@
+# [1.6.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.5.1...v1.6.0) (2026-12-03)
+
+
+### Features
+
+* hardware version 0.6 ([#72](https://github.com/MathKnitting/silverreed-firmware/issues/72)) ([32c825d](https://github.com/MathKnitting/silverreed-firmware/commit/32c825d2a729695d5571989330b34550a16ac83c)), closes [#71](https://github.com/MathKnitting/silverreed-firmware/issues/71)
+
 ## [1.5.1](https://github.com/MathKnitting/silverreed-firmware/compare/v1.5.0...v1.5.1) (2026-11-29)
 
 
