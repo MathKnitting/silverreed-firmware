@@ -5,16 +5,19 @@ C3,1,47uF 25V electrolytic,5x5.8mm,C4747958,RST47UF25V035,Panasonic,EEE-FT1E470A
 "C4, C12",2,100nF 50V X7R,0805,C49678,CC0805KRX7R9BB104,YAGEO,CC0805KRX7R9BB104,C49678,
 "C5, C13",2,47uF 25V X5R,1210,C7432791,HGC1210R5476M250NSVK,Taiyo Yuden,TMK325ABJ476MM-P,C90142,DC bias curves not compared. Low stock at Mouser
 C10,1,1uF (10V min),0603,C15849,CL10A105KB8NNNC,Murata,GRT188R71E105KE13D,,"GCJ188R71E105KA01D or GCJ188R71E105KA01J also fit. Reset capacitor (3.3 V): any 1uF X5R or X7R, 0603, 10 V or more"
+C21,1,1uF 50V X7R,0603,C15849,CL10A105KB8NNNC,TDK,C1608X7R1H105K080AB,,"VHV decoupling of U12, at 15 V: 50 V rating needed for the DC bias, not 10 V as for C10. Stock not checked"
+C22,1,10nF 50V X7R,0603,C57112,0603B103K500NT,YAGEO,CC0603KRX7R9BB103,C100042,Gate-drain capacitor of Q2 (soft start). Stock not checked
 D1,1,SMAJ18A unidirectional,SMA,C908771,SMAJ18A (GOODWORK),Diodes Inc.,SMAJ18A-13-F,C134965,Do not use CA: bidirectional
 "D2, D3",2,Schottky 40V 1A,SOD-123,C8598,B5819W SL,Diodes Inc.,1N5819HW-7-F,C82544,Do not use 1N5819HW1: smaller package
 D4,1,Green LED side view,2.8x1.2mm,C598215,KA-2810AZGS,Kingbright,AA2810AZGS,C598215,"Mouser sells KA-2810AZGS under this number (listed as an alias). Stock not checked"
 "D5, D6",2,RGB LED WS2812B side view,4.0x1.7mm,C3647024,XL-4020RGBC-2812B,,,,"No Mouser part found. Inolux IN-PI42TAS does not fit: DIN needs 0.7 x VDD (3.5 V), IO5 gives 3.3 V, and the pins are in reverse order. Do not use another 4020 LED without checking its pinout, pads and VIH"
 J1,1,USB-C 16P,SMD,C165948,TYPE-C-31-M-12,GCT,USB4105-GF-A,C3020560,Same dimensions and pinout in both datasheets. Fit not tested
 J5,1,DIN 7P,THT,C20611695,DIN-704-M10,Same Sky,SDS-70J,,Dual footprint. SDS-70J is rated 1 A DC: measure the current first
-J6,1,DC jack 2.0mm,SMD,C319134,DC-005-5A-2.0-SMT,Same Sky,PJ-002AH-SMT-TR,C22434687,Shared footprint. Fit not tested
+J6,1,USB-C 6P power only,SMD,C283540,TYPE-C-31-M-17,GCT,USB4125-GF-A,C3151650,"Same footprint in KiCad (pads, shell pegs, body); the board 3D model is the USB4125. Fit not tested. Stock not checked"
 "L1, L2",2,10uH,5.4x5.2mm,C475910,FXL0518-100-M,Vishay,IHLP2020CZER100M01,,Must end in 01 (4.0 A Isat). Other series can saturate much earlier (1.4 A for the -11 series)
 Q1,1,BSS138,SOT-23,C7420339,BSS138 (R+O),onsemi,BSS138,C52895,
-"R1, R5, R7, R21, R22, R25",6,100k 1%,0603,C25803,0603WAF1003T5E,YAGEO,RC0603FR-07100KL,C14675,
+Q2,1,P-MOSFET 30V,SOT-23,C15127,AO3401A,Diodes Inc.,DMP3098L-7,C150492,"AO3401A is not sold by Mouser. DMP3098L-7 checked in its datasheet: same pinout (1 G, 2 S, 3 D), -30 V, Vgs +/-20 V, 70 mOhm max at -10 V. Stock not checked. Another P-MOSFET must accept Vgs = -10 V (gate at -VBUS/2)"
+"R1, R5, R7, R21, R22, R25, R28, R29",8,100k 1%,0603,C25803,0603WAF1003T5E,YAGEO,RC0603FR-07100KL,C14675,
 R2,1,10.5k 1%,0603,C22855,0603WAF1052T5E,YAGEO,RC0603FR-0710K5L,,
 R3,1,50mOhm 1%,1206,C5159739,FRL1206FR050TS,Vishay,WSLP1206R0500FEA,C844912,At least 250 mW
 R4,1,220k 1%,0603,C22961,0603WAF2203T5E,YAGEO,RC0603FR-07220KL,C123420,
@@ -25,6 +28,7 @@ R15,1,75k 1%,0603,C23242,0603WAF7502T5E,YAGEO,RC0603FR-0775KL,C114636,
 R23,1,40.2k 1%,0603,C12447,0603WAF4022T5E,Panasonic,ERJ-3EKF4022V,,
 R24,1,470 1%,0603,C23179,0603WAF4700T5E,YAGEO,RC0603FR-07470RL,,Listed at Mouser. Stock not checked
 R26,1,2.2k 1%,0603,C4190,0603WAF2201T5E,YAGEO,RC0603FR-072K2L,,Listed at Mouser. Stock not checked
+R27,1,56k 1%,0603,C23206,0603WAF5602T5E,YAGEO,RC0603FR-0756KL,,"Selects the 15 V request of U12: keep 56k. Stock not checked"
 "SW1, SW2",2,Push button 160gf,TL3342,C318884,TS-1187A-B-A-B,E-Switch,TL3342F160QG,C2886898,
 U1,1,TPS54202,SOT-23-6,C191884,TPS54202DDCR,Texas Instruments,TPS54202HDDCT,,"TPS54202HDDCR also fits. U1 only: the H version stays off when EN is floating, as it is on U5. Do not use TPS54302 here: its current limit is too high (4 to 6 A)"
 U5,1,TPS54202,SOT-23-6,C191884,TPS54202DDCR,Texas Instruments,TPS54302DDCT,,TPS54302DDCR also fits. U5 only. Never use TPS54202H here: no 5 V. Not tested. TPS54202DDCR or DDCT is preferred if available
@@ -34,3 +38,4 @@ U4,1,ESP32-C3-WROOM-02,Module,C2934560,ESP32-C3-WROOM-02-N4,Espressif,ESP32-C3-W
 U6,1,AP2112K-3.3,SOT-23-5,C51118,AP2112K-3.3TRG1,Diodes Inc.,AP2112K-3.3TRG1,C51118,
 "U7, U8, U9, U10",4,74LVC1G17,SOT-23-5 / SOT-753,C6076,"74LVC1G17GV,125",Texas Instruments,SN74LVC1G17DBVR,C7836,Same pinout. Do not use GW or DCK: smaller packages
 U11,1,74AHCT1G125,SOT-23-5,C7484,SN74AHCT1G125DBVR,Texas Instruments,SN74AHCT1G125DBVR,C7484,"Must be AHCT, not AHC"
+U12,1,CH224Q USB PD sink,DFN-10 2x2mm,C46061833,CH224Q,,,,"No Mouser part found. Do not use CH224K: its VBUS pin is rated 13.5 V. CH224A has the same pinout but an ESSOP-10 package. LCSC stock 11630 on 2026-12-03"

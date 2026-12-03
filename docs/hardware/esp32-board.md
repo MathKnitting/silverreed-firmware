@@ -5,7 +5,7 @@ This page documents the **AYAB Silver Reed ESP32-C3 board**, the interface board
 The KiCad project lives in [`hardware/`](https://github.com/MathKnitting/silverreed-firmware/tree/main/hardware) (KiCad 10 file format).
 
 !!! warning "Status: bring-up in progress"
-    The current design is v0.6. Its schematic passes the KiCad electrical rules check, and its PCB passes the design-rule and connectivity checks. **No v0.6 board has been made or tested yet.** The first v0.5 boards have been assembled by JLCPCB and are being tested. v0.6 changes the footprints of the carriage connector (J5) and the DC jack (J6), replaces the two trimmers with fixed resistors, and changes part of the placement and routing. The rest of the circuit is the same. Most of the routing was produced by an autorouter and has not been reviewed by hand.
+    The current design is v0.6. Its schematic passes the KiCad electrical rules check, and its PCB passes the design-rule and connectivity checks. **No v0.6 board has been made or tested yet.** The first v0.5 boards have been assembled by JLCPCB and are being tested. v0.6 changes the footprint of the carriage connector (J5), replaces the DC jack with a USB-C power input that asks the charger for 15 V (J6, [USB Power Delivery](#j6-usb-c-power-input-usb-pd)), replaces the two trimmers with fixed resistors, and changes part of the placement and routing. The rest of the circuit is the same. Most of the routing was produced by an autorouter and has not been reviewed by hand; the USB-C power input was routed by hand.
 
 !!! note "History"
     The solenoid supply and the current limiter come from the earlier Arduino UNO shield (v0.4). The shield design was removed from the repository; it remains available in the git history.
@@ -16,12 +16,16 @@ The board does four things:
 
 1. **Runs the firmware** on an ESP32-C3 module, connected to the computer through its native USB port.
 2. **Adapts the carriage signals** (ND1, KSL, DOB, CCP, HOK) between the 5V carriage and the 3.3V microcontroller.
-3. **Generates the solenoid supply** (`Vsol`) from the DC jack with a buck regulator that the firmware can switch on and off.
+3. **Generates the solenoid supply** (`Vsol`) from a USB-C PD charger with a buck regulator that the firmware can switch on and off.
 4. **Limits the solenoid current** with an analog current-sense and comparator loop, and exposes the voltage and current measurements on two ADC pins.
 
 ```
+USB-C J6 (power) ── VBUS_PD ──► Q2 ──► +15V (below)
+      │                         ▲ PG
+      └─ CC1/CC2 ──► CH224Q U12 ┘  asks the charger for 15 V, then turns Q2 on
+
                  +15V                         Vout          Vsol
-DC jack J6 ──┬────────► TPS54202 buck U1 ──► L1 ──┬── R3 50mΩ ──┬──► DIN pin 6 (solenoids)
+Q2 drain ────┬────────► TPS54202 buck U1 ──► L1 ──┬── R3 50mΩ ──┬──► DIN pin 6 (solenoids)
              │             ▲   ▲                  │   │     │   │
         TVS D1, C1, C3     │   └─ FB ◄────── R1/R2│   └─U2──┘   └─ R7/R8 ÷11 ──► IO1 (Vsol_div)
              │             │        ▲             │   INA180A1
@@ -38,7 +42,7 @@ ESP32 IO0/6/7/20 ◄── 74LVC1G17 ×4 ◄── DIN pins 1, 2, 4, 5 (carriage
 ESP32 IO10       ──► 74AHCT1G125   ──► DIN pin 3 (DOB)
 ```
 
-Board: 2 layers, 68.6 × 47.3 mm, SMD parts on the top side, assembled by JLCPCB. The board is cut away under the module antenna, and the top layer under the module carries only ground.
+Board: 2 layers, 71.6 × 47.3 mm, SMD parts on the top side, assembled by JLCPCB. The board is cut away under the module antenna, and the top layer under the module carries only ground.
 
 ## Connectors
 
@@ -81,33 +85,49 @@ Check that the distributor's manufacturer part number is `SDS-70J` before orderi
 
 The fit of both connectors in the dual footprint has not been tested. Before ordering boards, print the footprint at 1:1, try the connector on it, and plug the carriage cable into the connector.
 
-### J6 — DC barrel jack
+### J6 — USB-C power input (USB PD)
 
-Main power input, net `+15V`. Protected by a TVS diode (D1, SMAJ18A, 18V stand-off), so the input must stay at or below about 16V.
+Main power input. A USB Power Delivery controller (U12, CH224Q) asks the charger for **15 V**, then a P-MOSFET (Q2) connects the charger to the `+15V` net. A laptop charger works: USB PD sources rated above 27 W must offer 15 V at 3 A. The board takes about 1 A at 15 V at most.
 
-v0.5 boards use a through-hole jack (LCSC C720557). On **v0.6** boards, J6 is surface-mounted, which makes it easier to solder. Its footprint, `BarrelJack_SMD_SameSky-PJ-002AH-SMT_XKB-DC-005-SMT`, accepts any of these jacks, which take the same plug as before (2.0 mm centre pin):
+J6 only carries power. The computer stays connected to [J1](#j1-usb-c), which carries the data and powers the ESP32 when J6 is not connected.
 
-| Jack | Source | Rating |
-|---|---|---|
-| XKB DC-005-5A-2.0-SMT (default) | LCSC C319134 | 24 V, 5 A in the part number, 2.5 A on LCSC |
-| Same Sky PJ-002AH-SMT-TR | Mouser, Digi-Key | 24 V, 5 A |
-| hanxia HX DC050 QT | LCSC C5184830 | 30 V, 2 A |
-| XUNPU DC-050-A200 | LCSC C41429012 | 24 V, 3 A |
-| XKB DC-005-2.5A-2.0-SMT | LCSC C2880543 | 24 V, 2.5 A |
+| Ref | Value | Role |
+|-----|-------|------|
+| J6 | HRO TYPE-C-31-M-17 | Power-only USB-C receptacle (6 pins: VBUS, CC1, CC2, GND), 5 A |
+| U12 | CH224Q | USB PD sink controller (DFN-10, 2 × 2 mm). Requests 15 V and signals success on `PG` |
+| R27 | 56k | On `CFG1`: selects 15 V (single-resistor mode) |
+| C21 | 1µF | Decoupling of `VHV`, the supply input of U12 (`VHV` and `VBUS` are connected) |
+| Q2 | AO3401A | P-MOSFET between `VBUS_PD` (source) and `+15V` (drain) |
+| R28, R29 | 100k | Gate divider: Q2 is off while `PG` is open, and `Vgs` = −`VBUS`/2 (−7.5 V at 15 V, limit ±12 V) when `PG` is low |
+| C22 | 10nF | Gate-drain capacitor: slows the turn-on of Q2 to limit the inrush current |
 
-!!! warning "Check the voltage rating"
-    Do not use the SHOU HAN DC050-T (LCSC C431534). It has the same dimensions as the HX DC050 QT, but its datasheet limits it to 12 V and 1.5 A, and the board is powered with 15-16 V. Several other DC-050 jacks are also limited to 12 V: check the datasheet before using another model.
+**How it works.**
 
-- **Pads:** the two pads marked 1 are the centre pin (+15V). The two pads marked 2 are GND: the sleeve and the switch contact. Terminal numbers differ between manufacturers: compare the drawings, not the numbers.
-- **Fitting:** put the two pegs in their holes, then solder **all four** terminals: they hold the jack in place.
-- **Pad size:** the pads stop 7.2 mm from the jack axis, instead of 8.5 mm in the Same Sky datasheet, to stay clear of the GND vias and of the enclosure column around MH2.
-- **3D model:** simplified, drawn from the nominal dimensions in the PJ-002AH-SMT-TR datasheet. The other jacks may differ slightly: check their datasheets for exact dimensions.
+1. When the cable is plugged in, the charger supplies 5 V. Only U12 and C21 (1 µF) are connected to `VBUS_PD`. The USB Type-C specification limits the capacitance on VBUS to 10 µF at this stage, and the board has more than 100 µF on `+15V`.
+2. U12 negotiates 15 V on CC1/CC2, then pulls `PG` low.
+3. Q2 turns on slowly. Calculated, not measured: the `+15V` net rises in about 1.5 ms, and the current that charges its capacitors (C1, C3, C11, about 70 µF) stays below 1 A.
 
-The fit has not been tested. Before ordering boards, print the footprint at 1:1 and try the jack on it. Also check the position and rotation of J6 in the JLCPCB preview. The current enclosure is made for this jack, but has not been printed yet.
+When the cable is unplugged, R28 turns Q2 off. D1 (SMAJ18A) still protects `+15V`.
+
+**Design notes.**
+
+- U12 is a CH224Q. The CH224A (ESSOP-10) has the same pin numbers and ratings, but was out of stock at LCSC on 2026-12-03. The CH224K is better known, but its `VBUS` pin is rated 13.5 V, below the 15 V requested here; the CH224Q and CH224A are rated 32 V on `VHV`, `VBUS` and `PG`. Source: WCH CH224 datasheet (v2.1).
+- The `VBUS` pin of U12 (pin 8, a voltage sense input) reaches the VBUS bridge through a via and the bottom layer: the CC tracks are in the way on the top layer.
+- `CFG2` and `CFG3` are not connected: the I²C mode of the CH224Q is not used. `DP` and `DM` are not connected either, because J6 has no data pins. Only USB PD works: a charger that only supports QC or BC1.2 stays at 5 V.
+- CC1 and CC2 are swapped between J6 and U12, so that the two tracks do not cross. It makes no difference: the plug can be inserted either way.
+- The two VBUS pads of J6 are connected through the bottom layer.
+
+!!! warning "Not tested"
+    - Nothing in this circuit has been built or measured yet.
+    - The CH224 datasheet does not say what U12 does if the charger has no 15 V profile, or if a 5 V-only charger is connected, nor exactly when it pulls `PG` low. At worst, `+15V` gets 5 V: the regulators then do not work properly. U12 never asks for 20 V. Try a few chargers on the first board, and measure `+15V` before connecting a carriage.
+    - The footprint of U12 is the KiCad footprint of the TI DSQ0010A package (`Texas_DSQ0010A_WSON-10-1EP_2x2mm_P0.4mm_EP0.9x1.5mm`). It matches the DFN-10 drawing in the CH224 datasheet: 2 × 2 mm body, 0.4 mm pitch, 0.2 × 0.3 mm leads, 1.5 × 0.9 mm exposed pad. With a 0.4 mm pitch and a pad under the chip, solder U12 with a stencil and a hot plate or hot air, not with an iron.
+    - The fit of J6 has not been tested. KiCad has no 3D model of the HRO TYPE-C-31-M-17: the board uses the model of the GCT USB4125, which has the same footprint. Check the position of J6 in the JLCPCB preview, and the plug in the [enclosure](https://github.com/MathKnitting/silverreed-firmware/tree/main/hardware/enclosure).
+
+On **v0.5** boards, J6 is a through-hole DC jack (LCSC C720557, 2.0 mm centre pin, 15-16 V, centre positive).
 
 ### J1 — USB-C
 
-Connected to the native USB port of the ESP32-C3 (IO18 = D−, IO19 = D+). There is no USB-serial chip. R13 and R14 (5.1k) on the CC pins identify the board as a USB device.
+Data port, connected to the native USB port of the ESP32-C3 (IO18 = D−, IO19 = D+). There is no USB-serial chip. R13 and R14 (5.1k) on the CC pins identify the board as a USB device. J1 does not power the carriage: use [J6](#j6-usb-c-power-input-usb-pd) for that.
 
 ### J7 — Test header (1×8 socket)
 
@@ -119,11 +139,12 @@ Mirror of the carriage connector for probing or for wiring a carriage without th
 
 ## Power
 
-- **DC jack (up to 16V)**: powers the solenoids, the carriage 5V and the ESP32. This is enough to knit without a USB cable.
-- **USB-C alone**: powers the ESP32 only, for flashing and configuration. The carriage is not powered.
+- **USB-C PD charger on J6 (15 V)**: powers the solenoids, the carriage 5V and the ESP32. This is enough to knit without a computer on J1.
+- **J1 alone (computer)**: powers the ESP32 only, for flashing and configuration. The carriage is not powered.
 
 | Block | Parts | Role |
 |-------|-------|------|
+| Power input | J6, U12 CH224Q, Q2 AO3401A, R27–R29, C21, C22 | USB PD negotiation (15 V) and switch, see [J6](#j6-usb-c-power-input-usb-pd) |
 | Input protection | D1 SMAJ18A, C3 47µF, C1 10µF | TVS diode, bulk and ceramic input capacitors |
 | Solenoid supply | U1 TPS54202, L1, C4, C5, R1, R2, R22 | Buck regulator, switched by the firmware |
 | 5V supply | U5 TPS54202, L2, C11, C12, C13, R15, R16 | Second buck regulator, 15V to 5.07V, always on. Powers the carriage logic. |
@@ -212,7 +233,7 @@ The solenoids therefore receive the full input voltage while they draw little cu
 
 ### Voltage measurement
 
-R7 (100k) and R8 (10k) divide `Vsol` by 11 and feed ESP32 IO1 (`Vsol_div`). The 16V maximum input gives 1.45V on IO1.
+R7 (100k) and R8 (10k) divide `Vsol` by 11 and feed ESP32 IO1 (`Vsol_div`). The 15V input gives 1.36V on IO1, and 16V would give 1.45V.
 
 The current firmware does not read IO1 or IO4.
 
@@ -285,10 +306,10 @@ Parts can be moved to align them or make room for text, but **in small steps**: 
 
 ## Bill of materials
 
-Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J6 is a through-hole jack (C720557), R2 is 4.7k (C23162), there is no R23, U3 is C3658524, U7–U10 are C7836, and there are two Bourns TC33X trimmers, RV1 (10k, C719176) and RV2 (50k, C913246).
+Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J6 is a through-hole jack (C720557), there are no U12, Q2, R27–R29, C21 and C22, R2 is 4.7k (C23162), there is no R23, U3 is C3658524, U7–U10 are C7836, and there are two Bourns TC33X trimmers, RV1 (10k, C719176) and RV2 (50k, C913246).
 
 !!! warning "Use the v0.6 archive"
-    In `production/`, the CSV files, `netlist.ipc` and `AYAB_Silver_Reed_ESP32-C3_board_v0.6.zip` are for v0.6. `AYAB_Silver_Reed_ESP32-C3_board_v0.5.zip` is the previous version: do not use it with these files. No v0.6 board has been made or tested yet: start with a small batch, after the 1:1 fit checks.
+    The files in `production/` were generated before the USB-C power input was added: regenerate them before ordering. In `production/`, the CSV files, `netlist.ipc` and `AYAB_Silver_Reed_ESP32-C3_board_v0.6.zip` are for v0.6. `AYAB_Silver_Reed_ESP32-C3_board_v0.5.zip` is the previous version: do not use it with these files. No v0.6 board has been made or tested yet: start with a small batch, after the 1:1 fit checks.
 
 | Ref | Value | Package | LCSC |
 |-----|-------|---------|------|
@@ -297,17 +318,19 @@ Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J
 | C3 | 47µF electrolytic | 5×5.9mm | C4747958 |
 | C4, C12 | 100nF | 0805 | C49678 |
 | C5, C13 | 47µF 25V | 1210 | C7432791 |
-| C10 | 1µF | 0603 | C15849 |
+| C10, C21 | 1µF 50V | 0603 | C15849 |
+| C22 | 10nF | 0603 | C57112 |
 | D1 | SMAJ18A | SMA | C908771 |
 | D2, D3 | B5819W | SOD-123 | C8598 |
 | D4 | KA-2810AZGS green LED, side view (16V: 5 V buck on) | 2.8×1.2mm | C598215 |
 | D5, D6 | XL-4020RGBC-2812B RGB LED, side view (D5: PC/knitting, D6: solenoids) | 4.0×1.7mm | C3647024 |
 | J1 | USB-C HRO TYPE-C-31-M-12 | SMD | C165948 |
 | J5 | DIN-704-M10 ([alternative](#choosing-the-connector)) | Through-hole | C20611695 |
-| J6 | XKB DC-005-5A-2.0-SMT ([alternatives](#j6-dc-barrel-jack)) | SMD | C319134 |
+| J6 | USB-C HRO TYPE-C-31-M-17 (power only, 6 pins) | SMD | C283540 |
 | L1, L2 | 10µH | FXL0518 | C475910 |
 | Q1 | BSS138 | SOT-23 | C7420339 |
-| R1, R5, R7, R21, R22, R25 | 100k | 0603 | C25803 |
+| Q2 | AO3401A | SOT-23 | C15127 |
+| R1, R5, R7, R21, R22, R25, R28, R29 | 100k | 0603 | C25803 |
 | R2 | 10.5k 1 % | 0603 | C22855 |
 | R3 | 50mΩ | 1206 | C5159739 |
 | R4 | 220k | 0603 | C22961 |
@@ -318,6 +341,7 @@ Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J
 | R23 | 40.2k 1 % | 0603 | C12447 |
 | R24 | 470 | 0603 | C23179 |
 | R26 | 2.2k | 0603 | C4190 |
+| R27 | 56k 1 % | 0603 | C23206 |
 | SW1, SW2 | Push button (reset, boot) | TL3342 footprint | C318884 |
 | U1, U5 | TPS54202 | SOT-23-6 | C191884 |
 | U2 | INA180A1 | SOT-23-5 | C122228 |
@@ -326,6 +350,7 @@ Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J
 | U6 | AP2112K-3.3 | SOT-23-5 | C51118 |
 | U7–U10 | 74LVC1G17 | SOT-23-5 (SOT-753) | C6076 |
 | U11 | 74AHCT1G125 | SOT-23-5 | C7484 |
+| U12 | CH224Q | DFN-10 2×2mm | C46061833 |
 
 Hand-soldered: test socket J7. C6 is not populated.
 
@@ -339,10 +364,13 @@ The board can be assembled by JLCPCB or by hand:
 !!! warning "U1 and U5: do not swap the Mouser parts"
     If TPS54202 is not available, `bom_sourcing.csv` uses a different chip for each regulator. Both have the same package and similar names, so solder them one at a time:
 
-    - **U1: TPS54202H.** It has the same current limit as the TPS54202, but it stays off when `EN` is floating. This works on U1, where the ESP32 drives `EN`. On U5, `EN` is not connected: with this chip, there is no 5 V, and the DC jack no longer powers the ESP32.
+    - **U1: TPS54202H.** It has the same current limit as the TPS54202, but it stays off when `EN` is floating. This works on U1, where the ESP32 drives `EN`. On U5, `EN` is not connected: with this chip, there is no 5 V, and J6 no longer powers the ESP32.
     - **U5: TPS54302.** It starts when `EN` is floating. Do not use it on U1: its high-side current limit is 4 to 6 A, instead of 2.5 to 3.9 A.
 
     This was checked in the datasheets, but not tested on a board. Before connecting a carriage, check that the 5 V supply is between 4.8 and 5.3 V.
+
+!!! warning "U12 (CH224Q): no Mouser part"
+    Mouser does not sell the WCH USB PD controllers, so `bom_sourcing.csv` has no Mouser part for U12. Do not replace it with a CH224K: its `VBUS` pin is rated 13.5 V. The CH224A has the same pinout but another package (ESSOP-10), so it does not fit this footprint.
 
 No board has been assembled with the Mouser parts yet. When a part changes in KiCad, update `bom_sourcing.csv` too.
 
@@ -355,8 +383,8 @@ All paths are relative to `hardware/`.
 | `ayab-silver-reed-esp32.kicad_sch` | Schematic |
 | `ayab-silver-reed-esp32.kicad_pcb` | PCB layout |
 | `ayab-silver-reed-esp32.kicad_dru` | JLCPCB design rules |
-| `symbols.kicad_sym`, `footprints/` | Project-local symbol and footprints (DIN connector, DC jack, mounting hole) |
-| `3dmodels/` | 3D models of the DIN connector, DC jack and trimmers (trimmers: v0.5 only) |
+| `symbols.kicad_sym`, `footprints/` | Project-local symbols (DIN connector, CH224A and CH224Q, RGB LED) and footprints (DIN connector, side-view LEDs, mounting hole; the DC jack footprint is no longer used) |
+| `3dmodels/` | 3D models of the DIN connector, LEDs, DC jack and trimmers (DC jack and trimmers: no longer used) |
 | `production/` | Gerbers, BOM and placement files generated with the Fabrication Toolkit plugin (v0.6, plus the v0.5 Gerbers) |
 | `datasheets/` | TPS54202 and trimmer (v0.5 only) datasheets |
 | `bom_sourcing.csv` | JLCPCB and Mouser parts for each line of the BOM |

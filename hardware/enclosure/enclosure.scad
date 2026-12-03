@@ -1,4 +1,4 @@
-// 3D-printed enclosure for the AYAB Silver Reed ESP32-C3 board (v0.6, SMD DC jack).
+// 3D-printed enclosure for the AYAB Silver Reed ESP32-C3 board (v0.6, USB-C PD power input).
 //
 // Frame: X = KiCad x, Y = -KiCad y, Z = 0 at the underside of the PCB.
 // Positions are written in KiCad coordinates and converted by kp() / kbox(),
@@ -22,7 +22,7 @@ gap_usb = 0.5;  // USB / antenna side: the module overhangs the PCB by 0.25
 z_bottom = -5.5;
 z_floor = -3.5;  // the longest pin reaches -2.31
 z_joint = 3.3;   // centre of the USB-C shell
-z_ceil = 13.2;   // the DC jack reaches 12.6, 13.06 at most with the solder and the PCB tolerance
+z_ceil = 13.2;   // kept from the DC jack version (12.6); the tallest part is now J7 (8.5 mm socket, z = 10.1)
 z_top = 15.2;
 z_cap_ceil = 23.2;  // tallest DIN, SDS-70J: 21.1 +/-0.3 mm above the PCB, 23.0 at most (DIN-704-M10: 21.6)
 z_cap_top = 25.2;
@@ -71,10 +71,10 @@ cap_x = 151.5;
 cap_y = 71.9;
 
 usb = [156, 3.32];        // x, z of the shell centre
+pwr = [80, 3.32];         // USB-C PD power input J6: KiCad y, z of the shell centre
 // Status LEDs D4, D5, D6, emitting sideways through the DIN-side edge:
 // y centre, half width of the lens
 leds = [[50.4, 1.15], [58.7, 1.51], [67, 1.51]];
-jack_y = [75.43, 84.43];  // body sides; the body goes from z = 1.6 to 12.6
 
 module kp(p) translate([p[0], -p[1], 0]) children();
 
@@ -99,12 +99,19 @@ module usb_slot(w, h, r, y0, y1)
         linear_extrude(y1 - y0)
             offset(r) square([w - 2 * r, h - 2 * r], center = true);
 
+// Same, through the jack side (J6, power input)
+module pwr_slot(w, h, r, x0, x1)
+    translate([x0, -pwr[0], pwr[1]]) rotate([90, 0, 90])
+        linear_extrude(x1 - x0)
+            offset(r) square([w - 2 * r, h - 2 * r], center = true);
+
 module openings() {
     // USB-C: shell-sized hole, then a pocket for the cable overmould
     usb_slot(9.6, 3.8, 1.6, oy0 - 1, iy0 + 0.5);
     usb_slot(13.4, 8, 2, oy0 - 1, oy0 + 1.2);
-    // DC jack: sticks out 0.85 mm from the wall
-    kbox(ox0 - 1, jack_y[0] - 0.5, ix0 + e, jack_y[1] + 0.5, 1.1, z_ceil - 0.05);
+    // USB-C power input: same openings as the data port
+    pwr_slot(9.6, 3.8, 1.6, ox0 - 1, ix0 + 0.5);
+    pwr_slot(13.4, 8, 2, ox0 - 1, ox0 + 1.2);
     // DIN: nothing in front of the socket
     kbox(ix1 - e, cap_y, ox1 + 1, iy1, 1.35, z_cap_ceil);
 }
@@ -120,15 +127,15 @@ module groove(x, y, z0 = z_bottom + 1.5, z1 = z_top - 1.5)
     // Turned by half a facet: no vertex may lie exactly in the wall plane
     translate([x, -y, z0]) rotate(360 / 32) cylinder(d = rib_w, h = z1 - z0, $fn = 16);
 
-// The lid has a smooth area next to the jack, for the label
+// The lid has a smooth area next to the power input, for the label
 module ribs(label_area = false) {
     for (x = [ox0 + 5 : rib_pitch : ox1 - 5]) {
         groove(x, oy1);
         if (abs(x - usb[0]) > 8.5) groove(x, oy0);
     }
     for (y = [oy0 + 5 : rib_pitch : oy1 - 5]) {
-        if ((y < jack_y[0] - 2 || y > jack_y[1] + 2)
-            && !(label_area && y > 57.5 && y < jack_y[0])) groove(ox0, y);
+        if (abs(y - pwr[0]) > 8.5
+            && !(label_area && y > 71 && y < pwr[0])) groove(ox0, y);
         // No groove on the DIN side: it would leave thin slivers next to the LED windows
     }
 }
@@ -225,29 +232,6 @@ module on_jack_side(y, z)
 module on_usb_side(x, z)
     translate([x, -oy0 - engrave, z]) rotate([90, 0, 180]) linear_extrude(1) children();
 
-// Standard polarity symbol, centre positive: (-)--C o--(+)
-// J6: pad 1 (centre pin) is +15V, pad 2 (sleeve) is GND.
-module centre_positive() {
-    t = 0.7;     // stroke
-    d = 4.6;     // circles
-    pitch = 6.2;
-    a = 0.9;     // half length of the signs
-    module ring() difference() { circle(d = d); circle(d = d - 2 * t); }
-    module bar(x0, x1) translate([x0, -t / 2]) square([x1 - x0, t]);
-    // Minus, connected to the sleeve
-    translate([-pitch, 0]) { ring(); bar(-a, a); }
-    bar(-pitch + d / 2 - 0.1, -d / 2 + 0.1);
-    // Sleeve, open on the plus side
-    difference() {
-        ring();
-        polygon([[0, 0], [d, d * 0.9], [d, -d * 0.9]]);
-    }
-    // Centre pin, connected to the plus
-    circle(d = 1.6);
-    bar(0, pitch - d / 2 + 0.1);
-    translate([pitch, 0]) { ring(); bar(-a, a); rotate(90) bar(-a, a); }
-}
-
 // AYAB logo, from the silkscreen on the back of the board (26.06 x 8.4 mm)
 logo_size = [26.06, 8.4];
 logo_w = 62;
@@ -291,8 +275,9 @@ module lid() {
 
         // Centred on the width, between the USB side and the cap
         logo((ox0 + ox1) / 2, (oy0 + cap_y - wall) / 2);
-        on_jack_side(65.9, 11.95) label("15-16V", 3.6);
-        on_jack_side(65.9, 6.7) centre_positive();
+        // Above the cable pocket, which reaches z = 7.32
+        on_jack_side(pwr[0], 13.1) label("POWER", 3);
+        on_jack_side(pwr[0], 9.4) label("PD 15V", 3);
         on_usb_side(usb[0], 11.05) label("USB", 4);
     }
 }
