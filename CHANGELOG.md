@@ -1,3 +1,10 @@
+## [1.6.1](https://github.com/MathKnitting/silverreed-firmware/compare/v1.6.0...v1.6.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* first row direction ([#73](https://github.com/MathKnitting/silverreed-firmware/issues/73)) ([66241ea](https://github.com/MathKnitting/silverreed-firmware/commit/66241ea4a91fc8881bf7c85eea18297eb2189362))
+
 # [1.6.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.5.1...v1.6.0) (2026-12-03)
 
 
