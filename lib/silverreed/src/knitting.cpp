@@ -26,6 +26,7 @@ void KnittingProcess_::reset() {
   this->carriage.power_solenoid(LOW);
   this->is_start_out_of_pattern = false;
   this->line_request_pending = false;
+  this->start_edge_count = 0;
   DEBUG_WAIT_START();
 }
 
@@ -94,9 +95,11 @@ void KnittingProcess_::start_knitting_if_carriage_moves(
    * Start the knitting process if the carriage moves.
    * This function is called when the knitting process is in the WaitingStart
    * state.
-   * It checks if the carriage moves.
-   * If the carriage moves, it starts the knitting process by requesting the
-   * first row to ayab.
+   * After START_CCP_RISING_EDGES CCP rising edges, it sends the carriage
+   * direction to ayab, which then starts the knitting process. AYAB only uses
+   * this first direction and alternates it at each row, so it must not be sent
+   * before HOK is up to date. The direction is sent again at each following
+   * needle until ayab answers.
    *
    * NOTE: With this method, if the carriage first moves in the wrong direction,
    * it can cause issues on Ayab side because it will get a wrong information.
@@ -105,6 +108,13 @@ void KnittingProcess_::start_knitting_if_carriage_moves(
    */
   if (carriage_state.is_carriage_moving(this->previousCarriageState) &&
       carriage_state.is_start_of_needle(this->previousCarriageState)) {
+    if (this->start_edge_count < START_CCP_RISING_EDGES) {
+      this->start_edge_count++;
+    }
+    if (this->start_edge_count < START_CCP_RISING_EDGES) {
+      return;
+    }
+
     DEBUG_PRINTLN("Carriage moving, start knitting");
     Ayab.getInstance().sendIndState(carriage_state.get_direction());
     this->carriage.power_solenoid(HIGH);

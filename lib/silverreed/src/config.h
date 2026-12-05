@@ -87,6 +87,12 @@ const int SOLENOID_POWER = SILVERREED_PIN(7, 3);
 const unsigned long SOLENOID_INACTIVITY_TIMEOUT_MS =
     2000;  // 2 seconds of inactivity before turning off solenoid
 
+// CCP rising edges to see before telling AYAB the carriage direction.
+// When the carriage changes direction, HOK still gives the direction of the
+// previous pass at the first edge, and was measured to change at the second
+// edge or just after it, before the third one.
+const uint8_t START_CCP_RISING_EDGES = 3;
+
 // Pattern and needle configuration
 const uint8_t DEFAULT_MAX_NEEDLES = 200;  // Default maximum needle count
 const int CARRIAGE_OFF_PATTERN = -1;  // Sentinel value: carriage not on pattern
