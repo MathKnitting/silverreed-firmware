@@ -9,6 +9,11 @@
 #include <Arduino.h>
 #include <unity.h>
 
+#if defined(__AVR__)
+#include <avr/interrupt.h>
+#include <avr/sleep.h>
+#endif
+
 #include "config.h"
 #include "test_ayab.h"
 #include "test_carriage.h"
@@ -49,4 +54,15 @@ void loop() {
   RUN_MODULE(run_module_integration_tests);
 
   UNITY_END();
+
+  // Run the suite only once. On AVR, sleeping with interrupts disabled also
+  // makes simavr exit, instead of running until its timeout.
+  Serial.flush();
+#if defined(__AVR__)
+  cli();
+  sleep_enable();
+  sleep_cpu();
+#endif
+  while (true) {
+  }
 }

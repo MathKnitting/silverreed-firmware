@@ -68,7 +68,7 @@ uv run task --list
 - `uno_r4_wifi` - Arduino UNO R4 WiFi
 - `esp32c3` - ESP32-C3 board (see docs/hardware/esp32-board.md)
 - `debug_esp32` - ESP32-C3 diagnostic firmware ([src/debug_esp32.cpp](src/debug_esp32.cpp)): no AYAB, knits one needle out of two and prints the CCP needle count of each row on USB
-- `simavr` - AVR simulator for testing
+- `simavr` - AVR simulator for testing (simulates an ATmega2560: the test suite needs more than the UNO's 2 KB of RAM)
 - `native` - Native platform for desktop tests
 
 ### Direct PlatformIO Commands
@@ -129,7 +129,7 @@ Both `Ayab` and `KnittingProcess` use the singleton pattern with `getInstance()`
 
 Tests are organized by platform:
 
-- **[test/test_embedded/](test/test_embedded/)** - Tests that run on Arduino hardware or simavr simulator
+- **[test/test_embedded/](test/test_embedded/)** - Tests that run in the simavr simulator (ATmega2560) or on hardware with more than 2 KB of RAM (they do not fit an UNO)
   - [test_integration.cpp](test/test_embedded/test_integration.cpp) - Full knitting process integration tests
   - [test_carriage.cpp](test/test_embedded/test_carriage.cpp) - Carriage state detection tests
   - [test_knitting.cpp](test/test_embedded/test_knitting.cpp) - Knitting state machine tests
@@ -139,7 +139,9 @@ Tests are organized by platform:
 - **[test/test_desktop/](test/test_desktop/)** - Tests that run on native platform (ignored by embedded builds)
   - Platform-agnostic logic tests
 
-- **[test/test_common/](test/test_common/)** - Shared test utilities and pattern tests (ignored by simavr due to timing issues)
+- **[test/test_common/](test/test_common/)** - Shared test utilities and pattern tests
+
+In simavr, [scripts/simavr_test.sh](scripts/simavr_test.sh) fails the run when Unity's final summary (`N Tests N Failures N Ignored`) is missing, i.e. when the test firmware crashed, restarted or timed out. Each test `main` halts the CPU at the end (`cli()` + `sleep_cpu()`) so simavr exits instead of waiting for the timeout.
 
 ## Code Style
 

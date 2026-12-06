@@ -87,7 +87,7 @@ uv run task --list
 - `uno` - Arduino UNO (default)
 - `unodebug` - Arduino UNO with debug flags
 - `uno_r4_wifi` - Arduino UNO R4 WiFi
-- `simavr` - AVR simulator for testing
+- `simavr` - AVR simulator for testing (simulates an ATmega2560: the test suite needs more than the UNO's 2 KB of RAM)
 - `native` - Native platform for desktop tests
 
 ## Communication videos

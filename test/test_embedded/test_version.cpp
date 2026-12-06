@@ -16,6 +16,8 @@ void test_parse_version_major() {
 
   // Test edge cases
   TEST_ASSERT_EQUAL(0, parse_version_major("indev"));
+  // Commit hash without letters, when git finds no tag
+  TEST_ASSERT_EQUAL(0, parse_version_major("9466756"));
   TEST_ASSERT_EQUAL(0, parse_version_major(""));
   TEST_ASSERT_EQUAL(0, parse_version_major(nullptr));
 }

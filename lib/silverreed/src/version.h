@@ -31,14 +31,20 @@ inline uint8_t parse_version_major(const char* version_str) {
   if (!version_str) {
     return 0;
   }
-  // Simple parsing: read until first '.' or end
+  // Simple parsing: read until first '.'
   uint8_t major = 0;
-  for (const char* p = version_str; *p && *p != '.'; ++p) {
+  const char* p = version_str;
+  for (; *p && *p != '.'; ++p) {
     if (*p >= '0' && *p <= '9') {
       major = major * 10 + (*p - '0');
     } else {
       return 0;  // Non-numeric character before first dot
     }
+  }
+  if (*p != '.') {
+    // No dot: not a semantic version, e.g. a commit hash such as "9466756"
+    // when git finds no tag.
+    return 0;
   }
   return major;
 }
