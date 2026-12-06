@@ -56,8 +56,14 @@ bool Pattern::get_needle_state(int needle_in_pattern,
    * the len of the pattern)
    * @param direction The direction of the carriage to choose the correct side
    * of the pattern.
-   * @return The state of the needle.
+   * @return The state of the needle, or false if no line has been received
+   * yet (the buffer is not set).
    */
+  if (!this->is_buffer_set()) {
+    // The carriage can reach the pattern section before the first line
+    // arrives: do not select the needle (issue #59).
+    return false;
+  }
   int needle_offset = needle_index(needle_in_pattern, direction);
   return read_bit_little_endian(needle_offset);
 }
