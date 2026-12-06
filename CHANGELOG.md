@@ -1,3 +1,10 @@
+## [1.6.2](https://github.com/MathKnitting/silverreed-firmware/compare/v1.6.1...v1.6.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* run all embedded tests in simavr ([#68](https://github.com/MathKnitting/silverreed-firmware/issues/68)) ([a118726](https://github.com/MathKnitting/silverreed-firmware/commit/a118726b3d1800d468e7523044a459745c90021c))
+
 ## [1.6.1](https://github.com/MathKnitting/silverreed-firmware/compare/v1.6.0...v1.6.1) (2026-12-05)
 
 
