@@ -1,3 +1,10 @@
+## [1.6.3](https://github.com/MathKnitting/silverreed-firmware/compare/v1.6.2...v1.6.3) (2026-12-06)
+
+
+### Bug Fixes
+
+* do not select needles before the first line ([#59](https://github.com/MathKnitting/silverreed-firmware/issues/59)) ([1ad3f74](https://github.com/MathKnitting/silverreed-firmware/commit/1ad3f749616279eea79413b248eb31dc548226b6))
+
 ## [1.6.2](https://github.com/MathKnitting/silverreed-firmware/compare/v1.6.1...v1.6.2) (2026-12-06)
 
 
