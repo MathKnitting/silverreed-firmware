@@ -140,9 +140,73 @@ void test_knitting_waiting_start_carriage_detection() {
   TEST_ASSERT_EQUAL(Knitting, KnittingProcess.get_knitting_state());
 }
 
+// Start knitting and let knitting_loop() request row 0, without sending the
+// line: the pattern buffer is still not set (issue #59).
+static void start_knitting_without_line() {
+  KnittingProcess.reset();
+
+  uint8_t init_buffer[] = {0x05, 0x01, 0xa1};
+  Ayab.receive(init_buffer, sizeof(init_buffer));
+  uint8_t start_buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
+  Ayab.receive(start_buffer, sizeof(start_buffer));
+
+  digitalWrite(PinsCorrespondance::HOK, LOW);
+  digitalWrite(PinsCorrespondance::KSL, LOW);
+  digitalWrite(PinsCorrespondance::CCP, LOW);
+  digitalWrite(PinsCorrespondance::DOB, LOW);
+  KnittingProcess.knitting_loop();  // Requests row 0
+
+  TEST_ASSERT_EQUAL(Knitting, KnittingProcess.get_knitting_state());
+
+  // Enter the pattern section
+  digitalWrite(PinsCorrespondance::KSL, HIGH);
+}
+
+// Put the pins back to LOW, as the next tests expect.
+static void reset_pins() {
+  KnittingProcess.reset();
+  digitalWrite(PinsCorrespondance::KSL, LOW);
+  digitalWrite(PinsCorrespondance::CCP, LOW);
+  digitalWrite(PinsCorrespondance::DOB, LOW);
+}
+
+void test_knitting_no_line_polling() {
+  // Needles reached before the first line (polling): DOB stays LOW, but the
+  // needles are still counted.
+  start_knitting_without_line();
+
+  for (int needle = 0; needle <= 32; needle++) {
+    digitalWrite(PinsCorrespondance::CCP, LOW);
+    KnittingProcess.knitting_loop();
+    digitalWrite(PinsCorrespondance::CCP, HIGH);
+    KnittingProcess.knitting_loop();
+
+    TEST_ASSERT_EQUAL(needle, KnittingProcess.get_current_needle_index());
+    TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::DOB));
+  }
+  reset_pins();
+}
+
+void test_knitting_no_line_interrupt() {
+  // Same as test_knitting_no_line_polling, with the CCP interrupt handler
+  // used on the ESP32.
+  start_knitting_without_line();
+  digitalWrite(PinsCorrespondance::CCP, HIGH);
+
+  for (int needle = 0; needle <= 32; needle++) {
+    KnittingProcess.on_ccp_rising();
+
+    TEST_ASSERT_EQUAL(needle, KnittingProcess.get_current_needle_index());
+    TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::DOB));
+  }
+  reset_pins();
+}
+
 void run_module_knitting_tests() {
   RUN_TEST(test_knitting_state_transitions);
   RUN_TEST(test_knitting_needle_index_tracking);
   RUN_TEST(test_knitting_edge_cases);
   RUN_TEST(test_knitting_waiting_start_carriage_detection);
+  RUN_TEST(test_knitting_no_line_polling);
+  RUN_TEST(test_knitting_no_line_interrupt);
 }
