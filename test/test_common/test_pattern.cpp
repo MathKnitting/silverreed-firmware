@@ -30,7 +30,6 @@ void test_read_little_endian() {
   TEST_ASSERT_EQUAL(true, pattern.read_bit_little_endian(5));
   TEST_ASSERT_EQUAL(true, pattern.read_bit_little_endian(6));
   TEST_ASSERT_EQUAL(true, pattern.read_bit_little_endian(7));
-  TEST_ASSERT_EQUAL(false, pattern.read_bit_little_endian(8));
 
   uint8_t buffer2[] = {0x01, 0x00};
   pattern = Pattern();

@@ -19,6 +19,8 @@ void KnittingProcess_::reset() {
   this->knitting_state = Idle;
   this->current_row = 0;
   this->current_stitch = 0;
+  this->start_needle = 0;
+  this->end_needle = 0;
   this->carriage = Carriage();
   this->pattern = Pattern();
 
