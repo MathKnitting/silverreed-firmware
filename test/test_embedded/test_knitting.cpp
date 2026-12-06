@@ -202,6 +202,48 @@ void test_knitting_no_line_interrupt() {
   reset_pins();
 }
 
+void test_knitting_reset_sets_DOB_low() {
+  // Cancel knitting while DOB is HIGH, then restart: reqInit must set the DOB
+  // pin to LOW (issue #63).
+  KnittingProcess.reset();
+
+  uint8_t init_buffer[] = {0x05, 0x01, 0xa1};
+  Ayab.receive(init_buffer, sizeof(init_buffer));
+  uint8_t start_buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
+  Ayab.receive(start_buffer, sizeof(start_buffer));
+
+  digitalWrite(PinsCorrespondance::HOK, LOW);
+  digitalWrite(PinsCorrespondance::KSL, LOW);
+  digitalWrite(PinsCorrespondance::CCP, LOW);
+  KnittingProcess.knitting_loop();  // Requests row 0
+
+  uint8_t confline_buffer[] = {0x42, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                               0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe0,
+                               0xc7, 0x0f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                               0x00, 0x00, 0x00, 0x00, 0x00, 0x71};
+  Ayab.receive(confline_buffer, sizeof(confline_buffer));
+
+  // Knit in the pattern section until a needle sets DOB HIGH
+  digitalWrite(PinsCorrespondance::KSL, HIGH);
+  for (int needle = 0; needle <= 32; needle++) {
+    digitalWrite(PinsCorrespondance::CCP, LOW);
+    KnittingProcess.knitting_loop();
+    digitalWrite(PinsCorrespondance::CCP, HIGH);
+    KnittingProcess.knitting_loop();
+    if (digitalRead(PinsCorrespondance::DOB) == HIGH) {
+      break;
+    }
+  }
+  TEST_ASSERT_EQUAL(HIGH, digitalRead(PinsCorrespondance::DOB));
+
+  // AYAB is restarted and sends reqInit: the knitting process is reset
+  Ayab.receive(init_buffer, sizeof(init_buffer));
+  TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
+  TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::DOB));
+
+  reset_pins();
+}
+
 void run_module_knitting_tests() {
   RUN_TEST(test_knitting_state_transitions);
   RUN_TEST(test_knitting_needle_index_tracking);
@@ -209,4 +251,5 @@ void run_module_knitting_tests() {
   RUN_TEST(test_knitting_waiting_start_carriage_detection);
   RUN_TEST(test_knitting_no_line_polling);
   RUN_TEST(test_knitting_no_line_interrupt);
+  RUN_TEST(test_knitting_reset_sets_DOB_low);
 }

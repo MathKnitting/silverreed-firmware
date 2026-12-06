@@ -93,6 +93,9 @@ bool CarriageState::is_start_of_needle(CarriageState previous_state) {
 Carriage::Carriage() {
   // Force initial solenoid state to LOW for safety
   digitalWrite(PinsCorrespondance::SOLENOID_POWER, LOW);
+  // Match the stored DOB state (LOW): otherwise, after a reset, DOB can stay
+  // HIGH and set_DOB_state(LOW) does nothing (issue #63).
+  digitalWrite(PinsCorrespondance::DOB, LOW);
   this->last_carriage_movement_time = millis();
 }
 
