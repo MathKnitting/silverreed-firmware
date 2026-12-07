@@ -1,3 +1,10 @@
+## [1.6.4](https://github.com/MathKnitting/silverreed-firmware/compare/v1.6.3...v1.6.4) (2026-12-07)
+
+
+### Bug Fixes
+
+* set DOB low when the knitting process is reset ([#63](https://github.com/MathKnitting/silverreed-firmware/issues/63)) ([b93ed10](https://github.com/MathKnitting/silverreed-firmware/commit/b93ed109ce448a6398419726fae6e952621828f3))
+
 ## [1.6.3](https://github.com/MathKnitting/silverreed-firmware/compare/v1.6.2...v1.6.3) (2026-12-06)
 
 
