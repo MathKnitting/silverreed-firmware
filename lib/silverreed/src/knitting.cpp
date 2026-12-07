@@ -188,6 +188,10 @@ void KnittingProcess_::knitting_loop() {
       if (carriage_is_moving) {
         this->carriage.update_last_movement();
       }
+      // The solenoid power is turned on above when the carriage moves: turn it
+      // off if reqStart never arrives and the carriage stops (issue #64). It
+      // is turned on again at the next needle.
+      this->carriage.check_and_shutoff_if_inactive();
       break;
     }
     case Knitting: {
