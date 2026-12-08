@@ -23,6 +23,7 @@ dev = [
     "pymdown-extensions>=10.12",
     # Needed by the PlatformIO tool-esptoolpy post-install script (ESP32).
     "pip>=26.3",
+    "websockets>=15",
 ]
 
 [tool.taskipy.tasks]
@@ -34,6 +35,8 @@ clean = "platformio run --target clean"
 lint = "pre-commit run --all-files"
 debug = "platformio debug"
 monitor = "platformio device monitor"
+wifi-setup = "python scripts/wifi_setup.py"
+wifi-check = "python scripts/wifi_check.py"
 docs-serve = "mkdocs serve"
 docs-build = "mkdocs build"
 docs-deploy = "mkdocs gh-deploy"

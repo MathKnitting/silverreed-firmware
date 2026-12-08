@@ -66,7 +66,7 @@ uv run task --list
 - `uno` - Arduino UNO (default)
 - `unodebug` - Arduino UNO with DEBUG flag enabled
 - `uno_r4_wifi` - Arduino UNO R4 WiFi
-- `esp32c3` - ESP32-C3 board (see docs/hardware/esp32-board.md)
+- `esp32c3` - ESP32-C3 board (see docs/hardware/esp32-board.md). AYAB over USB and WiFi, see [docs/firmware/wifi.md](docs/firmware/wifi.md): the network is set over USB with `uv run task wifi-setup` (Improv Serial) or from the board's access point and configuration page
 - `debug_esp32` - ESP32-C3 diagnostic firmware ([src/debug_esp32.cpp](src/debug_esp32.cpp)): no AYAB, knits one needle out of two and prints the CCP needle count of each row on USB
 - `simavr` - AVR simulator for testing (simulates an ATmega2560: the test suite needs more than the UNO's 2 KB of RAM)
 - `native` - Native platform for desktop tests
