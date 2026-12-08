@@ -25,6 +25,7 @@ nav:
     - Troubleshooting Hardware: hardware/troubleshooting.md
   - Firmware:
     - Architecture Overview: firmware/architecture.md
+    - WiFi: firmware/wifi.md
   - Reference: reference/references.md
 
 theme:

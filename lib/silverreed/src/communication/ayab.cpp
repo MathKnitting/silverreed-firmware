@@ -39,9 +39,24 @@ void Ayab_::init() {
   Serial.begin(SERIAL_BAUDRATE);
   Serial.setTimeout(1);
 
-  m_packetSerial.begin(SERIAL_BAUDRATE);
+  // Not m_packetSerial.begin(): it waits until a USB host opens the port,
+  // so the ESP32 would never start without a computer (issue #67).
+  m_packetSerial.setStream(&Serial);
   m_packetSerial.setPacketHandler(Ayab.receive);
 };
+
+void Ayab_::set_stream(Stream* stream) {
+  /**
+   * Change the stream the AYAB packets are read from and written to (the USB
+   * serial port by default, or the WiFi link). A packet partly received on the
+   * previous stream is dropped by the CRC check.
+   *
+   * @param stream The new stream.
+   */
+  m_packetSerial.setStream(stream);
+}
+
+Stream* Ayab_::get_stream() { return m_packetSerial.getStream(); }
 
 void Ayab_::receive(const uint8_t* buffer, size_t size) {
   /**

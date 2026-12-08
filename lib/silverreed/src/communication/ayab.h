@@ -82,6 +82,8 @@ class Ayab_ : public Communicator {
   static void receive(const uint8_t* buffer, size_t size);
   void send(const uint8_t* buffer, size_t size);
   void update();
+  void set_stream(Stream* stream);
+  Stream* get_stream();
 
   void sendIndState(CarriageDirection direction);
   void sendReqLine(uint8_t line);
