@@ -1,3 +1,10 @@
+# [1.7.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.6.4...v1.7.0) (2026-12-09)
+
+
+### Features
+
+* add wifi protocol support ([48ba7d1](https://github.com/MathKnitting/silverreed-firmware/commit/48ba7d168bf42235c482d16e893c129089730255))
+
 ## [1.6.4](https://github.com/MathKnitting/silverreed-firmware/compare/v1.6.3...v1.6.4) (2026-12-07)
 
 
