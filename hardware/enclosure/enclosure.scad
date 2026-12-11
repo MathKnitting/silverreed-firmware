@@ -7,6 +7,8 @@
 // "assembly", "exploded", "tray", "lid", "cap" (in place)
 // "tray_print", "lid_print", "cap_print" (print orientation)
 part = "assembly";
+// Connector of the cap: "DIN-704-M10" or "SDS-70J"
+din = "DIN-704-M10";
 // STL of the populated board, shown in the assembly views only
 board_stl = "";
 
@@ -24,8 +26,7 @@ z_floor = -3.5;  // the longest pin reaches -2.31
 z_joint = 3.3;   // centre of the USB-C shell
 z_ceil = 13.2;   // kept from the DC jack version (12.6); the tallest part is now J7 (8.5 mm socket, z = 10.1)
 z_top = 15.2;
-z_cap_ceil = 23.2;  // tallest DIN, SDS-70J: 21.1 +/-0.3 mm above the PCB, 23.0 at most (DIN-704-M10: 21.6)
-z_cap_top = 25.2;
+z_cap_ceil = 23.2;  // top of the DIN opening in the tray and lid walls; the cap heights are set per connector
 r_out = 3;
 r_in = 0.5;  // the PCB corners are square
 joint_gap = 0.15;  // the walls don't touch: the screws clamp the PCB
@@ -282,35 +283,65 @@ module lid() {
     }
 }
 
-// --- DIN cap, glued on the lid -----------------------------------------------
+// --- DIN caps, glued on the lid: one per connector --------------------------
+//
+// The cap closes the DIN side: a front plate drops into the opening of the
+// tray and lid walls and leaves only a round hole in front of the socket.
 
-module cap() {
+// name, front face (KiCad x), top of the body (z, highest value), socket axis (z), depth.
+// Both sockets: axis 10 mm above the PCB, centred on J5 (y = 82.8).
+// DIN-704-M10 (HOOYA drawing): front 12.2 mm ahead of the 1-2-3 pin row,
+//   19.5 mm high on the drawing, 20 mm measured.
+// SDS-70J (Same Sky SDS-J datasheet, p. 4): front 2.5 mm ahead of the ground
+//   pins, 21.1 +/- 0.3 mm high.
+dins = [
+    ["DIN-704-M10", 171.4, pcb_t + 20, pcb_t + 10, 18.8],
+    ["SDS-70J", 171.7, pcb_t + 21.1 + 0.3, pcb_t + 10, 18.5],
+];
+din_y = 82.8;
+// Hole for the plug, centred on the socket. The plug overmould must fit
+// through it to plug in fully: measure it before printing.
+din_hole_d = 18;
+plate_gap = 0.15;  // between the front plate and the wall opening
+
+function din_spec(name) = dins[search([name], dins)[0]];
+function cap_ceil(d) = d[2] + 0.4;
+function cap_top(d) = cap_ceil(d) + 2;
+
+module cap(name = din) {
+    d = din_spec(name);
+    assert(d[1] + 0.15 < ix1, "the front plate would touch the DIN socket");
+    ceil = cap_ceil(d);
+    top = cap_top(d);
     cx0 = cap_x - wall;
     cy0 = cap_y - wall;
     difference() {
-        translate([0, 0, z_top]) linear_extrude(z_cap_top - z_top) intersection() {
-            krrect(cx0, cy0, ox1 + 10, oy1 + 10, 2);
-            krrect(ox0, oy0, ox1, oy1, r_out);
+        intersection() {
+            union() {
+                translate([0, 0, z_top]) linear_extrude(top - z_top)
+                    krrect(cx0, cy0, ox1 + 10, oy1 + 10, 2);
+                // Front plate, in the opening of the tray and lid walls
+                kbox(ix1, cap_y + plate_gap, ox1 + 1, iy1 - plate_gap,
+                     1.35 + plate_gap, z_top + e);
+            }
+            outer(0, top);
         }
-        kbox(cap_x, cap_y, ox1 + 1, iy1, z_top - 1, z_cap_ceil);
+        kbox(cap_x, cap_y, ix1, iy1, z_top - 1, ceil);
+        // Plug hole
+        translate([ix1 - 1, -din_y, d[3]]) rotate([0, 90, 0])
+            cylinder(d = din_hole_d, h = wall + 2, $fn = 96);
         for (y = [cy0 + 4 : rib_pitch : oy1 - 3])
-            translate([cx0 + 4, -y, z_cap_top]) rotate([0, 90, 0])
+            translate([cx0 + 4, -y, top]) rotate([0, 90, 0])
                 rotate(360 / 32) cylinder(d = rib_w, h = 40, $fn = 16);
     }
-    // Tongue inside the lid opening, clear of the DIN flange (x > 169.9).
-    // It starts at the cap ceiling, to print without supports.
+    // Tongue against the back edge of the lid opening: with the front plate in
+    // the wall opening, it sets the cap's position. It stays behind the DIN
+    // body (18.8 mm deep for the DIN-704-M10, 18.5 at most for the SDS-70J),
+    // and starts at the cap ceiling, to print without supports.
     t0 = tongue_gap;
-    t1 = tongue_gap + 1;
+    t1 = min(tongue_gap + 1, d[1] - d[4] - 0.2 - cap_x);
     z0 = z_ceil + 0.2;
-    difference() {
-        kbox(cap_x - e, cap_y - e, 169.3, iy1 + e, z0, z_cap_ceil + e);
-        kbox(cap_x + t1, cap_y + t1, 173, iy1 - t1, z0 - 1, z_cap_ceil);
-        // Clearance to the lid, below the glue joint
-        difference() {
-            kbox(cap_x - 1, cap_y - 1, 173, iy1 + 1, z0 - 1, z_top);
-            kbox(cap_x + t0, cap_y + t0, 174, iy1 - t0, z0 - 2, z_top + 1);
-        }
-    }
+    kbox(cap_x + t0, cap_y + plate_gap, cap_x + t1, iy1 - plate_gap, z0, ceil + e);
 }
 
 // --- views -------------------------------------------------------------------
@@ -325,7 +356,7 @@ else if (part == "lid") lid();
 else if (part == "cap") cap();
 else if (part == "tray_print") place(z_bottom) tray();
 else if (part == "lid_print") rotate([180, 0, 0]) place(z_top) lid();
-else if (part == "cap_print") rotate([180, 0, 0]) place(z_cap_top) cap();
+else if (part == "cap_print") rotate([180, 0, 0]) place(cap_top(din_spec(din))) cap();
 else {
     d = part == "exploded" ? 1 : 0;
     color("dimgray") translate([0, 0, -22 * d]) tray();

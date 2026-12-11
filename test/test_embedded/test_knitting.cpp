@@ -211,6 +211,39 @@ void test_knitting_reset_sets_DOB_low() {
   reset_pins();
 }
 
+void test_knitting_waiting_start_power_timeout() {
+  // The carriage moves after reqInit, then stops and reqStart never arrives:
+  // the solenoid power must turn off after the inactivity timeout, and turn
+  // on again when the carriage moves (issue #64).
+  KnittingProcess.reset();
+  KnittingProcess.init();
+
+  digitalWrite(PinsCorrespondance::CCP, LOW);
+  digitalWrite(PinsCorrespondance::HOK, LOW);
+  KnittingProcess.knitting_loop();
+
+  for (uint8_t i = 0; i < START_CCP_RISING_EDGES; i++) {
+    digitalWrite(PinsCorrespondance::CCP, HIGH);
+    KnittingProcess.knitting_loop();
+    digitalWrite(PinsCorrespondance::CCP, LOW);
+    KnittingProcess.knitting_loop();
+  }
+  TEST_ASSERT_EQUAL(HIGH, digitalRead(PinsCorrespondance::SOLENOID_POWER));
+
+  // The carriage stops
+  delay(SOLENOID_INACTIVITY_TIMEOUT_MS + 100);
+  KnittingProcess.knitting_loop();
+  TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
+  TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::SOLENOID_POWER));
+
+  // The carriage moves again
+  digitalWrite(PinsCorrespondance::CCP, HIGH);
+  KnittingProcess.knitting_loop();
+  TEST_ASSERT_EQUAL(HIGH, digitalRead(PinsCorrespondance::SOLENOID_POWER));
+
+  reset_pins();
+}
+
 void run_module_knitting_tests() {
   RUN_TEST(test_knitting_state_transitions);
   RUN_TEST(test_knitting_needle_index_tracking);
@@ -218,4 +251,5 @@ void run_module_knitting_tests() {
   RUN_TEST(test_knitting_waiting_start_carriage_detection);
   RUN_TEST(test_knitting_no_line);
   RUN_TEST(test_knitting_reset_sets_DOB_low);
+  RUN_TEST(test_knitting_waiting_start_power_timeout);
 }

@@ -81,7 +81,7 @@ Check that the distributor's manufacturer part number is `SDS-70J` before orderi
 - **Footprint:** `DIN-7_HOOYA-704-M10_SameSky-SDS-70J`. Both connectors have the same pinout. Pad 2 is shared; every other signal has one pad per connector, and the shield has two. Pads with the same number are on the same net.
 - **Fitting:** put all the pins of the connector in its own set of holes. The SDS-70J pegs go in the two large holes. The other set of holes stays empty; no signal depends on it.
 - **Assembly files:** the BOM lists the DIN-704-M10. To use the SDS-70J, solder it by hand and leave J5 out of the assembly order. The `FT Position Offset` of J5 (`0,-4.468`) is set for the DIN-704-M10. In the generated `positions.csv`, J5 must be at X = 57.232, Y = 17.2; also check it in the JLCPCB preview.
-- **Enclosure:** the current DIN cap fits both connectors, based on their dimensions. Earlier caps are too low for the SDS-70J.
+- **Enclosure:** print the DIN cap made for the fitted connector (`cap-DIN-704-M10.stl` or `cap-SDS-70J.stl`). Caps from earlier versions are too low for the SDS-70J.
 
 The fit of both connectors in the dual footprint has not been tested. Before ordering boards, print the footprint at 1:1, try the connector on it, and plug the carriage cable into the connector.
 

@@ -1,3 +1,24 @@
+## [1.7.3](https://github.com/MathKnitting/silverreed-firmware/compare/v1.7.2...v1.7.3) (2026-12-11)
+
+
+### Bug Fixes
+
+* dependabot ([c694906](https://github.com/MathKnitting/silverreed-firmware/commit/c6949067d340f4646f52114eae865d3d25ed288c))
+
+## [1.7.2](https://github.com/MathKnitting/silverreed-firmware/compare/v1.7.1...v1.7.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* turn off solenoid power after inactivity before knitting starts ([#64](https://github.com/MathKnitting/silverreed-firmware/issues/64)) ([0b94fd5](https://github.com/MathKnitting/silverreed-firmware/commit/0b94fd5948eed5f18746a03120d895ac96f9a1dc))
+
+## [1.7.1](https://github.com/MathKnitting/silverreed-firmware/compare/v1.7.0...v1.7.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* fix enclosure cap ([9468964](https://github.com/MathKnitting/silverreed-firmware/commit/9468964c4435f969a70162872a9eb00d6976f828))
+
 # [1.7.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.6.4...v1.7.0) (2026-12-09)
 
 
