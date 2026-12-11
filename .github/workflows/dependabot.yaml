@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: '0 0 * * *'
 
+permissions:
+  contents: write # push the update branch
+  pull-requests: write # open the update pull request
+
 jobs:
   dependabot:
     runs-on: ubuntu-latest
