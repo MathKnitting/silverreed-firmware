@@ -15,9 +15,9 @@ openscad = "https://github.com/AgentEnder/mise-openscad#7cdb78a7eceb44986473b39c
 openscad = "2026.03.16"
 
 [tasks.build]
-description = "Build tray.stl, lid.stl and one cap per DIN connector, in print orientation"
+description = "Build tray.stl, lid.stl, one cap per DIN connector and the USB-C cover, in print orientation"
 sources = ["enclosure.scad", "ayab-logo.svg", "mise.toml"]
-outputs = ["tray.stl", "lid.stl", "cap-DIN-704-M10.stl", "cap-SDS-70J.stl"]
+outputs = ["tray.stl", "lid.stl", "cap-DIN-704-M10.stl", "cap-SDS-70J.stl", "usb-cover.stl"]
 run = '''
 set -e
 for part in tray lid; do
@@ -28,4 +28,6 @@ for din in DIN-704-M10 SDS-70J; do
   openscad --backend Manifold --export-format binstl \
     -D 'part="cap_print"' -D "din=\"$din\"" -o "cap-$din.stl" enclosure.scad
 done
+openscad --backend Manifold --export-format binstl \
+  -D 'part="usb_cover_print"' -o usb-cover.stl enclosure.scad
 '''

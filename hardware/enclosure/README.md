@@ -2,6 +2,7 @@
 
 Enclosure for the AYAB Silver Reed ESP32-C3 board (v0.6): a tray, a lid, and a cap glued on the lid over the DIN socket.
 There is one cap per DIN connector: print the one for the connector fitted on J5 (DIN-704-M10 or SDS-70J).
+An optional cover closes the USB-C port (J1), only used to flash the ESP32.
 Outside dimensions: 76.2 × 52.1 × 20.7 mm; at the DIN cap, 29.5 mm (DIN-704-M10) or 30.9 mm (SDS-70J).
 
 This version is for **v0.6** boards with the USB-C PD power input (J6) and the status LEDs (D4–D6; board 71.6 mm wide, DIN socket 3 mm further right). It does not fit a board without the LEDs, or a board with the DC jack. For a v0.5 board (through-hole jack, DIN-704-M10 only), use the files from the [`v1.5.1` tag](https://github.com/MathKnitting/silverreed-firmware/tree/v1.5.1/hardware/enclosure).
@@ -12,19 +13,21 @@ This version is for **v0.6** boards with the USB-C PD power input (J6) and the s
 ![Lid, top view](renders/lid_top.png)
 ![Power input side](renders/power_side.png)
 ![DIN side, with the LED windows](renders/din_side.png)
+![USB side, with the USB-C cover](renders/usb_side.png)
 
 | File | Contents |
 |------|----------|
 | `enclosure.scad` | Parametric OpenSCAD source, in KiCad coordinates |
 | `ayab-logo.svg` | AYAB logo engraved on the lid, extracted from the silkscreen on the back of the board |
 | `mise.toml` | OpenSCAD version and build task |
-| `tray.stl`, `lid.stl`, `cap-DIN-704-M10.stl`, `cap-SDS-70J.stl` | Parts, already in print orientation. Not in git: see [Building the STL files](#building-the-stl-files) |
+| `tray.stl`, `lid.stl`, `cap-DIN-704-M10.stl`, `cap-SDS-70J.stl`, `usb-cover.stl` | Parts, already in print orientation. Not in git: see [Building the STL files](#building-the-stl-files) |
 
 > **Not printed yet.** The fit was only checked against the 3D model of the board. Print the tray first and try the board in it.
 
 ## Openings
 
 - **USB-C (J1, data)**: shell-sized hole, with a 13.4 × 8 mm pocket for the cable overmould. "USB" is engraved above it.
+  The optional USB-C cover closes it: a plate in the pocket, held by a hollow tip pushed 2.8 mm into the receptacle (hollow, to go around its centre tongue). The plate stands 0.6 mm proud of the wall and its edge narrows by 0.35 mm towards the wall: hook a fingernail under it to pull the cover out.
 - **USB-C (J6, power)**: the same openings, on the left short side, where the DC jack was. "POWER PD 15V" is engraved above it.
 - **DIN socket**: the cap closes the opening in the tray and lid walls with a front plate, and leaves only an 18 mm round hole in front of the socket (`din_hole_d`). The hole is centred on the socket axis, 10 mm above the PCB for both connectors.
 - **Status LEDs**: a notch in the top of the tray wall on the DIN side, in front of each LED, closed above by the lid. There are no ribs on this side.
@@ -35,7 +38,7 @@ The RESET and BOOT buttons and the test header J7 are covered: remove the lid to
 ## Printing
 
 - PETG recommended, 0.4 mm nozzle, 0.2 mm layers, 3 walls, 20 % infill.
-- **No supports.** The tray prints with its floor on the bed (with 0.2 mm layers, small bridges close the top of the screw head recesses); the lid and the cap print with their top on the bed.
+- **No supports.** The tray prints with its floor on the bed (with 0.2 mm layers, small bridges close the top of the screw head recesses); the lid and the cap print with their top on the bed; the USB-C cover prints with its outer face on the bed.
 - The engravings are on the bed side: use elephant foot compensation, otherwise the small text under the logo may fill in.
 
 ## Assembly
@@ -57,6 +60,7 @@ The screws cut their own thread in the plastic. There is no room for heat-set in
 - Both USB-C plugs click in fully. The models on the board are a GCT USB4105 (J1) and a GCT USB4125 (J6), close to the HRO connectors that are fitted (TYPE-C-31-M-12 and TYPE-C-31-M-17). J6 sticks out of the PCB by 0.65 mm, like J1.
 - The lid height has not changed: it was set by the DC jack. The tallest part under the lid is now the J7 socket (top at z = 10.1 mm), so the lid could be about 2.4 mm lower (to be checked against the board 3D model).
 - The LEDs can be seen through their windows, and the DIN-side lip of the lid (two short lengths between the LEDs) holds the lid in place.
+- The USB-C cover: the tip (8.2 × 2.4 mm outside, 0.6 mm walls) must hold in the receptacle without forcing. Change `usb_tip` if it is too loose or too tight.
 - The temperature after a long knitting session: airflow and heat have not been tested.
 
 ## Building the STL files

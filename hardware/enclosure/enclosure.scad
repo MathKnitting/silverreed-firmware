@@ -4,8 +4,8 @@
 // Positions are written in KiCad coordinates and converted by kp() / kbox(),
 // so they can be copied straight from the PCB editor.
 
-// "assembly", "exploded", "tray", "lid", "cap" (in place)
-// "tray_print", "lid_print", "cap_print" (print orientation)
+// "assembly", "exploded", "tray", "lid", "cap", "usb_cover" (in place)
+// "tray_print", "lid_print", "cap_print", "usb_cover_print" (print orientation)
 part = "assembly";
 // Connector of the cap: "DIN-704-M10" or "SDS-70J"
 din = "DIN-704-M10";
@@ -344,6 +344,66 @@ module cap(name = din) {
     kbox(cap_x + t0, cap_y + plate_gap, cap_x + t1, iy1 - plate_gap, z0, ceil + e);
 }
 
+// --- USB-C cover, for the J1 port (flashing) --------------------------------
+//
+// A plate in the cable pocket of the USB-C opening, held by a hollow tip pushed
+// into the receptacle: hollow, to go around its centre tongue (0.7 mm thick,
+// 6.7 mm wide). The plate stands proud of the wall, and its edge gets narrower
+// towards the wall: a fingernail hooks under it to pull the cover out.
+// Built in its own frame: outer face at z = 0, tip along +z.
+
+usb_cover_gap = 0.15;      // around the plate, in the pocket
+usb_pocket = [13.4, 8, 2, 1.2];  // pocket of the opening: w, h, r, depth
+usb_front = 46.03;         // front of the J1 shell (KiCad y), from the board model
+usb_tip = [8.2, 2.4];      // outside of the tip: USB-C plug shell, 8.25 x 2.4 nominal
+usb_tip_wall = 0.6;
+usb_tip_depth = 2.8;       // into the receptacle: its tongue gets thicker 3.2 mm behind the front
+usb_grip = 0.6;            // the plate stands this much proud of the wall
+usb_undercut = 0.35;       // narrowing of the proud part, from its face to the wall
+
+// r is kept a little under h / 2: offset() of an empty square is empty
+module rrect(w, h, r) let (q = min(r, h / 2 - 0.01, w / 2 - 0.01))
+    offset(q) square([w - 2 * q, h - 2 * q], center = true);
+
+module usb_cover_local() {
+    g = usb_cover_gap;
+    t = usb_pocket[3];
+    p = usb_grip;
+    u = usb_undercut;
+    l = usb_front - (oy0 + t) + usb_tip_depth;  // tip length, from the plate
+    tw = usb_tip[0];
+    th = usb_tip[1];
+    pw = usb_pocket[0] - 2 * g;
+    ph = usb_pocket[1] - 2 * g;
+    pr = usb_pocket[2] - g;
+    difference() {
+        union() {
+            // Proud part: full size on the face, narrower at the wall.
+            // Same size as the pocket on the face, so it hides the gap around it.
+            hull() {
+                linear_extrude(0.2) rrect(pw, ph, pr);
+                translate([0, 0, p - e]) linear_extrude(e) rrect(pw - 2 * u, ph - 2 * u, pr - u);
+            }
+            translate([0, 0, p - e]) linear_extrude(t + e) rrect(pw, ph, pr);
+            translate([0, 0, p + t - e]) {
+                linear_extrude(l - 0.5 + e) rrect(tw, th, th / 2);
+                // Lead-in
+                translate([0, 0, l - 0.5])
+                    linear_extrude(0.5, scale = [(tw - 0.4) / tw, (th - 0.3) / th])
+                        rrect(tw, th, th / 2);
+            }
+        }
+        translate([0, 0, p + t - 0.4])
+            linear_extrude(l + 1)
+                rrect(tw - 2 * usb_tip_wall, th - 2 * usb_tip_wall, (th - 2 * usb_tip_wall) / 2);
+    }
+}
+
+// In place: local x = KiCad x, local y = up, local z = into the wall
+module usb_cover()
+    multmatrix([[1, 0, 0, usb[0]], [0, 0, -1, -(oy0 - usb_grip)], [0, 1, 0, usb[1]]])
+        usb_cover_local();
+
 // --- views -------------------------------------------------------------------
 
 module board()
@@ -357,10 +417,13 @@ else if (part == "cap") cap();
 else if (part == "tray_print") place(z_bottom) tray();
 else if (part == "lid_print") rotate([180, 0, 0]) place(z_top) lid();
 else if (part == "cap_print") rotate([180, 0, 0]) place(cap_top(din_spec(din))) cap();
+else if (part == "usb_cover") usb_cover();
+else if (part == "usb_cover_print") usb_cover_local();
 else {
     d = part == "exploded" ? 1 : 0;
     color("dimgray") translate([0, 0, -22 * d]) tray();
     board();
     color("gainsboro") translate([0, 0, 25 * d]) lid();
     color("gainsboro") translate([0, 0, 40 * d]) cap();
+    color("gainsboro") translate([0, 20 * d, 0]) usb_cover();
 }
