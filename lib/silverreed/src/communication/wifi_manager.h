@@ -30,6 +30,7 @@
 #ifndef WIFI_MANAGER_H_
 #define WIFI_MANAGER_H_
 
+// Not built in the simavr test environment (AVR).
 #if defined(ARDUINO_ARCH_ESP32)
 
 #include <Arduino.h>

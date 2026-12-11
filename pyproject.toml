@@ -1,5 +1,5 @@
 [project]
-name = "silverreed-arduino-firmware"
+name = "silverreed-firmware"
 version = "0.1.0"
 description = "Open-source firmware for Silverreed knitting machines"
 readme = "README.md"
@@ -30,7 +30,7 @@ dev = [
 init = "pre-commit install && platformio -c clion init"
 build = "platformio run"
 upload = "platformio run --target upload"
-test = "platformio test"
+test = "platformio test -e simavr --without-uploading"
 clean = "platformio run --target clean"
 lint = "pre-commit run --all-files"
 debug = "platformio debug"

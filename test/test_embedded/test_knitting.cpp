@@ -4,6 +4,7 @@
 #include "communication/ayab.h"
 #include "config.h"
 #include "knitting.h"
+#include "test_integration.h"
 #include "unity.h"
 
 void test_knitting_state_transitions() {
@@ -57,29 +58,19 @@ void test_knitting_needle_index_tracking() {
   TEST_ASSERT_EQUAL(-1, KnittingProcess.get_current_needle_index());
 
   // Simulate needle transitions
-  digitalWrite(PinsCorrespondance::CCP, LOW);
-  KnittingProcess.knitting_loop();
-  digitalWrite(PinsCorrespondance::CCP, HIGH);
-  KnittingProcess.knitting_loop();
+  new_needle();
 
   // Should increment to 0
   TEST_ASSERT_EQUAL(0, KnittingProcess.get_current_needle_index());
 
   // Another needle
-  digitalWrite(PinsCorrespondance::CCP, LOW);
-  KnittingProcess.knitting_loop();
-  digitalWrite(PinsCorrespondance::CCP, HIGH);
-  KnittingProcess.knitting_loop();
+  new_needle();
 
   TEST_ASSERT_EQUAL(1, KnittingProcess.get_current_needle_index());
 
-  digitalWrite(PinsCorrespondance::CCP, LOW);
-  KnittingProcess.knitting_loop();
-
-  // Exit pattern section - should reset to -1
+  // Exit pattern section - should reset to -1 at the next needle
   digitalWrite(PinsCorrespondance::KSL, LOW);
-  digitalWrite(PinsCorrespondance::CCP, HIGH);
-  KnittingProcess.knitting_loop();
+  new_needle();
 
   TEST_ASSERT_EQUAL(-1, KnittingProcess.get_current_needle_index());
 }
@@ -118,16 +109,12 @@ void test_knitting_waiting_start_carriage_detection() {
   // The solenoid power is turned on together with the direction message
   // (indState), so it shows when the message is sent.
   for (uint8_t i = 1; i < START_CCP_RISING_EDGES; i++) {
-    digitalWrite(PinsCorrespondance::CCP, HIGH);
-    KnittingProcess.knitting_loop();
-    digitalWrite(PinsCorrespondance::CCP, LOW);
-    KnittingProcess.knitting_loop();
+    new_needle();
     TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::SOLENOID_POWER));
   }
 
   // Last rising edge needed: the direction is sent
-  digitalWrite(PinsCorrespondance::CCP, HIGH);
-  KnittingProcess.knitting_loop();
+  new_needle();
   TEST_ASSERT_EQUAL(HIGH, digitalRead(PinsCorrespondance::SOLENOID_POWER));
 
   // Should still be in WaitingStart but carriage movement detected
@@ -170,26 +157,9 @@ static void reset_pins() {
   digitalWrite(PinsCorrespondance::DOB, LOW);
 }
 
-void test_knitting_no_line_polling() {
-  // Needles reached before the first line (polling): DOB stays LOW, but the
-  // needles are still counted.
-  start_knitting_without_line();
-
-  for (int needle = 0; needle <= 32; needle++) {
-    digitalWrite(PinsCorrespondance::CCP, LOW);
-    KnittingProcess.knitting_loop();
-    digitalWrite(PinsCorrespondance::CCP, HIGH);
-    KnittingProcess.knitting_loop();
-
-    TEST_ASSERT_EQUAL(needle, KnittingProcess.get_current_needle_index());
-    TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::DOB));
-  }
-  reset_pins();
-}
-
-void test_knitting_no_line_interrupt() {
-  // Same as test_knitting_no_line_polling, with the CCP interrupt handler
-  // used on the ESP32.
+void test_knitting_no_line() {
+  // Needles reached before the first line: DOB stays LOW, but the needles are
+  // still counted.
   start_knitting_without_line();
   digitalWrite(PinsCorrespondance::CCP, HIGH);
 
@@ -226,10 +196,7 @@ void test_knitting_reset_sets_DOB_low() {
   // Knit in the pattern section until a needle sets DOB HIGH
   digitalWrite(PinsCorrespondance::KSL, HIGH);
   for (int needle = 0; needle <= 32; needle++) {
-    digitalWrite(PinsCorrespondance::CCP, LOW);
-    KnittingProcess.knitting_loop();
-    digitalWrite(PinsCorrespondance::CCP, HIGH);
-    KnittingProcess.knitting_loop();
+    new_needle();
     if (digitalRead(PinsCorrespondance::DOB) == HIGH) {
       break;
     }
@@ -249,7 +216,6 @@ void run_module_knitting_tests() {
   RUN_TEST(test_knitting_needle_index_tracking);
   RUN_TEST(test_knitting_edge_cases);
   RUN_TEST(test_knitting_waiting_start_carriage_detection);
-  RUN_TEST(test_knitting_no_line_polling);
-  RUN_TEST(test_knitting_no_line_interrupt);
+  RUN_TEST(test_knitting_no_line);
   RUN_TEST(test_knitting_reset_sets_DOB_low);
 }

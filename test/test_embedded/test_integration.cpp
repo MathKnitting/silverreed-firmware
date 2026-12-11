@@ -1,3 +1,5 @@
+#include "test_integration.h"
+
 #include <Arduino.h>
 #include <unity.h>
 
@@ -10,12 +12,13 @@ void new_needle() {
   digitalWrite(PinsCorrespondance::CCP, LOW);
   KnittingProcess.knitting_loop();
   digitalWrite(PinsCorrespondance::CCP, HIGH);
+  KnittingProcess.on_ccp_rising();
+  KnittingProcess.knitting_loop();
 }
 
 void read_buffer(int number_of_bytes, bool* buffer) {
   for (int i = 0; i < number_of_bytes; i++) {
     new_needle();
-    KnittingProcess.knitting_loop();
     TEST_ASSERT_EQUAL(KnittingProcess.get_current_needle_index(), i);
     buffer[i] = digitalRead(PinsCorrespondance::DOB);
   }
@@ -54,7 +57,6 @@ void test_pattern_reading() {
   // test not being in pattern
   for (int i = 0; i < 20; i++) {
     new_needle();
-    KnittingProcess.knitting_loop();
     TEST_ASSERT_EQUAL(CarriageState().DOB, LOW);
   }
 

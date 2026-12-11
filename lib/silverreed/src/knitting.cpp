@@ -26,9 +26,9 @@ void KnittingProcess_::reset() {
 
   this->current_needle_index = CARRIAGE_OFF_PATTERN;
   this->carriage.power_solenoid(LOW);
-  this->is_start_out_of_pattern = false;
   this->line_request_pending = false;
   this->start_edge_count = 0;
+  this->ind_state_pending = false;
   DEBUG_WAIT_START();
 }
 
@@ -91,36 +91,30 @@ bool KnittingProcess_::start_knitting(uint8_t start_needle, uint8_t end_needle,
   return true;
 }
 
-void KnittingProcess_::start_knitting_if_carriage_moves(
-    CarriageState carriage_state) {
+void KnittingProcess_::start_knitting_if_carriage_moves() {
   /**
    * Start the knitting process if the carriage moves.
    * This function is called when the knitting process is in the WaitingStart
    * state.
-   * After START_CCP_RISING_EDGES CCP rising edges, it sends the carriage
-   * direction to ayab, which then starts the knitting process. AYAB only uses
-   * this first direction and alternates it at each row, so it must not be sent
-   * before HOK is up to date. The direction is sent again at each following
-   * needle until ayab answers.
+   * The CCP rising edges are counted by on_ccp_rising(), from the CCP
+   * interrupt, so that none is missed when loop() is delayed. After
+   * START_CCP_RISING_EDGES edges, this function sends the carriage direction
+   * to ayab, which then starts the knitting process. AYAB only uses this first
+   * direction and alternates it at each row, so it must not be sent before HOK
+   * is up to date. The direction is sent again at each following needle until
+   * ayab answers.
    *
    * NOTE: With this method, if the carriage first moves in the wrong direction,
    * it can cause issues on Ayab side because it will get a wrong information.
-   *
-   * @param carriage_state The current state of the carriage.
    */
-  if (carriage_state.is_carriage_moving(this->previousCarriageState) &&
-      carriage_state.is_start_of_needle(this->previousCarriageState)) {
-    if (this->start_edge_count < START_CCP_RISING_EDGES) {
-      this->start_edge_count++;
-    }
-    if (this->start_edge_count < START_CCP_RISING_EDGES) {
-      return;
-    }
-
-    DEBUG_PRINTLN("Carriage moving, start knitting");
-    Ayab.getInstance().sendIndState(carriage_state.get_direction());
-    this->carriage.power_solenoid(HIGH);
+  if (!this->ind_state_pending) {
+    return;
   }
+  this->ind_state_pending = false;
+
+  DEBUG_PRINTLN("Carriage moving, start knitting");
+  Ayab.getInstance().sendIndState(this->start_direction);
+  this->carriage.power_solenoid(HIGH);
 }
 
 void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
@@ -164,7 +158,7 @@ void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
 void KnittingProcess_::knitting_loop() {
   /**
    * The main loop of the knitting process.
-   * This function is called in the loop of the Arduino.
+   * This function is called in the main loop().
    * It handles the knitting process state machine.
    */
 
@@ -184,7 +178,7 @@ void KnittingProcess_::knitting_loop() {
 
     case WaitingStart: {
       // Waiting for the carriage to move to start the knitting process
-      this->start_knitting_if_carriage_moves(current_carriage_state);
+      this->start_knitting_if_carriage_moves();
       if (carriage_is_moving) {
         this->carriage.update_last_movement();
       }
@@ -216,45 +210,13 @@ void KnittingProcess_::knitting_loop() {
         break;
       }
 
-#if CCP_USE_INTERRUPT
-      // Needles are counted in on_ccp_rising(); only the line request, which
-      // uses the serial port, is done here.
+      // Needles are counted in on_ccp_rising(), called from the CCP
+      // interrupt; only the line request, which uses the serial port, is done
+      // here.
       if (this->line_request_pending) {
         this->line_request_pending = false;
         Ayab.sendReqLine(this->current_row);
       }
-#else
-      bool start_of_needle = current_carriage_state.is_start_of_needle(
-          this->previousCarriageState);  // check if the carriage is at the
-                                         // start of the needle, always done
-                                         // to refresh the previous state
-      if (current_carriage_state.is_start_out_of_pattern(
-              this->previousCarriageState)) {
-        this->is_start_out_of_pattern = true;
-      }
-
-      // pattern
-      if (current_carriage_state.is_in_pattern_section() && start_of_needle) {
-        // DOB state must change only when the carriage is at the start of the
-        // needle
-        this->current_needle_index++;
-
-        bool needle_state = this->pattern.get_needle_state(
-            this->current_needle_index, current_carriage_state.get_direction());
-        this->carriage.set_DOB_state(needle_state);
-
-      } else if (this->is_start_out_of_pattern && start_of_needle) {
-        // carriage just moved out of pattern section
-        // WARNING: the carriage really finished to knit the pattern only when
-        // it is at the start of the needle after the KSL went from HIGH TO LOW
-        this->is_start_out_of_pattern = false;
-        this->current_needle_index = CARRIAGE_OFF_PATTERN;
-        // out of pattern section (KSL HIGH), the DOB must be low to avoid
-        // eating the solenoids.
-        this->carriage.set_DOB_state(LOW);
-        Ayab.sendReqLine(this->current_row);
-      }
-#endif  // CCP_USE_INTERRUPT
     }
     default:
       break;
@@ -264,33 +226,46 @@ void KnittingProcess_::knitting_loop() {
   this->previousCarriageState = current_carriage_state;
 }
 
-#if CCP_USE_INTERRUPT
-static void IRAM_ATTR ccp_rising_isr() { KnittingProcess.on_ccp_rising(); }
-#endif
+// The handler is not put in IRAM: on_ccp_rising() and the Arduino
+// digitalRead()/digitalWrite() it calls are in flash. This is safe because
+// the Arduino core installs the GPIO interrupt service without
+// ESP_INTR_FLAG_IRAM (CONFIG_ARDUINO_ISR_IRAM is not set): the interrupt is
+// held while the flash cache is off (NVS writes) and runs when it is back on.
+static void ccp_rising_isr() { KnittingProcess.on_ccp_rising(); }
 
 void KnittingProcess_::attach_ccp_interrupt() {
   /**
    * Attach the CCP rising edge interrupt (start of a needle).
-   * Does nothing when CCP_USE_INTERRUPT is not set: needles are then
-   * detected by polling in knitting_loop().
+   * The needles are not polled in knitting_loop(): FreeRTOS and the USB stack
+   * can delay loop() long enough to miss a CCP pulse, which shifts the rest of
+   * the row by one stitch.
    */
-#if CCP_USE_INTERRUPT
   attachInterrupt(digitalPinToInterrupt(PinsCorrespondance::CCP),
                   ccp_rising_isr, RISING);
-#endif
 }
 
 void KnittingProcess_::on_ccp_rising() {
   /**
    * Handle a CCP rising edge (start of a needle), called from the CCP
-   * interrupt when CCP_USE_INTERRUPT is set.
-   *
-   * Same behavior as the polling code of knitting_loop():
+   * interrupt:
+   * - while waiting for the start (WaitingStart), count the edges, then flag
+   *   the direction message, sent by knitting_loop(),
    * - in the pattern section (KSL HIGH), select the next needle,
    * - at the first needle after the pattern section (KSL LOW while a row is
    *   being knitted), set DOB LOW and flag the next line request, sent by
    *   knitting_loop() because the serial port cannot be used here.
    */
+  if (this->knitting_state == WaitingStart) {
+    if (this->start_edge_count < START_CCP_RISING_EDGES) {
+      this->start_edge_count = this->start_edge_count + 1;
+    }
+    if (this->start_edge_count >= START_CCP_RISING_EDGES) {
+      this->start_direction = CarriageState::read_from_pins().get_direction();
+      this->ind_state_pending = true;
+    }
+    return;
+  }
+
   if (this->knitting_state != Knitting || this->current_row == 0) {
     return;
   }

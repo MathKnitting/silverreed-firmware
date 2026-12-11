@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is an Arduino firmware project for controlling Silver Reed knitting machines. It implements the AYAB (All Yarns Are Beautiful) protocol for automated pattern knitting. The firmware runs on Arduino boards (UNO, UNO R4 WiFi) and uses serial communication with SLIP encoding to control knitting machine solenoids based on pattern data.
+This is a firmware project for controlling Silver Reed knitting machines. It implements the AYAB (All Yarns Are Beautiful) protocol for automated pattern knitting. The firmware runs on the ESP32-C3 board of this repository (Arduino framework; the Arduino UNO / UNO R4 boards are no longer supported) and uses serial communication with SLIP encoding, over USB and WiFi, to control knitting machine solenoids based on pattern data.
 
 ## Build System & Commands
 
-The project uses **PlatformIO** for Arduino development, **uv** for Python dependency management, and **taskipy** for task automation.
+The project uses **PlatformIO** for firmware development, **uv** for Python dependency management, and **taskipy** for task automation.
 
 ### Initial Setup
 ```shell
@@ -28,18 +28,14 @@ uv run task init
 uv run task build
 
 # Build for specific environment
-uv run task build -e uno
-uv run task build -e unodebug      # UNO with debug flags
-uv run task build -e uno_r4_wifi   # Arduino UNO R4 WiFi
+uv run task build -e esp32c3       # ESP32-C3 board (default)
+uv run task build -e debug_esp32   # ESP32-C3 diagnostic firmware
 
 # Upload to microcontroller
 uv run task upload
-uv run task upload -e uno
 
 # Run tests
-uv run task test
-uv run task test -e simavr         # Hardware simulation tests
-uv run task test -e native         # Desktop/native tests
+uv run task test -e simavr         # Test suite in the AVR simulator
 
 # Lint code (runs pre-commit hooks)
 uv run task lint
@@ -63,18 +59,14 @@ uv run task --list
 ```
 
 ### Available Environments
-- `uno` - Arduino UNO (default)
-- `unodebug` - Arduino UNO with DEBUG flag enabled
-- `uno_r4_wifi` - Arduino UNO R4 WiFi
-- `esp32c3` - ESP32-C3 board (see docs/hardware/esp32-board.md). AYAB over USB and WiFi, see [docs/firmware/wifi.md](docs/firmware/wifi.md): the network is set over USB with `uv run task wifi-setup` (Improv Serial) or from the board's access point and configuration page
+- `esp32c3` - ESP32-C3 board (default) (see docs/hardware/esp32-board.md). AYAB over USB and WiFi, see [docs/firmware/wifi.md](docs/firmware/wifi.md): the network is set over USB with `uv run task wifi-setup` (Improv Serial) or from the board's access point and configuration page
 - `debug_esp32` - ESP32-C3 diagnostic firmware ([src/debug_esp32.cpp](src/debug_esp32.cpp)): no AYAB, knits one needle out of two and prints the CCP needle count of each row on USB
-- `simavr` - AVR simulator for testing (simulates an ATmega2560: the test suite needs more than the UNO's 2 KB of RAM)
-- `native` - Native platform for desktop tests
+- `simavr` - Test environment only: the test suite runs in the simavr AVR simulator (ATmega2560). The library must therefore still compile for AVR: the WiFi files are guarded by `ARDUINO_ARCH_ESP32`
 
 ### Direct PlatformIO Commands
 ```shell
 # If you need more control, use platformio directly with uv
-uv run platformio run -e uno                     # Build specific environment
+uv run platformio run -e esp32c3                 # Build specific environment
 uv run platformio test -e simavr                 # Run tests on simulator
 uv run platformio device monitor                 # Open serial monitor
 ```
@@ -86,7 +78,7 @@ uv run platformio device monitor                 # Open serial monitor
 The firmware is organized into three main layers:
 
 1. **Main Entry Point** ([src/main.cpp](src/main.cpp))
-   - Minimal Arduino setup/loop structure
+   - Minimal Arduino-framework setup/loop structure
    - Initializes two singleton instances: `Ayab` (communication) and `KnittingProcess` (state machine)
    - Configures hardware pins for carriage detection and solenoid control
 
@@ -100,7 +92,8 @@ The firmware is organized into three main layers:
    - `KnittingProcess_` singleton manages knitting state (Idle, WaitingStart, Knitting)
    - Coordinates between pattern data and carriage position
    - Tracks current row, stitch position, and needle range (start_needle to end_needle)
-   - Main loop: `knitting_loop()` called continuously from Arduino loop
+   - Main loop: `knitting_loop()` called continuously from `loop()`
+   - Needles (CCP rising edges) are counted in `on_ccp_rising()`, called from the CCP interrupt; `knitting_loop()` only sends the line requests
 
 4. **Machine Hardware Interface** ([lib/silverreed/src/machine/carriage.h](lib/silverreed/src/machine/carriage.h)/[carriage.cpp](lib/silverreed/src/machine/carriage.cpp))
    - `Carriage` class controls solenoid power and DOB (Data Out Buffer) state
@@ -115,12 +108,12 @@ The firmware is organized into three main layers:
 
 ### Pin Configuration ([lib/silverreed/src/config.h](lib/silverreed/src/config.h))
 Hardware pins are defined in `PinsCorrespondance` namespace:
-- ND1 (pin 2): Pattern position
-- KSL (pin 3): Point CAM detection
-- DOB (pin 4): Data Out Buffer (output to solenoids)
-- CCP (pin 5): Carriage Clock Pulse
-- HOK (pin 6): Carriage direction
-- SOLENOID_POWER (pin 7): Powers the solenoid array
+- ND1 (IO7): Pattern position (not used)
+- KSL (IO6): Point CAM detection
+- DOB (IO10): Data Out Buffer (output to solenoids)
+- CCP (IO0): Carriage Clock Pulse, read by an interrupt
+- HOK (IO20): Carriage direction
+- SOLENOID_POWER (IO3): Enables the solenoid buck regulator
 
 ### Singleton Pattern
 Both `Ayab` and `KnittingProcess` use the singleton pattern with `getInstance()`. They are accessed via extern references in their respective headers.
@@ -129,15 +122,12 @@ Both `Ayab` and `KnittingProcess` use the singleton pattern with `getInstance()`
 
 Tests are organized by platform:
 
-- **[test/test_embedded/](test/test_embedded/)** - Tests that run in the simavr simulator (ATmega2560) or on hardware with more than 2 KB of RAM (they do not fit an UNO)
+- **[test/test_embedded/](test/test_embedded/)** - Tests that run in the simavr simulator (ATmega2560). CCP pulses are simulated by calling `on_ccp_rising()`, as the interrupt does on the board (`new_needle()` in [test_integration.cpp](test/test_embedded/test_integration.cpp))
   - [test_integration.cpp](test/test_embedded/test_integration.cpp) - Full knitting process integration tests
   - [test_carriage.cpp](test/test_embedded/test_carriage.cpp) - Carriage state detection tests
   - [test_knitting.cpp](test/test_embedded/test_knitting.cpp) - Knitting state machine tests
   - [test_ayab.cpp](test/test_embedded/test_ayab.cpp) - AYAB protocol and communication tests
   - [test_version.cpp](test/test_embedded/test_version.cpp) - Firmware version parsing tests
-
-- **[test/test_desktop/](test/test_desktop/)** - Tests that run on native platform (ignored by embedded builds)
-  - Platform-agnostic logic tests
 
 - **[test/test_common/](test/test_common/)** - Shared test utilities and pattern tests
 
@@ -194,11 +184,13 @@ The version will be automatically extracted and embedded in all subsequent build
 
 ## Debugging
 
-Enable debug output by building with the `unodebug` environment:
+For carriage signal problems, use the `debug_esp32` diagnostic firmware:
 ```shell
-uv run task build -e unodebug
-uv run task upload -e unodebug
+uv run task upload -e debug_esp32
+uv run task monitor
 ```
+
+There is no debug environment for the AYAB firmware: add `-DDEBUG` to the `esp32c3` `build_flags` to enable the debug macros. They print on `Serial`, which is also the AYAB USB link, so AYAB can then only be used over WiFi.
 
 Debug macros are defined in [lib/silverreed/src/debug.h](lib/silverreed/src/debug.h):
 - `DEBUG_START()` - Initialize debug serial

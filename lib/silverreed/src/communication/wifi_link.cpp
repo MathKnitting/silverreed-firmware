@@ -4,6 +4,7 @@
  */
 #include "wifi_link.h"
 
+// Not built in the simavr test environment (AVR).
 #if defined(ARDUINO_ARCH_ESP32)
 
 #include <lwip/sockets.h>

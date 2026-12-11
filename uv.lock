@@ -860,7 +860,7 @@ wheels = [
 ]
 
 [[package]]
-name = "silverreed-arduino-firmware"
+name = "silverreed-firmware"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

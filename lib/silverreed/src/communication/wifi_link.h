@@ -21,6 +21,7 @@
 #ifndef WIFI_LINK_H_
 #define WIFI_LINK_H_
 
+// Not built in the simavr test environment (AVR).
 #if defined(ARDUINO_ARCH_ESP32)
 
 #include <Arduino.h>

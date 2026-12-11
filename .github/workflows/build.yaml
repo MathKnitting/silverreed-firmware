@@ -42,12 +42,6 @@ jobs:
       - name: Run tests (simavr)
         run: uv run platformio test -e simavr --without-uploading -vv
 
-      - name: Build firmware for UNO
-        run: uv run task build -e uno
-
-      - name: Build firmware for UNO R4 WiFi
-        run: uv run task build -e uno_r4_wifi
-
       - name: Build firmware for ESP32-C3
         run: uv run task build -e esp32c3
 
@@ -62,17 +56,10 @@ jobs:
             0xe000 ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin \
             0x10000 .pio/build/esp32c3/firmware.bin
 
-      - name: Rename firmware files
-        run: |
-          cp .pio/build/uno/firmware.hex firmware-uno.hex
-          cp .pio/build/uno_r4_wifi/firmware.bin firmware-uno-r4-wifi.bin
-
       - name: Upload firmware to release
         uses: softprops/action-gh-release@v3
         with:
           files: |
-            firmware-uno.hex
-            firmware-uno-r4-wifi.bin
             firmware-esp32c3.bin
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

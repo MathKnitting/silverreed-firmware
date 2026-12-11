@@ -15,19 +15,24 @@ class KnittingProcess_ {
   Pattern pattern;
   CarriageState previousCarriageState = CarriageState();
 
-  // volatile: written from the CCP interrupt when CCP_USE_INTERRUPT is set.
+  // volatile: written from the CCP interrupt.
   volatile int current_needle_index;
   uint8_t start_needle;
   uint8_t end_needle;
   bool is_last_line;
-  bool is_start_out_of_pattern;
-  // CCP rising edges seen in WaitingStart, up to START_CCP_RISING_EDGES.
-  uint8_t start_edge_count = 0;
+  // CCP rising edges seen in WaitingStart, up to START_CCP_RISING_EDGES,
+  // counted by the CCP interrupt.
+  volatile uint8_t start_edge_count = 0;
+  // Set by the CCP interrupt at each rising edge in WaitingStart once
+  // START_CCP_RISING_EDGES are reached; the direction (HOK read at that edge)
+  // is then sent to AYAB from knitting_loop().
+  volatile bool ind_state_pending = false;
+  volatile CarriageDirection start_direction = TO_LEFT;
   // Set by the CCP interrupt when the carriage leaves the pattern section;
   // the next line is then requested from knitting_loop().
   volatile bool line_request_pending = false;
 
-  void start_knitting_if_carriage_moves(CarriageState carriage_state);
+  void start_knitting_if_carriage_moves();
 
  public:
   static KnittingProcess_& getInstance();
