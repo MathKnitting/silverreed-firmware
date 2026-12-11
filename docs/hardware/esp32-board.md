@@ -4,9 +4,6 @@ This page documents the **AYAB Silver Reed ESP32-C3 board**, the interface board
 
 The KiCad project lives in [`hardware/`](https://github.com/MathKnitting/silverreed-firmware/tree/main/hardware) (KiCad 10 file format).
 
-!!! warning "Status: bring-up in progress"
-    The current design is v0.6. Its schematic passes the KiCad electrical rules check, and its PCB passes the design-rule and connectivity checks. **No v0.6 board has been made or tested yet.** The first v0.5 boards have been assembled by JLCPCB and are being tested. v0.6 changes the footprint of the carriage connector (J5), replaces the DC jack with a USB-C power input that asks the charger for 15 V (J6, [USB Power Delivery](#j6-usb-c-power-input-usb-pd)), replaces the two trimmers with fixed resistors, adds three [status LEDs](#status-leds), and changes part of the placement and routing. The rest of the circuit is the same. Most of the routing was produced by an autorouter and has not been reviewed by hand; the USB-C power input was routed by hand.
-
 !!! note "History"
     The solenoid supply and the current limiter come from the earlier Arduino UNO shield (v0.4). The shield design was removed from the repository; it remains available in the git history.
 

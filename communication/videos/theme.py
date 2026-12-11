@@ -33,6 +33,16 @@ STEEL_SHADE = "#8D9699"
 BED = "#5F5E5C"
 NEEDLE_MARK = "#C8452F"
 
+# Colors as seen on the status LEDs, brighter than the firmware values (which are
+# dimmed so as not to dazzle).
+GREEN = "#36B65A"
+ORANGE = "#F29A2E"
+BLUE = "#2F7FE0"
+VIOLET = "#8E4FD6"
+WHITE_LED = "#F7F6EF"
+RED = "#E0442F"
+OFF = "#5E6B6E"
+
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 LOGO_PATH = ASSETS / "ayab_logo.jpg"
 

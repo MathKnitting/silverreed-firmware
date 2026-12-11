@@ -11,9 +11,9 @@ text is in English. The video follows these steps:
   to send it the pattern.
 - Board to machine: introduce the AYAB board as this controller, linking the
   machine and the computer. Say that the cable is the curly cord supplied with
-  the machine, and draw it as a coil.
-- Board to computer: show the connection, and say that Wi-Fi will be possible
-  (work in progress).
+  the machine, and draw it as a coil. The carriage is powered by a USB-C charger
+  (USB Power Delivery, 15 V) plugged into the board.
+- Board to computer: Wi-Fi by default, without a cable; say that USB also works.
 - AYAB: start it on the computer. When opening an image, show "png image, or DAK
   .stp". Keep the software part fairly short.
 - Knitting: show the machine knitting, at a fast pace.
@@ -74,6 +74,7 @@ from theme import (
     BACKGROUND,
     DARK,
     GOLD,
+    GREEN,
     METAL,
     SECONDARY,
     label,
@@ -108,7 +109,7 @@ class SilverReedOverview(Scene):
     NOTE_SIZE, NOTE_GAP = 21, 0.4
     SUBTITLE_SIZE = 27
     CARRIAGE_LABEL_SIZE = 25
-    SUPPLY_LABEL_SIZE, SUPPLY_LABEL_SIDE = 20, LEFT
+    SUPPLY_LABEL_SIZE, SUPPLY_NOTE_SIZE, SUPPLY_LABEL_SIDE = 20, 17, LEFT
 
     # Drawings. The machine is first shown alone, then with the rest of the setup.
     MACHINE_SCALE, MACHINE_SHIFT = 1, 0  # The shift is vertical
@@ -116,7 +117,8 @@ class SilverReedOverview(Scene):
     BOARD = [1.9, -0.7, 0]
     SUPPLY = [-1.0, -2.5, 0]
     LAPTOP = [5.35, 0.6, 0]
-    WIFI = [5.1, -1.9, 0]
+    WIFI = [4.2, -0.85, 0]
+    USB_NOTE = [5.6, -2.0, 0]
     CORD_LOOPS = 32
     WINDOW = [0, 0.1, 0]
     WINDOW_STATUS_SIZE = 18
@@ -138,24 +140,32 @@ class SilverReedOverview(Scene):
 
     def supply_cable_path(self):
         return cable(
-            self.supply.get_right(), self.board.jack.get_bottom(), RIGHT, DOWN * 0.9
+            self.supply.get_right(), self.board.power.get_bottom(), RIGHT, DOWN * 0.9
         )
 
-    def usb_cable_path(self):
-        return cable(
-            self.board.usb.get_right(),
-            self.laptop.base.get_bottom(),
-            RIGHT * 1.2,
-            DOWN * 1.0,
-        )
+    def wifi_path(self) -> Line:
+        """Invisible route of the data over Wi-Fi, from the board to the laptop."""
+        return Line(self.board.usb.get_right(), self.laptop.base.get_bottom())
 
-    def wifi_note(self) -> VGroup:
-        """Wi-Fi icon (first item) and its text."""
+    def place_wifi(self, wifi: WifiIcon) -> None:
+        """Wi-Fi icon between the board and the laptop."""
+        wifi.scale(1.3).move_to(self.WIFI)
+
+    def supply_label(self) -> VGroup:
+        """Name of the charger and what it must provide."""
+        lines = VGroup(
+            label("USB-C charger", self.SUPPLY_LABEL_SIZE, DARK, "SEMIBOLD"),
+            label("USB PD, 15\N{NO-BREAK SPACE}V", self.SUPPLY_NOTE_SIZE, SECONDARY),
+            label("30 W or more", self.SUPPLY_NOTE_SIZE, SECONDARY),
+        )
+        edge = RIGHT if (self.SUPPLY_LABEL_SIDE == LEFT).all() else LEFT
+        return lines.arrange(DOWN, buff=0.08, aligned_edge=edge)
+
+    def usb_note(self) -> VGroup:
         return VGroup(
-            WifiIcon(),
-            label("Wi-Fi will also be possible", 20, DARK, "SEMIBOLD"),
-            label("(work in progress)", 18, SECONDARY),
-        ).arrange(DOWN, buff=0.14)
+            label("USB also possible", 20, DARK, "SEMIBOLD"),
+            label("with a USB-C cable", 18, SECONDARY),
+        ).arrange(DOWN, buff=0.1)
 
     # -----------------------------------------------------------------------
 
@@ -306,32 +316,35 @@ class SilverReedOverview(Scene):
         self.wait(1)
 
         self.supply = PowerSupply().move_to(self.SUPPLY)
-        self.supply_name = label("15 – 16 V", self.SUPPLY_LABEL_SIZE)
+        self.supply_name = self.supply_label()
         self.supply_name.next_to(self.supply, self.SUPPLY_LABEL_SIDE, buff=0.2)
         self.supply_cable = self.supply_cable_path()
         self.say(
-            "The power supply powers the carriage",
+            "A USB-C charger powers the carriage",
             FadeIn(self.supply, run_time=0.5),
             FadeIn(self.supply_name, run_time=0.5),
             Create(self.supply_cable, run_time=1),
-            wait=1.3,
+            note="A laptop charger usually works",
         )
+        # The 15V LED of the board lights up
+        self.play(self.board.power_led.animate.set_fill(GREEN), run_time=0.3)
+        self.wait(1.6)
 
     def connect_computer(self) -> None:
         self.laptop = laptop = Laptop().move_to(self.LAPTOP)
-        self.usb_cable = self.usb_cable_path()
+        self.wifi = wifi = WifiIcon()
+        self.place_wifi(wifi)
         self.set_heading(
             STEPS[1],
             FadeIn(laptop, shift=LEFT * 0.4, run_time=0.5),
-            Create(self.usb_cable, run_time=0.9),
-            caption="One USB cable, and everything is connected",
+            FadeIn(wifi, scale=0.6, run_time=0.6),
         )
-        self.play(Indicate(self.board.usb, color=GOLD), run_time=0.6)
+        self.play(Indicate(wifi, color=GOLD), run_time=0.8)
 
-        # Not a caption note: it stays next to the USB cable, the other way to connect
-        self.wifi = wifi = self.wifi_note().move_to(self.WIFI)
-        self.play(FadeIn(wifi, shift=UP * 0.15), run_time=0.3)
-        self.play(Indicate(wifi[0], color=GOLD), run_time=0.8)
+        # Not a caption note: it stays next to the laptop, the other way to connect
+        self.usb = usb = self.usb_note().move_to(self.USB_NOTE)
+        self.play(FadeIn(usb, shift=UP * 0.15), run_time=0.3)
+        self.play(Indicate(self.board.usb, color=GOLD), run_time=0.8)
         self.wait(1.5)
 
     def start_ayab(self) -> None:
@@ -341,7 +354,7 @@ class SilverReedOverview(Scene):
             self.supply,
             self.supply_name,
             self.supply_cable,
-            self.usb_cable,
+            self.wifi,
         )
         # A redrawn cable cannot fade: freeze it while the window is shown
         self.carriage_cable.clear_updaters()
@@ -352,7 +365,7 @@ class SilverReedOverview(Scene):
             STEPS[2],
             FadeOut(hardware, run_time=0.3),
             FadeOut(self.laptop, run_time=0.3),
-            FadeOut(self.wifi, run_time=0.3),
+            FadeOut(self.usb, run_time=0.3),
             FadeIn(
                 window,
                 scale=0.3,
@@ -405,6 +418,9 @@ class SilverReedOverview(Scene):
         # Back to the whole setup, with the image on the laptop screen
         screen_image = motif_image(0.085).move_to(self.laptop.screen)
         screen_image.shift(UP * 0.12)
+        # Status LEDs: knitting (PC) and solenoid supply on (SOL)
+        self.board.pc_led.set_fill(GREEN)
+        self.board.sol_led.set_fill(GREEN)
         # They stay in front of the laptop, which fades in at the same time
         for mobject in (self.image, screen_image, counter):
             mobject.set_z_index(2)
@@ -483,8 +499,8 @@ class SilverReedOverview(Scene):
 
     def send_row(self) -> None:
         """Data travelling from the computer to the board, then to the carriage."""
-        for path in (self.usb_cable, self.carriage_cable_path()):
-            # Both cables are drawn towards the computer: follow them backwards
+        for path in (self.wifi_path(), self.carriage_cable_path()):
+            # Both routes are drawn towards the computer: follow them backwards
             route = path.copy().reverse_points()
             dots = [Dot(radius=0.09, color=GOLD).set_z_index(5) for _ in range(3)]
             self.play(

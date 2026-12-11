@@ -70,10 +70,21 @@ their own buttons and texts.
 
 ## Accuracy
 
-- The board is the ESP32-C3 board of
+- The board is the v0.6 ESP32-C3 board of
   this repository (see [its documentation](../docs/hardware/esp32-board.md)),
-  with its three connectors: DIN (carriage), DC jack (15 – 16 V) and USB-C.
+  with its three connectors: DIN (carriage), USB-C power input (J6, a USB PD
+  charger at 15 V) and USB-C data port (J1). v0.5 boards still have a DC jack.
   The connectors are moved around the board to keep the cables readable.
+- The three status LEDs (15V, PC, SOL) are drawn next to the DIN socket. They
+  light up as on the board: 15V when the charger is plugged in, PC and SOL in
+  green while knitting (see `lib/silverreed/src/status_display.h`).
+- The computer is connected over Wi-Fi, without a cable: AYAB 1.1 and later
+  finds the board on the network and lists it as `ayab-silverreed` (see
+  [WiFi](../docs/firmware/wifi.md)). USB is mentioned as the other way. Setting
+  the network is only mentioned, not shown.
+- The charger requirements come from the board documentation: USB PD with a
+  15 V profile, and the board takes about 1 A at 15 V. "30 W or more" is a safe
+  rule: USB PD chargers rated above 27 W must offer 15 V.
 - The machine follows the front view in the parts diagram of the Silver Reed
   manual (rail, carriage with its stitch dial, arm, needle bed, sinker posts, row
   counter). It is simplified: 41 needles are drawn instead of 200, and the yarn

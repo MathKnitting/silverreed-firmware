@@ -32,6 +32,7 @@ from theme import (
     GOLD,
     METAL,
     NEEDLE_MARK,
+    OFF,
     PAPER,
     SECONDARY,
     STEEL,
@@ -332,9 +333,11 @@ class KnittingMachine(VGroup):
 
 
 class AyabBoard(VGroup):
-    """AYAB Silver Reed board: DIN (carriage), DC jack (power), USB-C.
+    """AYAB Silver Reed board (v0.6): DIN (carriage), USB-C power input, USB-C
+    data port and status LEDs.
 
-    The DIN socket is at the top and the jack at the bottom, unless `flipped`.
+    The DIN socket and the LEDs are at the top and the power input at the bottom,
+    unless `flipped`.
     """
 
     def __init__(self, flipped: bool = False):
@@ -354,13 +357,33 @@ class AyabBoard(VGroup):
         name = label("AYAB", 15, WHITE, "BOLD").next_to(module, DOWN, buff=0.12)
 
         self.din = box(0.6, 0.42, DARK, radius=0.05)
-        self.jack = box(0.42, 0.4, DARK, radius=0.05)
-        top, bottom = (self.jack, self.din) if flipped else (self.din, self.jack)
+        # USB-C power input (USB PD), on the edge of the board like the data port
+        self.power = box(0.38, 0.28, METAL, radius=0.08)
+        top, bottom = (self.power, self.din) if flipped else (self.din, self.power)
         top.move_to(self.pcb.get_top() + LEFT * 0.65 + DOWN * 0.08)
         bottom.move_to(self.pcb.get_bottom() + LEFT * 0.65 + UP * 0.08)
         self.usb = box(0.28, 0.38, METAL, radius=0.08)
         self.usb.move_to(self.pcb.get_right() + LEFT * 0.04)
-        self.add(self.pcb, holes, module, name, self.din, self.jack, self.usb)
+
+        # Status LEDs, along the edge next to the DIN socket: 15V (power),
+        # PC (connection and knitting) and SOL (solenoids). They are off at first.
+        side = DOWN if flipped else UP
+        self.leds = VGroup(
+            *[
+                Dot(radius=0.075, color=OFF).set_stroke(DARK, width=1.5)
+                for _ in range(3)
+            ]
+        ).arrange(RIGHT, buff=0.12)
+        # Seen from outside the DIN edge, they read SOL, PC, 15V from left to right
+        if flipped:
+            self.leds = VGroup(*reversed(self.leds))
+        self.leds.move_to(self.pcb.get_edge_center(side) - side * 0.1)
+        self.leds.shift(RIGHT * 0.15)
+        self.power_led, self.pc_led, self.sol_led = self.leds
+
+        self.add(
+            self.pcb, holes, module, name, self.din, self.power, self.usb, self.leds
+        )
 
 
 class PowerSupply(VGroup):
@@ -432,7 +455,8 @@ class AyabWindow(VGroup):
         self.open_button = self._button(
             "1. Open Image File", SECONDARY, panel_width, zoom
         )
-        port = self._field("Port Selection", "USB", panel_width, zoom)
+        # The name of the board on the network (Wi-Fi), as AYAB lists it
+        port = self._field("Port Selection", "ayab-silverreed", panel_width, zoom)
         mode = self._field("Knitting Mode", "Singlebed", half, zoom)
         colors = self._field("Colors", "2", half, zoom)
         if portrait:

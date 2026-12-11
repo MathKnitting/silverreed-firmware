@@ -13,7 +13,7 @@ there. This file only changes the layout.
 Render it with `mise run preview-portrait` or `mise run render-portrait`.
 """
 
-from manim import DOWN, LEFT, RIGHT, UP, VGroup, config
+from manim import DOWN, RIGHT, UP, Line, VGroup, config
 
 from drawings import WifiIcon, cable
 from silverreed_overview import SilverReedOverview
@@ -37,14 +37,14 @@ class SilverReedOverviewPortrait(SilverReedOverview):
     NOTE_SIZE, NOTE_GAP = 27, 0.5
     SUBTITLE_SIZE = 32
     CARRIAGE_LABEL_SIZE = 32
-    SUPPLY_LABEL_SIZE, SUPPLY_LABEL_SIDE = 26, RIGHT
+    SUPPLY_LABEL_SIZE, SUPPLY_NOTE_SIZE, SUPPLY_LABEL_SIDE = 26, 22, RIGHT
 
     MACHINE_SCALE, MACHINE_SHIFT = 0.65, -0.8
-    SETUP_MACHINE_SCALE, SETUP_MACHINE = 1, [0, -1.95, 0]
-    BOARD = [-2.0, 0.6, 0]
-    SUPPLY = [-2.7, 2.15, 0]  # Right above the jack of the board
-    LAPTOP = [2.05, 0.7, 0]
-    WIFI = [1.95, 2.35, 0]
+    SETUP_MACHINE_SCALE, SETUP_MACHINE = 1, [0, -2.25, 0]
+    BOARD = [-2.0, 0.3, 0]
+    SUPPLY = [-2.7, 1.85, 0]  # Right above the power input of the board
+    LAPTOP = [2.05, 0.4, 0]
+    USB_NOTE = [2.05, -1.05, 0]
     CORD_LOOPS = 14
     WINDOW = [0, -0.9, 0]
     WINDOW_STATUS_SIZE = 22
@@ -65,23 +65,20 @@ class SilverReedOverviewPortrait(SilverReedOverview):
     def supply_cable_path(self):
         return cable(
             self.supply.get_bottom(),
-            self.board.jack.get_top(),
+            self.board.power.get_top(),
             DOWN * 0.2,
             UP * 0.2,
         )
 
-    def usb_cable_path(self):
-        return cable(
-            self.board.usb.get_right(),
-            self.laptop.base.get_left(),
-            RIGHT * 0.6,
-            LEFT * 0.6,
-        )
+    def wifi_path(self) -> Line:
+        return Line(self.board.pcb.get_right(), self.laptop.base.get_left())
 
-    def wifi_note(self) -> VGroup:
-        text = VGroup(
-            label("Wi-Fi will also", 25, DARK, "SEMIBOLD"),
-            label("be possible", 25, DARK, "SEMIBOLD"),
-            label("(work in progress)", 22, SECONDARY),
-        ).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
-        return VGroup(WifiIcon(), text).arrange(RIGHT, buff=0.2)
+    def place_wifi(self, wifi: WifiIcon) -> None:
+        # Little room between the board and the laptop
+        wifi.move_to(self.wifi_path().get_center() + UP * 0.45)
+
+    def usb_note(self) -> VGroup:
+        return VGroup(
+            label("USB also possible", 25, DARK, "SEMIBOLD"),
+            label("with a USB-C cable", 22, SECONDARY),
+        ).arrange(DOWN, buff=0.1)

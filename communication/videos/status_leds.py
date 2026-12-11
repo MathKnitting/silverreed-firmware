@@ -24,25 +24,22 @@ from drawings import box
 from theme import (
     ACCENT,
     BACKGROUND,
+    BLUE,
     DARK,
+    GREEN,
     METAL,
+    OFF,
+    ORANGE,
     PAPER,
+    RED,
     SECONDARY,
+    VIOLET,
+    WHITE_LED,
     label,
     set_baseline,
 )
 
 config.background_color = BACKGROUND
-
-# Colors as seen on the LEDs, brighter than the firmware values (which are dimmed
-# so as not to dazzle).
-GREEN = "#36B65A"
-ORANGE = "#F29A2E"
-BLUE = "#2F7FE0"
-VIOLET = "#8E4FD6"
-WHITE_LED = "#F7F6EF"
-RED = "#E0442F"
-OFF = "#5E6B6E"
 
 LED_RADIUS = 0.17
 ROW_HEIGHT = 0.78
@@ -188,9 +185,7 @@ def card(name: str, rows: list) -> VGroup:
 class StatusLeds(Scene):
     def construct(self) -> None:
         title = label("Status LEDs", 44, DARK, "BOLD")
-        subtitle = label(
-            "On the side of the carriage socket", 22, ACCENT, "BOLD"
-        )
+        subtitle = label("On the side of the carriage socket", 22, ACCENT, "BOLD")
         heading = VGroup(title, subtitle).arrange(DOWN, buff=0.2, aligned_edge=LEFT)
         heading.to_corner(UP + LEFT, buff=0.45)
 
