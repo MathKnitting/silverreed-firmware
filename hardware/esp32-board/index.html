@@ -1753,10 +1753,6 @@
 <h1 id="esp32-c3-board">ESP32-C3 Board<a class="headerlink" href="#esp32-c3-board" title="Permanent link">&para;</a></h1>
 <p>This page documents the <strong>AYAB Silver Reed ESP32-C3 board</strong>, the interface board that connects a Silver Reed knitting machine carriage (SK840 and compatible) to the AYAB software. An ESP32-C3-WROOM-02 module is soldered on the board, so no separate Arduino is needed.</p>
 <p>The KiCad project lives in <a href="https://github.com/MathKnitting/silverreed-firmware/tree/main/hardware"><code>hardware/</code></a> (KiCad 10 file format).</p>
-<div class="admonition warning">
-<p class="admonition-title">Status: bring-up in progress</p>
-<p>The current design is v0.6. Its schematic passes the KiCad electrical rules check, and its PCB passes the design-rule and connectivity checks. <strong>No v0.6 board has been made or tested yet.</strong> The first v0.5 boards have been assembled by JLCPCB and are being tested. v0.6 changes the footprint of the carriage connector (J5), replaces the DC jack with a USB-C power input that asks the charger for 15 V (J6, <a href="#j6-usb-c-power-input-usb-pd">USB Power Delivery</a>), replaces the two trimmers with fixed resistors, adds three <a href="#status-leds">status LEDs</a>, and changes part of the placement and routing. The rest of the circuit is the same. Most of the routing was produced by an autorouter and has not been reviewed by hand; the USB-C power input was routed by hand.</p>
-</div>
 <div class="admonition note">
 <p class="admonition-title">History</p>
 <p>The solenoid supply and the current limiter come from the earlier Arduino UNO shield (v0.4). The shield design was removed from the repository; it remains available in the git history.</p>
