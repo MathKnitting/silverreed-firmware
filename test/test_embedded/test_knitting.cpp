@@ -223,10 +223,7 @@ void test_knitting_waiting_start_power_timeout() {
   KnittingProcess.knitting_loop();
 
   for (uint8_t i = 0; i < START_CCP_RISING_EDGES; i++) {
-    digitalWrite(PinsCorrespondance::CCP, HIGH);
-    KnittingProcess.knitting_loop();
-    digitalWrite(PinsCorrespondance::CCP, LOW);
-    KnittingProcess.knitting_loop();
+    new_needle();
   }
   TEST_ASSERT_EQUAL(HIGH, digitalRead(PinsCorrespondance::SOLENOID_POWER));
 
@@ -237,8 +234,7 @@ void test_knitting_waiting_start_power_timeout() {
   TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::SOLENOID_POWER));
 
   // The carriage moves again
-  digitalWrite(PinsCorrespondance::CCP, HIGH);
-  KnittingProcess.knitting_loop();
+  new_needle();
   TEST_ASSERT_EQUAL(HIGH, digitalRead(PinsCorrespondance::SOLENOID_POWER));
 
   reset_pins();
