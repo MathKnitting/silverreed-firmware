@@ -1,3 +1,10 @@
+## [1.7.1](https://github.com/MathKnitting/silverreed-firmware/compare/v1.7.0...v1.7.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* fix enclosure cap ([9468964](https://github.com/MathKnitting/silverreed-firmware/commit/9468964c4435f969a70162872a9eb00d6976f828))
+
 # [1.7.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.6.4...v1.7.0) (2026-12-09)
 
 
