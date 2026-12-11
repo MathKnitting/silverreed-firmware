@@ -1912,7 +1912,7 @@ ESP32 IO10       ──► 74AHCT1G125   ──► DIN pin 3 (DOB)
 <li><strong>Footprint:</strong> <code>DIN-7_HOOYA-704-M10_SameSky-SDS-70J</code>. Both connectors have the same pinout. Pad 2 is shared; every other signal has one pad per connector, and the shield has two. Pads with the same number are on the same net.</li>
 <li><strong>Fitting:</strong> put all the pins of the connector in its own set of holes. The SDS-70J pegs go in the two large holes. The other set of holes stays empty; no signal depends on it.</li>
 <li><strong>Assembly files:</strong> the BOM lists the DIN-704-M10. To use the SDS-70J, solder it by hand and leave J5 out of the assembly order. The <code>FT Position Offset</code> of J5 (<code>0,-4.468</code>) is set for the DIN-704-M10. In the generated <code>positions.csv</code>, J5 must be at X = 57.232, Y = 17.2; also check it in the JLCPCB preview.</li>
-<li><strong>Enclosure:</strong> the current DIN cap fits both connectors, based on their dimensions. Earlier caps are too low for the SDS-70J.</li>
+<li><strong>Enclosure:</strong> print the DIN cap made for the fitted connector (<code>cap-DIN-704-M10.stl</code> or <code>cap-SDS-70J.stl</code>). Caps from earlier versions are too low for the SDS-70J.</li>
 </ul>
 <p>The fit of both connectors in the dual footprint has not been tested. Before ordering boards, print the footprint at 1:1, try the connector on it, and plug the carriage cable into the connector.</p>
 <h3 id="j6-usb-c-power-input-usb-pd">J6 — USB-C power input (USB PD)<a class="headerlink" href="#j6-usb-c-power-input-usb-pd" title="Permanent link">&para;</a></h3>
