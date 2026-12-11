@@ -70,16 +70,6 @@ bool CarriageState::is_carriage_moving(CarriageState previous_state) {
   return previous_state.CCP != this->CCP;
 }
 
-bool CarriageState::is_start_out_of_pattern(CarriageState previous_state) {
-  /*
-   * The carriage is out of the pattern section if the KSL pin changed values
-   * from the previous state (from High to Low).
-   *
-   * @param True if the carriage is out of the pattern section.
-   */
-  return this->KSL == LOW && previous_state.KSL == HIGH;
-}
-
 bool CarriageState::is_start_of_needle(CarriageState previous_state) {
   /*
    * The carriage is at the start of the needle if the CCP pin changed values

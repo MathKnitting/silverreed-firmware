@@ -16,6 +16,7 @@
 #ifndef IMPROV_SERIAL_H_
 #define IMPROV_SERIAL_H_
 
+// Not built in the simavr test environment (AVR).
 #if defined(ARDUINO_ARCH_ESP32)
 
 #include <Arduino.h>

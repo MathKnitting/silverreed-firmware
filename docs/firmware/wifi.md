@@ -1,6 +1,6 @@
 # WiFi
 
-The firmware of the [ESP32-C3 board](../hardware/esp32-board.md) speaks the AYAB protocol over USB and over WiFi at the same time. The Arduino UNO firmware is USB only.
+The firmware of the [ESP32-C3 board](../hardware/esp32-board.md) speaks the AYAB protocol over USB and over WiFi at the same time.
 
 
 ## Knitting over WiFi

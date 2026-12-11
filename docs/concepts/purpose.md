@@ -13,13 +13,13 @@ While solutions exist for Silver Reed machines (SilverKnit + DAK, PC-10, EC-1), 
 - **Closed source**: Cannot be modified or improved by the community
 - **Platform restrictions**: Often Windows-only
 
-This project provides an **affordable, accessible, and open alternative** based on Arduino and standard electronic components.
+This project provides an **affordable, accessible, and open alternative** based on an ESP32-C3 board and standard electronic components.
 
 ## Comparison with Existing Solutions
 
 | Feature | Silverreed Firmware | SilverKnit/DAK | PC-10/EC-1 |
 |---------|---------------------|----------------|------------|
-| **Cost** | ~$30 (Arduino + components) | $200-500+ + DAK license | $100-300+ |
+| **Cost** | ~$30 (board + components) | $200-500+ + DAK license | $100-300+ |
 | **Availability** | DIY (open hardware) | Limited stock at resellers | Used market only |
 | **Platform** | Windows/Mac/Linux | Windows only | Standalone (no PC) |
 | **Open Source** | Yes | No | No |

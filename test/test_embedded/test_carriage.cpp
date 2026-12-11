@@ -81,35 +81,6 @@ void test_is_carriage_moving() {
   TEST_ASSERT_FALSE(current_state.is_carriage_moving(previous_state));
 }
 
-void test_is_start_out_of_pattern() {
-  // Set initial state: KSL HIGH (in pattern)
-  digitalWrite(PinsCorrespondance::KSL, HIGH);
-  CarriageState previous_state = CarriageState::read_from_pins();
-
-  // KSL still HIGH - not exiting pattern
-  digitalWrite(PinsCorrespondance::KSL, HIGH);
-  CarriageState current_state = CarriageState::read_from_pins();
-  TEST_ASSERT_FALSE(current_state.is_start_out_of_pattern(previous_state));
-
-  // KSL transitions to LOW - exiting pattern
-  digitalWrite(PinsCorrespondance::KSL, LOW);
-  current_state = CarriageState::read_from_pins();
-  TEST_ASSERT_TRUE(current_state.is_start_out_of_pattern(previous_state));
-
-  // Update previous state
-  previous_state = current_state;
-
-  // KSL still LOW - not exiting pattern
-  digitalWrite(PinsCorrespondance::KSL, LOW);
-  current_state = CarriageState::read_from_pins();
-  TEST_ASSERT_FALSE(current_state.is_start_out_of_pattern(previous_state));
-
-  // KSL transitions to HIGH - entering pattern (not exiting)
-  digitalWrite(PinsCorrespondance::KSL, HIGH);
-  current_state = CarriageState::read_from_pins();
-  TEST_ASSERT_FALSE(current_state.is_start_out_of_pattern(previous_state));
-}
-
 void test_carriage_set_DOB_state() {
   Carriage carriage;
 
@@ -194,7 +165,6 @@ void run_module_carriage_tests() {
   RUN_TEST(test_is_in_pattern_section);
   RUN_TEST(test_is_start_of_needle);
   RUN_TEST(test_is_carriage_moving);
-  RUN_TEST(test_is_start_out_of_pattern);
   RUN_TEST(test_carriage_set_DOB_state);
   RUN_TEST(test_carriage_power_solenoid);
   RUN_TEST(test_carriage_inactivity_timeout);

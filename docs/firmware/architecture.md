@@ -38,11 +38,11 @@ The Silverreed firmware is designed with a layered architecture that clearly sep
 
 ```
 1. User: Starts knitting in AYAB Desktop
-2. AYAB Desktop → Arduino: reqStart(start=50, end=150, ...)
-3. Arduino → AYAB Desktop: cnfStart(success=true)
-4. Arduino → AYAB Desktop: reqLine(line=0)
-5. AYAB Desktop → Arduino: cnfLine(line=0, data=[...])
-6. Arduino: Waiting for carriage...
+2. AYAB Desktop → Board: reqStart(start=50, end=150, ...)
+3. Board → AYAB Desktop: cnfStart(success=true)
+4. Board → AYAB Desktop: reqLine(line=0)
+5. AYAB Desktop → Board: cnfLine(line=0, data=[...])
+6. Board: Waiting for carriage...
 ```
 
 ### Knitting a Line

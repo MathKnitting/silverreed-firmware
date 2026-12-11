@@ -10,7 +10,7 @@
 ## Installation
 
 This project leverages:
-- PlatformIO for Arduino project management
+- PlatformIO for firmware project management (ESP32-C3, Arduino framework)
 - uv for Python dependency management
 - taskipy for task automation
 
@@ -47,22 +47,20 @@ This project leverages:
 ### Common Commands
 
 ```shell
-# Build the firmware
+# Build the firmware (ESP32-C3 board)
 uv run task build
 
-# Build for specific environment
-uv run task build -e uno
-uv run task build -e unodebug    # With debug flags
-uv run task build -e uno_r4_wifi # For Arduino UNO R4
+# Build the diagnostic firmware
+uv run task build -e debug_esp32
 
-# Upload to microcontroller
+# Upload to the board
 uv run task upload
-uv run task upload -e uno
 
-# Run tests
-uv run task test
-uv run task test -e simavr       # Run on AVR simulator
-uv run task test -e native       # Run on native platform
+# Run tests (AVR simulator)
+uv run task test -e simavr
+
+# Configure the board's WiFi network over USB
+uv run task wifi-setup
 
 # Run linter
 uv run task lint
@@ -84,11 +82,9 @@ uv run task --list
 
 ### Available Environments
 
-- `uno` - Arduino UNO (default)
-- `unodebug` - Arduino UNO with debug flags
-- `uno_r4_wifi` - Arduino UNO R4 WiFi
-- `simavr` - AVR simulator for testing (simulates an ATmega2560: the test suite needs more than the UNO's 2 KB of RAM)
-- `native` - Native platform for desktop tests
+- `esp32c3` - ESP32-C3 board (default), AYAB over USB and WiFi
+- `debug_esp32` - ESP32-C3 diagnostic firmware: no AYAB, knits one needle out of two
+- `simavr` - test environment only: runs the test suite in the simavr AVR simulator (ATmega2560)
 
 ## Communication videos
 

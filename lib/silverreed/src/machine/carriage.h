@@ -25,7 +25,6 @@ class CarriageState {
   static CarriageState read_from_pins();
 
   bool is_in_pattern_section();
-  bool is_start_out_of_pattern(CarriageState previous_state);
   bool is_carriage_moving(CarriageState previous_state);
   CarriageDirection get_direction();
   bool is_start_of_needle(CarriageState previous_state);
