@@ -27,6 +27,7 @@ void KnittingProcess_::reset() {
   this->current_needle_index = CARRIAGE_OFF_PATTERN;
   this->carriage.power_solenoid(LOW);
   this->line_request_pending = false;
+  this->line_requested = false;
   this->start_edge_count = 0;
   this->ind_state_pending = false;
   DEBUG_WAIT_START();
@@ -150,9 +151,19 @@ void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
   }
 
   this->current_row = line_number + 1;
+  this->line_requested = false;
   this->pattern.set_buffer(line);
   this->is_last_line = last_line_flag;
   return;
+}
+
+void KnittingProcess_::request_line(uint8_t line) {
+  /**
+   * Ask AYAB for a line, and note when, for the status LEDs.
+   */
+  Ayab.sendReqLine(line);
+  this->line_requested = true;
+  this->line_request_time = millis();
 }
 
 void KnittingProcess_::knitting_loop() {
@@ -206,7 +217,7 @@ void KnittingProcess_::knitting_loop() {
       // Always request the first row when the knitting process starts
       if (this->current_row == 0) {
         DEBUG_PRINTLN("Requesting first row");
-        Ayab.sendReqLine(0);
+        this->request_line(0);
         this->current_row++;  // need to explicitly increment the row here; if
                               // not the row will be 0
         // and the next loop iteration will request the first row again if ayab
@@ -219,7 +230,7 @@ void KnittingProcess_::knitting_loop() {
       // here.
       if (this->line_request_pending) {
         this->line_request_pending = false;
-        Ayab.sendReqLine(this->current_row);
+        this->request_line(this->current_row);
       }
     }
     default:

@@ -20,6 +20,7 @@
 #include "test_integration.h"
 #include "test_knitting.h"
 #include "test_pattern.h"
+#include "test_status_display.h"
 #include "test_version.h"
 
 void setup() {
@@ -52,6 +53,7 @@ void loop() {
   RUN_MODULE(run_module_version_tests);
   RUN_MODULE(run_module_ayab_tests);
   RUN_MODULE(run_module_integration_tests);
+  RUN_MODULE(run_module_status_display_tests);
 
   UNITY_END();
 

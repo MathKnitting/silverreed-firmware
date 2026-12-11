@@ -237,7 +237,7 @@ The solenoids therefore receive the full input voltage while they draw little cu
 
 R7 (100k) and R8 (10k) divide `Vsol` by 11 and feed ESP32 IO1 (`Vsol_div`). The 15V input gives 1.36V on IO1, and 16V would give 1.45V.
 
-The current firmware does not read IO1 or IO4.
+The firmware reads IO1 while the solenoid supply is on, to light D6 in red when `Vsol` is missing (see [Status LEDs](#status-leds)). It does not read IO4.
 
 ## Microcontroller and signal adaptation
 
@@ -263,8 +263,27 @@ Three side-view LEDs sit on the DIN side of the board, next to the carriage conn
 
 - ESP32 IO5 (`LED_DATA`) drives D5 through R24 (470 Ω, next to the LEDs), and D5 passes the data on to D6. R25 (100k) holds the line low while the ESP32 is in reset.
 - D5 and D6 are powered from `VSYS` (about 4.6 V, from J1 or from the 5V buck) and decoupled by C19 and C20, so they also work with J1 alone. Their data input accepts a high level from 2.6 V, so the 3.3V output of the ESP32 is enough. Each one draws up to 36 mA in white at full brightness.
-- The firmware does not drive D5 and D6 yet: they stay off.
-- Not tested on a board.
+- Tested on a board: D5 and D6 light up as expected.
+
+The firmware (`lib/silverreed/src/status_display.h`) gives them the meanings below. For each LED, the first matching line wins.
+
+![Status LEDs and the meaning of their colors, as seen from the side of the carriage socket](../images/status_leds.png)
+
+The image lists the colors in the order a user sees them. The table below gives the priority order of the firmware. The image is rendered from `communication/videos/status_leds.py` (`mise run status-leds`, in `communication/`), which also copies it here.
+
+| LED | Color | Meaning |
+|-----|-------|---------|
+| D5 (PC) | Green, blinking | Knitting, but the line asked to AYAB has not come after 300 ms |
+| D5 (PC) | Green | Knitting |
+| D5 (PC) | Orange | AYAB sent `reqInit`: move the carriage to start |
+| D5 (PC) | Blue | AYAB connected: WiFi client, or an AYAB packet over USB in the last 10 s |
+| D5 (PC) | Blue, blinking | Joining the WiFi network |
+| D5 (PC) | Violet | Access point open: the WiFi network is to be set (see [WiFi](../firmware/wifi.md)) |
+| D5 (PC) | Dim white | Ready: WiFi joined, AYAB not connected |
+| D6 (SOL) | Off | Solenoid supply off (`SOLENOID_POWER` low) |
+| D6 (SOL) | Red | Supply on, but `Vsol` stays below 5 V for 300 ms: no 15 V from J6 (charger missing or without PD) |
+| D6 (SOL) | Blue flash | `DOB` high: a needle is being selected (each pulse is shown for at least 50 ms) |
+| D6 (SOL) | Green | Supply on, `Vsol` correct |
 
 ### ESP32-C3 pin mapping
 

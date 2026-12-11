@@ -58,6 +58,13 @@ void Ayab_::set_stream(Stream* stream) {
 
 Stream* Ayab_::get_stream() { return m_packetSerial.getStream(); }
 
+bool Ayab_::has_recent_packet(unsigned long timeout_ms) const {
+  /**
+   * Whether an AYAB packet was received in the last timeout_ms.
+   */
+  return m_packet_received && millis() - m_last_packet_ms < timeout_ms;
+}
+
 void Ayab_::receive(const uint8_t* buffer, size_t size) {
   /**
    * Receive a packet from the serial port and process it.
@@ -73,6 +80,8 @@ void Ayab_::receive(const uint8_t* buffer, size_t size) {
   if (size <= 0) {
     return;
   }
+  Ayab.m_packet_received = true;
+  Ayab.m_last_packet_ms = millis();
   switch (buffer[0]) {
     case static_cast<uint8_t>(AYAB_API::reqInfo):
       Ayab.reqInfo(buffer, size);
