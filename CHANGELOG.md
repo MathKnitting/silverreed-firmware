@@ -1,3 +1,10 @@
+# [1.10.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.9.0...v1.10.0) (2026-12-11)
+
+
+### Features
+
+* add status leds in firmware ([#90](https://github.com/MathKnitting/silverreed-firmware/issues/90)) ([222a867](https://github.com/MathKnitting/silverreed-firmware/commit/222a867ab68be6f93413d4ca78bd5bdda63d2bcb))
+
 # [1.9.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.8.0...v1.9.0) (2026-12-11)
 
 
