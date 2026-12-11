@@ -1,3 +1,10 @@
+# [1.9.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.8.0...v1.9.0) (2026-12-11)
+
+
+### Features
+
+* add USB protection ([#89](https://github.com/MathKnitting/silverreed-firmware/issues/89)) ([292d8bd](https://github.com/MathKnitting/silverreed-firmware/commit/292d8bd870a54df040e358ec02aad5660893359f))
+
 # [1.8.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.7.3...v1.8.0) (2026-12-11)
 
 
