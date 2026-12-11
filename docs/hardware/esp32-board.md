@@ -5,7 +5,7 @@ This page documents the **AYAB Silver Reed ESP32-C3 board**, the interface board
 The KiCad project lives in [`hardware/`](https://github.com/MathKnitting/silverreed-firmware/tree/main/hardware) (KiCad 10 file format).
 
 !!! warning "Status: bring-up in progress"
-    The current design is v0.6. Its schematic passes the KiCad electrical rules check, and its PCB passes the design-rule and connectivity checks. **No v0.6 board has been made or tested yet.** The first v0.5 boards have been assembled by JLCPCB and are being tested. v0.6 changes the footprint of the carriage connector (J5), replaces the DC jack with a USB-C power input that asks the charger for 15 V (J6, [USB Power Delivery](#j6-usb-c-power-input-usb-pd)), replaces the two trimmers with fixed resistors, adds three [status LEDs](#status-leds), and changes part of the placement and routing. The rest of the circuit is the same. Most of the routing was produced by an autorouter and has not been reviewed by hand; the USB-C power input was routed by hand.
+    The current design is v0.7. Its schematic passes the KiCad electrical rules check, and its PCB passes the design-rule and connectivity checks. **No v0.6 or v0.7 board has been made or tested yet.** v0.7 is v0.6 plus a connector for an optional OLED screen ([J8](#j8-oled-screen-optional-i2c)). The first v0.5 boards have been assembled by JLCPCB and are being tested. v0.6 changes the footprint of the carriage connector (J5), replaces the DC jack with a USB-C power input that asks the charger for 15 V (J6, [USB Power Delivery](#j6-usb-c-power-input-usb-pd)), replaces the two trimmers with fixed resistors, adds three [status LEDs](#status-leds), and changes part of the placement and routing. The rest of the circuit is the same. Most of the routing was produced by an autorouter and has not been reviewed by hand; the USB-C power input was routed by hand.
 
 !!! note "History"
     The solenoid supply and the current limiter come from the earlier Arduino UNO shield (v0.4). The shield design was removed from the repository; it remains available in the git history.
@@ -139,6 +139,20 @@ Mirror of the carriage connector for probing or for wiring a carriage without th
 |--------|---|---|---|---|---|---|---|---|
 | Net | GND | ND1 | KSL | DOB | CCP | HOK | Vsol | +5V |
 
+### J8 — OLED screen (optional, I2C)
+
+Since v0.7. JST SH 4-pin connector (1 mm pitch, BM04B-SRSS-TB, top entry) with the Qwiic / STEMMA QT pinout, for a small I2C OLED screen (SSD1306 or SH1106, 0.96" or 1.3") connected by a cable. The board works without a screen.
+
+| J8 pin | 1 | 2 | 3 | 4 |
+|--------|---|---|---|---|
+| Net | GND | +3V3 | SDA (IO8) | SCL (IO9, BOOT) |
+
+- The bus uses IO8 and IO9, on the side of the module next to J8, so no pin of the existing signals moved. R11 and R10 (10k), the pull-ups of these two strapping pins, are also the I2C pull-ups. Most screen modules add their own pull-ups (often 4.7k to their VCC): use a module powered from 3.3 V.
+- IO9 is also the BOOT button (SW2). The ESP32 still boots normally: an I2C device never pulls SCL low, so IO9 stays high at reset. SDA is not on IO9 because a device can hold SDA low if the ESP32 resets in the middle of a transfer. Pressing BOOT while the firmware runs holds SCL low: the screen does not update until the button is released.
+- The screen draws 15 to 25 mA from the 3.3 V regulator (U6).
+- J8 sits between MH1 and J6. It is a vertical connector: the cable plugs in from above, so it is easy to reach between the parts around it. Its body is 4.25 mm high. The [enclosure](https://github.com/MathKnitting/silverreed-firmware/tree/main/hardware/enclosure) has no opening or mount for the screen yet: the lid needs an opening above J8, and the lip of the lid on the J6 side ends about 0.1 mm from the body of J8. Check the fit.
+- The firmware does not drive the screen yet.
+
 ## Power
 
 - **USB-C PD charger on J6 (15 V)**: powers the solenoids, the carriage 5V and the ESP32. This is enough to knit without a computer on J1.
@@ -244,7 +258,7 @@ The current firmware does not read IO1 or IO4.
 | Block | Parts | Role |
 |-------|-------|------|
 | Microcontroller | U4 ESP32-C3-WROOM-02, C8, C9 | Runs the firmware. WiFi and Bluetooth LE are available for wireless knitting. |
-| Boot and reset | R9, C10, SW1 (reset), R10, SW2 (boot), R11, R12 | Reset circuit and pull-ups on the strapping pins IO2, IO8, IO9. |
+| Boot and reset | R9, C10, SW1 (reset), R10, SW2 (boot), R11, R12 | Reset circuit and pull-ups on the strapping pins IO2, IO8, IO9. R10 and R11 are also the pull-ups of the I2C bus of [J8](#j8-oled-screen-optional-i2c). |
 | Input level shifters | U7–U10 74LVC1G17, R17–R20 | Convert the 5V carriage signals to 3.3V. R17–R20 (47k) pull the carriage lines up to 5V. |
 | Output level shifter | U11 74AHCT1G125, R21 | Converts the 3.3V `DOB` output to 5V. R21 holds `DOB` low while the ESP32 is in reset. |
 | Status LEDs | D4, D5, D6, R24–R26, C19, C20 | Power indicator (D4) and two addressable RGB LEDs (D5, D6). See [Status LEDs](#status-leds). |
@@ -278,8 +292,8 @@ Three side-view LEDs sit on the DIN side of the board, next to the carriage conn
 | IO5 | LED_DATA | Status LEDs D5 and D6 |
 | IO6 | KSL_3V3 | Point CAM detection |
 | IO7 | ND1_3V3 | Needle 1 (not used by the firmware) |
-| IO8 | — | Strapping pin, pulled up |
-| IO9 | BOOT | Boot button |
+| IO8 | IO8 | I2C SDA of the OLED connector J8. Strapping pin, pulled up |
+| IO9 | BOOT | Boot button, and I2C SCL of J8 |
 | IO10 | DOB_3V3 | Needle selection data |
 | IO18 / IO19 | USB_D- / USB_D+ | USB |
 | IO20 | HOK_3V3 | Carriage direction |
@@ -324,10 +338,10 @@ Parts can be moved to align them or make room for text, but **in small steps**: 
 
 ## Bill of materials
 
-Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J6 is a through-hole jack (C720557), there are no U12, Q2, R27–R29, C21 and C22, R2 is 4.7k (C23162), there is no R23, U3 is C3658524, U7–U10 are C7836, and there are two Bourns TC33X trimmers, RV1 (10k, C719176) and RV2 (50k, C913246).
+Assembled parts for v0.7 (JLCPCB/LCSC part numbers). v0.6 is the same without J8. v0.5 has different parts: J6 is a through-hole jack (C720557), there are no U12, Q2, R27–R29, C21 and C22, R2 is 4.7k (C23162), there is no R23, U3 is C3658524, U7–U10 are C7836, and there are two Bourns TC33X trimmers, RV1 (10k, C719176) and RV2 (50k, C913246).
 
-!!! warning "Use the v0.6 archive"
-    The files in `production/` were regenerated on 2026-12-03 from the current v0.6 board, with the USB-C power input and the status LEDs: regenerate them after any change to the board. In `production/`, the CSV files, `netlist.ipc` and `AYAB_Silver_Reed_ESP32-C3_board_v0.6.zip` are for v0.6. `AYAB_Silver_Reed_ESP32-C3_board_v0.5.zip` is the previous version: do not use it with these files. No v0.6 board has been made or tested yet: start with a small batch, after the 1:1 fit checks.
+!!! warning "Use the v0.7 archive"
+    The files in `production/` were regenerated on 2026-12-06 from the current v0.7 board, with the OLED connector J8: regenerate them after any change to the board. In `production/`, the CSV files, `netlist.ipc` and `AYAB_Silver_Reed_ESP32-C3_board_v0.7.zip` are for v0.7. `AYAB_Silver_Reed_ESP32-C3_board_v0.6.zip` and `AYAB_Silver_Reed_ESP32-C3_board_v0.5.zip` are previous versions: do not use them with these files. No v0.6 or v0.7 board has been made or tested yet: start with a small batch, after the 1:1 fit checks.
 
 | Ref | Value | Package | LCSC |
 |-----|-------|---------|------|
@@ -345,6 +359,7 @@ Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J
 | J1 | USB-C HRO TYPE-C-31-M-12 | SMD | C165948 |
 | J5 | DIN-704-M10 ([alternative](#choosing-the-connector)) | Through-hole | C20611695 |
 | J6 | USB-C HRO TYPE-C-31-M-17 (power only, 6 pins) | SMD | C283540 |
+| J8 | JST SH 4 pins, top entry, BM04B-SRSS-TB (OLED screen) | SMD, 1 mm | C160390 |
 | L1, L2 | 10µH | FXL0518 | C475910 |
 | Q1 | BSS138 | SOT-23 | C7420339 |
 | Q2 | AO3401A | SOT-23 | C15127 |
@@ -403,7 +418,7 @@ All paths are relative to `hardware/`.
 | `ayab-silver-reed-esp32.kicad_dru` | JLCPCB design rules |
 | `symbols.kicad_sym`, `footprints/` | Project-local symbols (DIN connector, CH224A and CH224Q, RGB LEDs) and footprints (DIN connector, side-view LEDs, mounting hole; the DC jack and XL-4020 LED footprints are no longer used) |
 | `3dmodels/` | 3D models of the DIN connector, LEDs, DC jack and trimmers (DC jack, trimmers and XL-4020 LED: no longer used) |
-| `production/` | Gerbers, BOM and placement files generated with the Fabrication Toolkit plugin (v0.6, plus the v0.5 Gerbers) |
+| `production/` | Gerbers, BOM and placement files generated with the Fabrication Toolkit plugin (v0.7, plus the v0.6 and v0.5 Gerbers) |
 | `datasheets/` | TPS54202 and trimmer (v0.5 only) datasheets |
 | `bom_sourcing.csv` | JLCPCB and Mouser parts for each line of the BOM |
 | `threshold_calculator.ods` | Comparator threshold calculation |
