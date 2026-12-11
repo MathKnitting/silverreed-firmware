@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#arduino-pin-configuration" class="md-skip">
+        <a href="#pin-configuration" class="md-skip">
           Skip to content
         </a>
       
@@ -904,34 +904,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#board-compatibility" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Board Compatibility
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Board Compatibility">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#arduino-uno" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Arduino UNO
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1224,34 +1196,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#board-compatibility" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Board Compatibility
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Board Compatibility">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#arduino-uno" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Arduino UNO
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1272,34 +1216,26 @@
   
 
 
-<h1 id="arduino-pin-configuration">Arduino Pin Configuration<a class="headerlink" href="#arduino-pin-configuration" title="Permanent link">&para;</a></h1>
-<p>This page describes in detail the correspondence between Arduino pins and Silver Reed knitting machine signals.</p>
+<h1 id="pin-configuration">Pin Configuration<a class="headerlink" href="#pin-configuration" title="Permanent link">&para;</a></h1>
+<p>This page describes the correspondence between the ESP32-C3 pins and the Silver Reed knitting machine signals.</p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>The firmware uses <strong>7 pins</strong> to interface the Arduino with the knitting machine:</p>
-<div class="highlight"><pre><span></span><code>Arduino UNO
+<p>The firmware uses <strong>6 pins</strong> to interface the ESP32-C3 with the knitting machine:</p>
+<div class="highlight"><pre><span></span><code>ESP32-C3 board
 ┌────────────────┐
 │                │
-│  D2  ●────────────── ND1 (not used)
-│  D3  ●────────────── KSL (Point CAM)
-│  D4  ●────────────── DOB → Solenoid Drivers
-│  D5  ●────────────── CCP (Interrupt)
-│  D6  ●────────────── HOK (Direction)
-│  D7  ●────────────── SOLENOID_POWER → Relay
-│                │
-│  GND ●────────────── Common ground
-│  5V  ●────────────── Logic power
+│  IO7  ●───────────── ND1 (not used)
+│  IO6  ●───────────── KSL (Point CAM)
+│  IO10 ●───────────── DOB → Solenoid drivers
+│  IO0  ●───────────── CCP (Interrupt)
+│  IO20 ●───────────── HOK (Direction)
+│  IO3  ●───────────── SOLENOID_POWER → Solenoid buck enable
 │                │
 └────────────────┘
-
-Connectors to Silver Reed machine:
-  - ND1, KSL, CCP, HOK: Sensor reading (3.3V/5V)
-  - DOB: Solenoid control (logic output)
-  - SOLENOID_POWER: Power command (via Relay)
 </code></pre></div>
+<p>The carriage works at 5V and the ESP32-C3 at 3.3V: the board adapts the levels (74LVC1G17 buffers on the inputs, 74AHCT1G125 on DOB). See the <a href="../esp32-board/">ESP32-C3 board</a> page for the full GPIO table and the circuits.</p>
 <h2 id="code-configuration">Code Configuration<a class="headerlink" href="#code-configuration" title="Permanent link">&para;</a></h2>
-<p>All pin configuration is centralized in <a href="../../lib/silverreed/src/config.h">lib/silverreed/src/config.h</a>:</p>
-<h2 id="board-compatibility">Board Compatibility<a class="headerlink" href="#board-compatibility" title="Permanent link">&para;</a></h2>
-<h3 id="arduino-uno">Arduino UNO<a class="headerlink" href="#arduino-uno" title="Permanent link">&para;</a></h3>
+<p>All pin configuration is centralized in <a href="https://github.com/MathKnitting/silverreed-firmware/blob/main/lib/silverreed/src/config.h">lib/silverreed/src/config.h</a>, in the <code>PinsCorrespondance</code> namespace.</p>
+<p>The CCP needle clock is read by an interrupt on its rising edge (<code>KnittingProcess_::on_ccp_rising()</code>): FreeRTOS and the USB stack can delay <code>loop()</code> long enough to miss a needle if it were polled.</p>
 
 
 

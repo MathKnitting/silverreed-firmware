@@ -1300,11 +1300,11 @@
 
 
 <h1 id="silverreed-firmware-documentation">Silverreed Firmware Documentation<a class="headerlink" href="#silverreed-firmware-documentation" title="Permanent link">&para;</a></h1>
-<p>Open-source firmware for automating Silver Reed knitting machines using Arduino and the AYAB protocol.</p>
+<p>Open-source firmware for automating Silver Reed knitting machines using an ESP32-C3 board and the AYAB protocol.</p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
 <p>A modern, open-source solution for programming patterns on Silver Reed electronic knitting machines.</p>
 <p><strong>Key Features:</strong>
-- Arduino UNO / UNO R4 WiFi support
+- ESP32-C3 board, AYAB over USB and WiFi
 - AYAB Protocol v6 implementation
 - Real-time control
 - Full hardware and software documentation</p>
@@ -1330,11 +1330,11 @@ Architecture, components, and implementation</p>
 Testing, debugging, and contributing</p>
 <h2 id="technology-used">Technology used<a class="headerlink" href="#technology-used" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Platform:</strong> Arduino UNO / UNO R4 WiFi</li>
+<li><strong>Platform:</strong> ESP32-C3 (Arduino framework)</li>
 <li><strong>Language:</strong> C++11</li>
 <li><strong>Build:</strong> PlatformIO + uv + taskipy</li>
 <li><strong>Protocol:</strong> AYAB v6 with SLIP encoding</li>
-<li><strong>Testing:</strong> Unity + simavr</li>
+<li><strong>Testing:</strong> Unity + simavr (AVR simulator)</li>
 <li><strong>Board Design:</strong> Kicad 6</li>
 </ul>
 <h2 id="contributing">Contributing<a class="headerlink" href="#contributing" title="Permanent link">&para;</a></h2>

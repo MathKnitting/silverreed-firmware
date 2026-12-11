@@ -1304,11 +1304,11 @@
 <h2 id="data-flow">Data Flow<a class="headerlink" href="#data-flow" title="Permanent link">&para;</a></h2>
 <h3 id="starting-a-session">Starting a Session<a class="headerlink" href="#starting-a-session" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>1. User: Starts knitting in AYAB Desktop
-2. AYAB Desktop → Arduino: reqStart(start=50, end=150, ...)
-3. Arduino → AYAB Desktop: cnfStart(success=true)
-4. Arduino → AYAB Desktop: reqLine(line=0)
-5. AYAB Desktop → Arduino: cnfLine(line=0, data=[...])
-6. Arduino: Waiting for carriage...
+2. AYAB Desktop → Board: reqStart(start=50, end=150, ...)
+3. Board → AYAB Desktop: cnfStart(success=true)
+4. Board → AYAB Desktop: reqLine(line=0)
+5. AYAB Desktop → Board: cnfLine(line=0, data=[...])
+6. Board: Waiting for carriage...
 </code></pre></div>
 <h3 id="knitting-a-line">Knitting a Line<a class="headerlink" href="#knitting-a-line" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>1. Carriage starts: CarriageState detects movement
