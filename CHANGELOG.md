@@ -1,3 +1,10 @@
+## [1.7.2](https://github.com/MathKnitting/silverreed-firmware/compare/v1.7.1...v1.7.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* turn off solenoid power after inactivity before knitting starts ([#64](https://github.com/MathKnitting/silverreed-firmware/issues/64)) ([0b94fd5](https://github.com/MathKnitting/silverreed-firmware/commit/0b94fd5948eed5f18746a03120d895ac96f9a1dc))
+
 ## [1.7.1](https://github.com/MathKnitting/silverreed-firmware/compare/v1.7.0...v1.7.1) (2026-12-11)
 
 
