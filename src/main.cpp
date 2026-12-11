@@ -13,6 +13,7 @@
 #include "config.h"
 #include "debug.h"
 #include "knitting.h"
+#include "status_display.h"
 
 void setup() {
   /**
@@ -38,6 +39,7 @@ void setup() {
   WifiManager.init();  // see wifi_manager.h
   KnittingProcess.reset();
   KnittingProcess.attach_ccp_interrupt();
+  StatusDisplay.init();  // status LEDs D5 and D6, see status_display.h
 
   // DEBUG
   DEBUG_START();
@@ -52,6 +54,7 @@ void loop() {
   WifiManager.update();
   Ayab.update();
   KnittingProcess.knitting_loop();
+  StatusDisplay.update();
 }
 
 #endif  // DEBUG_ESP32

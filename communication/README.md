@@ -35,12 +35,15 @@ mise run render-portrait     # final video, 1080x1920 at 60 fps
 
 # Landscape thumbnail (16:9), 1920x1080
 mise run thumbnail
+
+# Status LEDs and their meanings, 1920x1080
+mise run status-leds
 ```
 
 These tasks install the dependencies first. The videos are written to
 `media/videos/silverreed_overview/` and
-`media/videos/silverreed_overview_portrait/`, and the thumbnail to
-`media/images/silverreed_thumbnail/`. They are not versioned.
+`media/videos/silverreed_overview_portrait/`, and the images to
+`media/images/silverreed_thumbnail/` and `media/images/status_leds/`. They are not versioned.
 
 Both versions should last about 40 seconds. Check their duration after changing a text
 or an animation, and leave enough time to read.
@@ -52,6 +55,7 @@ or an animation, and leave enough time to read.
 | `videos/silverreed_overview.py` | AYAB on Silver Reed: the scenes and their text (in English) |
 | `videos/silverreed_overview_portrait.py` | Portrait version: only the layout (positions, sizes, cables) |
 | `videos/silverreed_thumbnail.py` | Landscape thumbnail of the video |
+| `videos/status_leds.py` | Image of the status LEDs and their meanings (from `lib/silverreed/src/status_display.h`). `mise run status-leds` also copies it to `docs/images/status_leds.png`, which is versioned |
 | `videos/drawings.py` | Reusable drawings: machine, board, laptop, AYAB window, motif |
 | `assets/ayab_logo.jpg` | AYAB logo, copied from [ayab-desktop](https://github.com/AllYarnsAreBeautiful/ayab-desktop) |
 | `assets/fonts/` | [Nunito Sans](https://github.com/googlefonts/NunitoSans) (Medium, SemiBold, Bold) and its license, the SIL Open Font License (`OFL.txt`) |

@@ -36,6 +36,9 @@ class Carriage {
   int power_solenoid_state = LOW;
   unsigned long solenoid_change_time;
   unsigned long last_carriage_movement_time;
+  // Set when DOB goes HIGH (from the CCP interrupt), cleared by
+  // take_DOB_raised(): shown by the status LEDs.
+  volatile bool DOB_raised = false;
 
  public:
   Carriage();
@@ -43,6 +46,7 @@ class Carriage {
   void set_DOB_state(int state);
 
   bool is_solenoid_powered() const;
+  bool take_DOB_raised();
   bool is_end_of_pattern_section();
   void power_solenoid(int state);
   void update_last_movement();

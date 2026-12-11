@@ -31,6 +31,12 @@ class KnittingProcess_ {
   // Set by the CCP interrupt when the carriage leaves the pattern section;
   // the next line is then requested from knitting_loop().
   volatile bool line_request_pending = false;
+  // A line was asked to AYAB and has not come yet, since line_request_time
+  // (millis()). Shown by the status LEDs.
+  bool line_requested = false;
+  unsigned long line_request_time = 0;
+
+  void request_line(uint8_t line);
 
   void start_knitting_if_carriage_moves();
 
@@ -53,6 +59,10 @@ class KnittingProcess_ {
   uint8_t get_start_needle() const { return start_needle; }
   uint8_t get_end_needle() const { return end_needle; }
   KnittingState get_knitting_state() const { return knitting_state; }
+  bool is_line_requested() const { return line_requested; }
+  unsigned long get_line_request_time() const { return line_request_time; }
+  bool is_solenoid_powered() const { return carriage.is_solenoid_powered(); }
+  bool take_dob_raised() { return carriage.take_DOB_raised(); }
 };
 
 extern KnittingProcess_& KnittingProcess;

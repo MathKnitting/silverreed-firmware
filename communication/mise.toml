@@ -51,3 +51,12 @@ run = "uv run manim render -qh -s --format png -o silverreed_thumbnail videos/si
 description = "Final render of the Silver Reed video, plus one file per chapter"
 depends = ["sync"]
 run = "uv run manim render -qh --save_sections videos/silverreed_overview.py SilverReedOverview"
+
+[tasks.status-leds]
+description = "Status LEDs of the board and their meanings (PNG, 1920x1080)"
+depends = ["sync"]
+# The image is also shown in the board documentation: copy it there
+run = [
+    "uv run manim render -qh -s --format png -o status_leds videos/status_leds.py StatusLeds",
+    "cp media/images/status_leds/status_leds.png ../docs/images/status_leds.png",
+]

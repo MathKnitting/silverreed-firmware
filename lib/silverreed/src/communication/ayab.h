@@ -88,11 +88,15 @@ class Ayab_ : public Communicator {
   void sendIndState(CarriageDirection direction);
   void sendReqLine(uint8_t line);
   uint8_t CRC8(const uint8_t* buffer, size_t len) const;
+  bool has_recent_packet(unsigned long timeout_ms) const;
 
  private:
   Ayab_() = default;
 
   PacketSerial_<SLIP, SLIP::END, MAX_MSG_BUFFER_LEN> m_packetSerial;
+  // Last AYAB packet received (millis()), shown by the status LEDs.
+  bool m_packet_received = false;
+  unsigned long m_last_packet_ms = 0;
 
   // Different calls
   void reqInfo(const uint8_t* buffer, size_t size);

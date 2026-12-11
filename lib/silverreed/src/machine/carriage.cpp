@@ -97,6 +97,18 @@ void Carriage::set_DOB_state(int state) {
 
   this->DOB_state = state;
   digitalWrite(PinsCorrespondance::DOB, state);
+  if (state == HIGH) {
+    this->DOB_raised = true;
+  }
+}
+
+bool Carriage::take_DOB_raised() {
+  /*
+   * Whether DOB went HIGH since the last call.
+   */
+  const bool raised = this->DOB_raised;
+  this->DOB_raised = false;
+  return raised;
 }
 
 bool Carriage::is_solenoid_powered() const {

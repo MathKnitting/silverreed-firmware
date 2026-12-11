@@ -57,6 +57,16 @@ const int HOK = 20;
  * to prevent overheating and reduce power consumption.
  */
 const int SOLENOID_POWER = 3;
+
+/**
+ * LED_DATA - Data line of the status LEDs D5 and D6, see status_leds.h.
+ */
+const int LED_DATA = 5;
+
+/**
+ * VSOL_DIV - Solenoid supply voltage divided by 11 (R7/R8), read by the ADC.
+ */
+const int VSOL_DIV = 1;
 }  // namespace PinsCorrespondance
 
 // Solenoid power management
