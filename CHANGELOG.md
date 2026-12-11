@@ -1,3 +1,10 @@
+# [1.8.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.7.3...v1.8.0) (2026-12-11)
+
+
+### Features
+
+* remove arduino support ([#88](https://github.com/MathKnitting/silverreed-firmware/issues/88)) ([2ceb618](https://github.com/MathKnitting/silverreed-firmware/commit/2ceb61878e5111d3da4ae21c5be3f84f49881adc)), closes [#64](https://github.com/MathKnitting/silverreed-firmware/issues/64)
+
 ## [1.7.3](https://github.com/MathKnitting/silverreed-firmware/compare/v1.7.2...v1.7.3) (2026-12-11)
 
 
