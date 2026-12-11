@@ -37,6 +37,7 @@ class KnittingProcess_ {
   unsigned long line_request_time = 0;
 
   void request_line(uint8_t line);
+  void clear();
 
   void start_knitting_if_carriage_moves();
 

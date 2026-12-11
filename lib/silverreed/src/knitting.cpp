@@ -16,6 +16,16 @@ void KnittingProcess_::reset() {
   /**
    * Reset the knitting process to initial state.
    */
+  this->clear();
+  DEBUG_WAIT_START();
+}
+
+void KnittingProcess_::clear() {
+  /**
+   * Put the knitting process back to its initial state (Idle, no line, no
+   * needle range, solenoids off). Unlike reset(), it never calls init(), so
+   * that init() can call it (DEBUG_WAIT_START() calls init() in debug builds).
+   */
   this->knitting_state = Idle;
   this->current_row = 0;
   this->current_stitch = 0;
@@ -30,7 +40,6 @@ void KnittingProcess_::reset() {
   this->line_requested = false;
   this->start_edge_count = 0;
   this->ind_state_pending = false;
-  DEBUG_WAIT_START();
 }
 
 bool KnittingProcess_::init() {
@@ -41,11 +50,9 @@ bool KnittingProcess_::init() {
    *
    * @return true if initialization succeeded
    */
-  // If not in Idle state, reset the knitting process first
-  if (this->knitting_state != Idle) {
-    DEBUG_PRINTLN("reqInit received while not Idle, resetting process");
-    KnittingProcess.reset();
-  }
+  // Always start from a clean state, even when Idle: a pattern that finished
+  // normally must not leave its row or line to the next one (issue #60).
+  this->clear();
 
   DEBUG_PRINTLN("Initializing knitting process");
   this->knitting_state = WaitingStart;
@@ -141,8 +148,10 @@ void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
   if (last_line_flag) {
     // Ayab sends one row in advance for brother knitting (preparation row)
     // So when we get the last_line_flag, it means the knitting is already
-    // finished
+    // finished. Return right away, so that this line and its row are not
+    // kept for the next pattern (issue #60).
     this->reset();
+    return;
   }
 
   if (line == nullptr) {

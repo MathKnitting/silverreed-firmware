@@ -240,6 +240,40 @@ void test_knitting_waiting_start_power_timeout() {
   reset_pins();
 }
 
+void test_knitting_restart_after_last_line() {
+  // A pattern finishes normally (last-line flag), then a second pattern is
+  // started without rebooting: it must start from row 0 again (issue #60).
+  KnittingProcess.reset();
+  digitalWrite(PinsCorrespondance::HOK, LOW);
+  digitalWrite(PinsCorrespondance::KSL, LOW);
+  digitalWrite(PinsCorrespondance::CCP, LOW);
+
+  uint8_t line[MAX_LINE_BUFFER_LEN] = {0};
+  KnittingProcess.init();
+  KnittingProcess.start_knitting(84, 116, false, false);
+  KnittingProcess.knitting_loop();  // Requests row 0
+  KnittingProcess.set_next_line(0, false, line);
+  KnittingProcess.set_next_line(1, true, line);
+  TEST_ASSERT_EQUAL(Idle, KnittingProcess.get_knitting_state());
+  TEST_ASSERT_FALSE(KnittingProcess.is_solenoid_powered());
+
+  // Second pattern: row 0 must be requested at the first loop
+  TEST_ASSERT_TRUE(KnittingProcess.init());
+  TEST_ASSERT_TRUE(KnittingProcess.start_knitting(84, 116, false, false));
+  TEST_ASSERT_FALSE(KnittingProcess.is_line_requested());
+  KnittingProcess.knitting_loop();
+  TEST_ASSERT_TRUE(KnittingProcess.is_line_requested());
+
+  // No line of the first pattern is left: no needle is selected
+  digitalWrite(PinsCorrespondance::KSL, HIGH);
+  for (int needle = 0; needle <= 32; needle++) {
+    new_needle();
+    TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::DOB));
+  }
+
+  reset_pins();
+}
+
 void run_module_knitting_tests() {
   RUN_TEST(test_knitting_state_transitions);
   RUN_TEST(test_knitting_needle_index_tracking);
@@ -248,4 +282,5 @@ void run_module_knitting_tests() {
   RUN_TEST(test_knitting_no_line);
   RUN_TEST(test_knitting_reset_sets_DOB_low);
   RUN_TEST(test_knitting_waiting_start_power_timeout);
+  RUN_TEST(test_knitting_restart_after_last_line);
 }
