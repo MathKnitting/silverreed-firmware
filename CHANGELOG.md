@@ -1,3 +1,10 @@
+# [1.11.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.10.0...v1.11.0) (2026-12-11)
+
+
+### Features
+
+* update communication video ([283e56d](https://github.com/MathKnitting/silverreed-firmware/commit/283e56d81c64ce0c5070dc211400182981c8a6b9))
+
 # [1.10.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.9.0...v1.10.0) (2026-12-11)
 
 
