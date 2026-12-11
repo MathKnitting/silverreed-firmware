@@ -2204,7 +2204,7 @@ ESP32 IO10       ──► 74AHCT1G125   ──► DIN pin 3 (DOB)
 </div>
 <h3 id="voltage-measurement">Voltage measurement<a class="headerlink" href="#voltage-measurement" title="Permanent link">&para;</a></h3>
 <p>R7 (100k) and R8 (10k) divide <code>Vsol</code> by 11 and feed ESP32 IO1 (<code>Vsol_div</code>). The 15V input gives 1.36V on IO1, and 16V would give 1.45V.</p>
-<p>The current firmware does not read IO1 or IO4.</p>
+<p>The firmware reads IO1 while the solenoid supply is on, to light D6 in red when <code>Vsol</code> is missing (see <a href="#status-leds">Status LEDs</a>). It does not read IO4.</p>
 <h2 id="microcontroller-and-signal-adaptation">Microcontroller and signal adaptation<a class="headerlink" href="#microcontroller-and-signal-adaptation" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2278,9 +2278,77 @@ ESP32 IO10       ──► 74AHCT1G125   ──► DIN pin 3 (DOB)
 <ul>
 <li>ESP32 IO5 (<code>LED_DATA</code>) drives D5 through R24 (470 Ω, next to the LEDs), and D5 passes the data on to D6. R25 (100k) holds the line low while the ESP32 is in reset.</li>
 <li>D5 and D6 are powered from <code>VSYS</code> (about 4.6 V, from J1 or from the 5V buck) and decoupled by C19 and C20, so they also work with J1 alone. Their data input accepts a high level from 2.6 V, so the 3.3V output of the ESP32 is enough. Each one draws up to 36 mA in white at full brightness.</li>
-<li>The firmware does not drive D5 and D6 yet: they stay off.</li>
-<li>Not tested on a board.</li>
+<li>Tested on a board: D5 and D6 light up as expected.</li>
 </ul>
+<p>The firmware (<code>lib/silverreed/src/status_display.h</code>) gives them the meanings below. For each LED, the first matching line wins.</p>
+<p><img alt="Status LEDs and the meaning of their colors, as seen from the side of the carriage socket" src="../../images/status_leds.png" /></p>
+<p>The image lists the colors in the order a user sees them. The table below gives the priority order of the firmware. The image is rendered from <code>communication/videos/status_leds.py</code> (<code>mise run status-leds</code>, in <code>communication/</code>), which also copies it here.</p>
+<table>
+<thead>
+<tr>
+<th>LED</th>
+<th>Color</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D5 (PC)</td>
+<td>Green, blinking</td>
+<td>Knitting, but the line asked to AYAB has not come after 300 ms</td>
+</tr>
+<tr>
+<td>D5 (PC)</td>
+<td>Green</td>
+<td>Knitting</td>
+</tr>
+<tr>
+<td>D5 (PC)</td>
+<td>Orange</td>
+<td>AYAB sent <code>reqInit</code>: move the carriage to start</td>
+</tr>
+<tr>
+<td>D5 (PC)</td>
+<td>Blue</td>
+<td>AYAB connected: WiFi client, or an AYAB packet over USB in the last 10 s</td>
+</tr>
+<tr>
+<td>D5 (PC)</td>
+<td>Blue, blinking</td>
+<td>Joining the WiFi network</td>
+</tr>
+<tr>
+<td>D5 (PC)</td>
+<td>Violet</td>
+<td>Access point open: the WiFi network is to be set (see <a href="../../firmware/wifi/">WiFi</a>)</td>
+</tr>
+<tr>
+<td>D5 (PC)</td>
+<td>Dim white</td>
+<td>Ready: WiFi joined, AYAB not connected</td>
+</tr>
+<tr>
+<td>D6 (SOL)</td>
+<td>Off</td>
+<td>Solenoid supply off (<code>SOLENOID_POWER</code> low)</td>
+</tr>
+<tr>
+<td>D6 (SOL)</td>
+<td>Red</td>
+<td>Supply on, but <code>Vsol</code> stays below 5 V for 300 ms: no 15 V from J6 (charger missing or without PD)</td>
+</tr>
+<tr>
+<td>D6 (SOL)</td>
+<td>Blue flash</td>
+<td><code>DOB</code> high: a needle is being selected (each pulse is shown for at least 50 ms)</td>
+</tr>
+<tr>
+<td>D6 (SOL)</td>
+<td>Green</td>
+<td>Supply on, <code>Vsol</code> correct</td>
+</tr>
+</tbody>
+</table>
 <h3 id="esp32-c3-pin-mapping">ESP32-C3 pin mapping<a class="headerlink" href="#esp32-c3-pin-mapping" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
