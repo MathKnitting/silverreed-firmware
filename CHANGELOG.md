@@ -1,3 +1,10 @@
+## [1.11.1](https://github.com/MathKnitting/silverreed-firmware/compare/v1.11.0...v1.11.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* end of pattern to start a new one ([#91](https://github.com/MathKnitting/silverreed-firmware/issues/91)) ([533e4b3](https://github.com/MathKnitting/silverreed-firmware/commit/533e4b397b2159b6e5c11b13aed4fbbee44e0f55))
+
 # [1.11.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.10.0...v1.11.0) (2026-12-11)
 
 
