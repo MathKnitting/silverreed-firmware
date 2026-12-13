@@ -14,12 +14,14 @@ void test_knitting_state_transitions() {
   TEST_ASSERT_EQUAL(Idle, KnittingProcess.get_knitting_state());
 
   // After init, should be WaitingStart
-  bool init_result = KnittingProcess.init();
+  bool init_result =
+      KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
   TEST_ASSERT_TRUE(init_result);
   TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
 
   // Calling init again should reset the knitting process
-  init_result = KnittingProcess.init();
+  init_result =
+      KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
   TEST_ASSERT_TRUE(init_result);
   TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
 
@@ -35,7 +37,7 @@ void test_knitting_needle_index_tracking() {
   KnittingProcess.reset();
 
   // Initialize and start knitting
-  uint8_t init_buffer[] = {0x05, 0x01, 0xa1};
+  uint8_t init_buffer[] = {0x05, 0x04, 0x9e};
   Ayab.receive(init_buffer, sizeof(init_buffer));
 
   uint8_t start_buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
@@ -79,7 +81,7 @@ void test_knitting_edge_cases() {
   KnittingProcess.reset();
 
   // Test start_needle == end_needle (single needle)
-  KnittingProcess.init();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
   bool result = KnittingProcess.start_knitting(100, 100, false, false);
   TEST_ASSERT_TRUE(result);
   TEST_ASSERT_EQUAL(100, KnittingProcess.get_start_needle());
@@ -87,7 +89,7 @@ void test_knitting_edge_cases() {
 
   // Reset and test maximum range
   KnittingProcess.reset();
-  KnittingProcess.init();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
   result = KnittingProcess.start_knitting(0, 199, false, false);
   TEST_ASSERT_TRUE(result);
   TEST_ASSERT_EQUAL(0, KnittingProcess.get_start_needle());
@@ -96,7 +98,7 @@ void test_knitting_edge_cases() {
 
 void test_knitting_waiting_start_carriage_detection() {
   KnittingProcess.reset();
-  KnittingProcess.init();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
 
   TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
 
@@ -132,7 +134,7 @@ void test_knitting_waiting_start_carriage_detection() {
 static void start_knitting_without_line() {
   KnittingProcess.reset();
 
-  uint8_t init_buffer[] = {0x05, 0x01, 0xa1};
+  uint8_t init_buffer[] = {0x05, 0x04, 0x9e};
   Ayab.receive(init_buffer, sizeof(init_buffer));
   uint8_t start_buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
   Ayab.receive(start_buffer, sizeof(start_buffer));
@@ -177,7 +179,7 @@ void test_knitting_reset_sets_DOB_low() {
   // pin to LOW (issue #63).
   KnittingProcess.reset();
 
-  uint8_t init_buffer[] = {0x05, 0x01, 0xa1};
+  uint8_t init_buffer[] = {0x05, 0x04, 0x9e};
   Ayab.receive(init_buffer, sizeof(init_buffer));
   uint8_t start_buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
   Ayab.receive(start_buffer, sizeof(start_buffer));
@@ -216,7 +218,7 @@ void test_knitting_waiting_start_power_timeout() {
   // the solenoid power must turn off after the inactivity timeout, and turn
   // on again when the carriage moves (issue #64).
   KnittingProcess.reset();
-  KnittingProcess.init();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
 
   digitalWrite(PinsCorrespondance::CCP, LOW);
   digitalWrite(PinsCorrespondance::HOK, LOW);
@@ -249,7 +251,7 @@ void test_knitting_restart_after_last_line() {
   digitalWrite(PinsCorrespondance::CCP, LOW);
 
   uint8_t line[MAX_LINE_BUFFER_LEN] = {0};
-  KnittingProcess.init();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
   KnittingProcess.start_knitting(84, 116, false, false);
   KnittingProcess.knitting_loop();  // Requests row 0
   KnittingProcess.set_next_line(0, false, line);
@@ -258,7 +260,8 @@ void test_knitting_restart_after_last_line() {
   TEST_ASSERT_FALSE(KnittingProcess.is_solenoid_powered());
 
   // Second pattern: row 0 must be requested at the first loop
-  TEST_ASSERT_TRUE(KnittingProcess.init());
+  TEST_ASSERT_TRUE(
+      KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK)));
   TEST_ASSERT_TRUE(KnittingProcess.start_knitting(84, 116, false, false));
   TEST_ASSERT_FALSE(KnittingProcess.is_line_requested());
   KnittingProcess.knitting_loop();
