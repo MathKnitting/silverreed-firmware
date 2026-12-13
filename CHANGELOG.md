@@ -1,3 +1,10 @@
+## [1.11.2](https://github.com/MathKnitting/silverreed-firmware/compare/v1.11.1...v1.11.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* dependabot ([c8a6e06](https://github.com/MathKnitting/silverreed-firmware/commit/c8a6e068058af7827752835da91931a2e7d8f398))
+
 ## [1.11.1](https://github.com/MathKnitting/silverreed-firmware/compare/v1.11.0...v1.11.1) (2026-12-11)
 
 
