@@ -41,6 +41,17 @@ enum class ErrorCode : uint8_t {
   INVALID_NEEDLE_RANGE = 0x04
 };
 
+// Error codes of cnfInit, same values as ayab-firmware (lib/api/api.h).
+enum class InitErrorCode : uint8_t {
+  SUCCESS = 0x00,
+  INCORRECT_LENGTH = 0x01,
+  CHECKSUM_ERROR = 0x04,
+  INVALID_ARGUMENTS = 0x13
+};
+
+// reqInit message: {reqInit, machine type, crc8}
+constexpr size_t REQ_INIT_LEN = 3U;
+
 enum class AYAB_API : unsigned char {
   reqStart = 0x01,
   cnfStart = 0xC1,
@@ -114,6 +125,7 @@ class Ayab_ : public Communicator {
   void quitCmd(const uint8_t* buffer, size_t size);
   void setCmd(const uint8_t* buffer, size_t size);
   void send_cnfStart(ErrorCode error_code);
+  void send_cnfInit(InitErrorCode error_code);
 };
 
 extern Ayab_& Ayab;

@@ -42,17 +42,31 @@ void KnittingProcess_::clear() {
   this->ind_state_pending = false;
 }
 
-bool KnittingProcess_::init() {
+bool KnittingProcess_::init(uint8_t machine_type) {
   /**
    * Initialize the knitting process.
    * This function is called when Ayab sends a request to initialize the
    * knitting process (reqInit).
    *
-   * @return true if initialization succeeded
+   * @param machine_type The AYAB machine type (MachineType values).
+   * @return true if initialization succeeded, false if the machine type is
+   * not a Silver Reed one (Brother types are accepted for now, see
+   * ACCEPT_BROTHER_MACHINE_TYPES): the knitting process then stays Idle.
    */
   // Always start from a clean state, even when Idle: a pattern that finished
   // normally must not leave its row or line to the next one (issue #60).
   this->clear();
+
+  if (ACCEPT_BROTHER_MACHINE_TYPES &&
+      machine_type <= LAST_BROTHER_MACHINE_TYPE) {
+    machine_type = static_cast<uint8_t>(MachineType::OTHER_SK);
+  }
+  if (machine_type != static_cast<uint8_t>(MachineType::SK500) &&
+      machine_type != static_cast<uint8_t>(MachineType::OTHER_SK)) {
+    DEBUG_PRINTLN("reqInit: not a Silver Reed machine type");
+    return false;
+  }
+  this->machine_type = static_cast<MachineType>(machine_type);
 
   DEBUG_PRINTLN("Initializing knitting process");
   this->knitting_state = WaitingStart;

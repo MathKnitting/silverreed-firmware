@@ -28,7 +28,7 @@ void test_pattern_reading() {
   KnittingProcess.reset();
 
   // Initialize the knitting process
-  uint8_t init_buffer[] = {0x05, 0x01, 0xa1};  // reqInit packet
+  uint8_t init_buffer[] = {0x05, 0x04, 0x9e};  // reqInit packet
   Ayab.receive(init_buffer, sizeof(init_buffer));
 
   // Set the carriage to knit to the right

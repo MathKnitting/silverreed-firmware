@@ -18,9 +18,9 @@ void test_CRC8_calculation() {
   uint8_t calculated_crc1 = ayab_instance.CRC8(buffer1, sizeof(buffer1));
   TEST_ASSERT_EQUAL_HEX8(expected_crc1, calculated_crc1);
 
-  // Test from reqInit: {0x05, 0x01} -> CRC = 0xa1
-  uint8_t buffer2[] = {0x05, 0x01};
-  uint8_t expected_crc2 = 0xa1;
+  // Test from reqInit: {0x05, 0x04} -> CRC = 0x9e
+  uint8_t buffer2[] = {0x05, 0x04};
+  uint8_t expected_crc2 = 0x9e;
   uint8_t calculated_crc2 = ayab_instance.CRC8(buffer2, sizeof(buffer2));
   TEST_ASSERT_EQUAL_HEX8(expected_crc2, calculated_crc2);
 
@@ -47,7 +47,7 @@ void test_CRC8_calculation() {
 
 void test_reqStart_valid_checksum() {
   KnittingProcess.reset();
-  KnittingProcess.init();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
 
   // Valid reqStart packet: start=84, end=116, flags=0x02, CRC=0x5b
   uint8_t buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
@@ -61,7 +61,7 @@ void test_reqStart_valid_checksum() {
 
 void test_reqStart_invalid_checksum() {
   KnittingProcess.reset();
-  KnittingProcess.init();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
 
   // Invalid reqStart packet: correct data but wrong CRC (0xFF instead of 0x5b)
   uint8_t buffer[] = {0x01, 0x54, 0x74, 0x02, 0xFF};
@@ -73,7 +73,7 @@ void test_reqStart_invalid_checksum() {
 
 void test_reqStart_insufficient_buffer() {
   KnittingProcess.reset();
-  KnittingProcess.init();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
 
   // Too short buffer (only 4 bytes, need 5)
   uint8_t buffer[] = {0x01, 0x54, 0x74, 0x02};
@@ -85,7 +85,7 @@ void test_reqStart_insufficient_buffer() {
 
 void test_cnfLine_valid_checksum() {
   KnittingProcess.reset();
-  KnittingProcess.init();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
 
   // Start knitting first
   uint8_t start_buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
@@ -104,7 +104,7 @@ void test_cnfLine_valid_checksum() {
 
 void test_cnfLine_invalid_checksum() {
   KnittingProcess.reset();
-  KnittingProcess.init();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
 
   // Start knitting first
   uint8_t start_buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
@@ -129,7 +129,7 @@ void test_reqInit_valid() {
   KnittingProcess.reset();
 
   // Valid reqInit packet
-  uint8_t buffer[] = {0x05, 0x01, 0xa1};
+  uint8_t buffer[] = {0x05, 0x04, 0x9e};
   Ayab.receive(buffer, sizeof(buffer));
 
   // Should transition to WaitingStart
@@ -138,13 +138,13 @@ void test_reqInit_valid() {
 
 void test_reqInit_when_not_idle() {
   KnittingProcess.reset();
-  KnittingProcess.init();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
 
   // Already in WaitingStart state
   TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
 
   // Send reqInit again - should auto-reset and re-initialize
-  uint8_t buffer[] = {0x05, 0x01, 0xa1};
+  uint8_t buffer[] = {0x05, 0x04, 0x9e};
   Ayab.receive(buffer, sizeof(buffer));
 
   // Should successfully reset and transition to WaitingStart again
@@ -154,7 +154,7 @@ void test_reqInit_when_not_idle() {
 void test_reqInit_during_active_knitting() {
   // Simulate user canceling AYAB during active knitting and restarting
   KnittingProcess.reset();
-  KnittingProcess.init();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
 
   // Start knitting
   uint8_t start_buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
@@ -173,7 +173,7 @@ void test_reqInit_during_active_knitting() {
 
   // User closes AYAB (connection drops) and restarts it
   // AYAB sends reqInit when restarted
-  uint8_t init_buffer[] = {0x05, 0x01, 0xa1};
+  uint8_t init_buffer[] = {0x05, 0x04, 0x9e};
   Ayab.receive(init_buffer, sizeof(init_buffer));
 
   // Should auto-reset from Knitting state and successfully initialize
@@ -182,6 +182,142 @@ void test_reqInit_during_active_knitting() {
   // Verify needle range was also reset
   TEST_ASSERT_EQUAL(0, KnittingProcess.get_start_needle());
   TEST_ASSERT_EQUAL(0, KnittingProcess.get_end_needle());
+}
+
+// Captures what Ayab sends, to read the cnfInit reply.
+class CaptureStream : public Stream {
+ public:
+  uint8_t data[16];
+  size_t len = 0;
+  size_t write(uint8_t byte) override {
+    if (len < sizeof(data)) {
+      data[len++] = byte;
+    }
+    return 1;
+  }
+  int available() override { return 0; }
+  int read() override { return -1; }
+  int peek() override { return -1; }
+  void flush() override {}
+};
+
+static uint8_t send_reqInit_and_get_error(const uint8_t* buffer, size_t size) {
+  /**
+   * Send a reqInit packet and return the error code of the cnfInit reply.
+   */
+  CaptureStream capture;
+  Stream* previous = Ayab.get_stream();
+  Ayab.set_stream(&capture);
+  Ayab.receive(buffer, size);
+  Ayab.set_stream(previous);
+
+  // Remove the SLIP END bytes around the packet: cnfInit has no byte to
+  // escape.
+  uint8_t reply[4];
+  size_t reply_len = 0;
+  for (size_t i = 0; i < capture.len; i++) {
+    if (capture.data[i] != 0xC0 && reply_len < sizeof(reply)) {
+      reply[reply_len++] = capture.data[i];
+    }
+  }
+  TEST_ASSERT_EQUAL(2, reply_len);
+  TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(AYAB_API::cnfInit), reply[0]);
+  return reply[1];
+}
+
+void test_reqInit_sk500() {
+  KnittingProcess.reset();
+  uint8_t buffer[] = {0x05, 0x03, 0x1d};
+  TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(InitErrorCode::SUCCESS),
+                         send_reqInit_and_get_error(buffer, sizeof(buffer)));
+  TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
+  TEST_ASSERT_EQUAL(MachineType::SK500, KnittingProcess.get_machine_type());
+}
+
+void test_reqInit_other_sk() {
+  KnittingProcess.reset();
+  uint8_t buffer[] = {0x05, 0x04, 0x9e};
+  TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(InitErrorCode::SUCCESS),
+                         send_reqInit_and_get_error(buffer, sizeof(buffer)));
+  TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
+  TEST_ASSERT_EQUAL(MachineType::OTHER_SK, KnittingProcess.get_machine_type());
+}
+
+void test_reqInit_brother_machine_accepted_for_now() {
+  // ayab-desktop only sends Brother types (0 to 2) for now: they are knitted
+  // as other SK until it can select a Silver Reed machine (issue #95).
+  if (!ACCEPT_BROTHER_MACHINE_TYPES) {
+    TEST_IGNORE_MESSAGE("Brother machine types are refused");
+  }
+  const uint8_t machine_types[] = {0, 1, 2};
+  for (uint8_t machine_type : machine_types) {
+    KnittingProcess.reset();
+    uint8_t buffer[] = {0x05, machine_type, 0x00};
+    buffer[2] = Ayab.CRC8(buffer, 2);
+    TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(InitErrorCode::SUCCESS),
+                           send_reqInit_and_get_error(buffer, sizeof(buffer)));
+    TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
+    TEST_ASSERT_EQUAL(MachineType::OTHER_SK,
+                      KnittingProcess.get_machine_type());
+  }
+}
+
+void test_reqInit_brother_machine_rejected() {
+  // Brother types (0 to 2), once ACCEPT_BROTHER_MACHINE_TYPES is false, and
+  // unknown types (5 and more) are refused.
+  const uint8_t machine_types[] = {0, 1, 2, 5, 0xFF};
+  for (uint8_t machine_type : machine_types) {
+    if (ACCEPT_BROTHER_MACHINE_TYPES &&
+        machine_type <= LAST_BROTHER_MACHINE_TYPE) {
+      continue;
+    }
+    KnittingProcess.reset();
+    uint8_t buffer[] = {0x05, machine_type, 0x00};
+    buffer[2] = Ayab.CRC8(buffer, 2);
+    TEST_ASSERT_EQUAL_HEX8(
+        static_cast<uint8_t>(InitErrorCode::INVALID_ARGUMENTS),
+        send_reqInit_and_get_error(buffer, sizeof(buffer)));
+    TEST_ASSERT_EQUAL(Idle, KnittingProcess.get_knitting_state());
+  }
+}
+
+void test_reqInit_invalid_machine_stops_knitting() {
+  // A rejected reqInit still ends the previous knitting: solenoids off.
+  KnittingProcess.reset();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.start_knitting(50, 100, false, false);
+  TEST_ASSERT_EQUAL(Knitting, KnittingProcess.get_knitting_state());
+
+  uint8_t buffer[] = {0x05, 0x05, 0x00};
+  buffer[2] = Ayab.CRC8(buffer, 2);
+  TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(InitErrorCode::INVALID_ARGUMENTS),
+                         send_reqInit_and_get_error(buffer, sizeof(buffer)));
+  TEST_ASSERT_EQUAL(Idle, KnittingProcess.get_knitting_state());
+  TEST_ASSERT_FALSE(KnittingProcess.is_solenoid_powered());
+}
+
+void test_reqInit_bad_crc() {
+  KnittingProcess.reset();
+  uint8_t buffer[] = {0x05, 0x04, 0x9f};
+  TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(InitErrorCode::CHECKSUM_ERROR),
+                         send_reqInit_and_get_error(buffer, sizeof(buffer)));
+  TEST_ASSERT_EQUAL(Idle, KnittingProcess.get_knitting_state());
+}
+
+void test_reqInit_bad_length() {
+  KnittingProcess.reset();
+  // Old reqInit without machine type, and a message one byte too long
+  uint8_t short_buffer[] = {0x05, 0x04};
+  TEST_ASSERT_EQUAL_HEX8(
+      static_cast<uint8_t>(InitErrorCode::INCORRECT_LENGTH),
+      send_reqInit_and_get_error(short_buffer, sizeof(short_buffer)));
+  TEST_ASSERT_EQUAL(Idle, KnittingProcess.get_knitting_state());
+
+  uint8_t long_buffer[] = {0x05, 0x04, 0x9e, 0x00};
+  TEST_ASSERT_EQUAL_HEX8(
+      static_cast<uint8_t>(InitErrorCode::INCORRECT_LENGTH),
+      send_reqInit_and_get_error(long_buffer, sizeof(long_buffer)));
+  TEST_ASSERT_EQUAL(Idle, KnittingProcess.get_knitting_state());
 }
 
 void test_empty_packet_ignored() {
@@ -250,6 +386,13 @@ void run_module_ayab_tests() {
   RUN_TEST(test_reqInit_valid);
   RUN_TEST(test_reqInit_when_not_idle);
   RUN_TEST(test_reqInit_during_active_knitting);
+  RUN_TEST(test_reqInit_sk500);
+  RUN_TEST(test_reqInit_other_sk);
+  RUN_TEST(test_reqInit_brother_machine_accepted_for_now);
+  RUN_TEST(test_reqInit_brother_machine_rejected);
+  RUN_TEST(test_reqInit_invalid_machine_stops_knitting);
+  RUN_TEST(test_reqInit_bad_crc);
+  RUN_TEST(test_reqInit_bad_length);
   RUN_TEST(test_empty_packet_ignored);
   RUN_TEST(test_reqInfo_response);
 }

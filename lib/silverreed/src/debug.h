@@ -8,7 +8,8 @@
 #define DEBUG_PRINT(x) Serial.print(x)
 #define DEBUG_PRINTDEC(x) Serial.print(x, DEC)
 #define DEBUG_PRINTLN(x) Serial.println(x)
-#define DEBUG_WAIT_START() KnittingProcess.init();
+#define DEBUG_WAIT_START() \
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
 #define DEBUG_START_KNITTING()                                              \
   KnittingProcess.start_knitting(84, 116, false, false);                    \
   uint8_t buffer[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, \

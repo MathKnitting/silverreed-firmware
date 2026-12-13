@@ -261,17 +261,34 @@ void Ayab_::reqTest(const uint8_t* buffer, size_t size) {
   return;
 }
 void Ayab_::reqInit(const uint8_t* buffer, size_t size) {
+  /**
+   * reqInit: {0x05, machine type, crc8}. The knitting process waits for the
+   * carriage only if the message is valid and the machine type is a Silver
+   * Reed one (see MachineType in knitting.h); cnfInit gives the error code
+   * otherwise (issue #93).
+   */
+  if (size != REQ_INIT_LEN) {
+    send_cnfInit(InitErrorCode::INCORRECT_LENGTH);
+    return;
+  }
+  if (buffer[2] != CRC8(buffer, 2)) {
+    send_cnfInit(InitErrorCode::CHECKSUM_ERROR);
+    return;
+  }
+  bool ok = KnittingProcess.init(buffer[1]);
+  send_cnfInit(ok ? InitErrorCode::SUCCESS : InitErrorCode::INVALID_ARGUMENTS);
+  if (ok) {
+    delay(INIT_DELAY_MS);
+  }
+}
+
+void Ayab_::send_cnfInit(InitErrorCode error_code) {
   uint8_t payload[2];
   payload[0] = static_cast<uint8_t>(AYAB_API::cnfInit);
-
-  if (KnittingProcess.init()) {
-    payload[1] = 0;
-  } else {
-    payload[1] = 1;
-  }
+  payload[1] = static_cast<uint8_t>(error_code);
   send(payload, 2);
-  delay(INIT_DELAY_MS);
 }
+
 void Ayab_::reqQuit(const uint8_t* buffer, size_t size) {
   // TODO
   return;

@@ -5,12 +5,27 @@
 
 enum KnittingState { Idle, WaitingStart, Knitting };
 
+// Machine type of the AYAB reqInit message. AYAB values 0 to 2 are Brother
+// machines (KH-910/950, KH-930/940/965, KH-270).
+enum class MachineType : uint8_t {
+  SK500 = 3,
+  OTHER_SK = 4  // all other Silver Reed SK machines
+};
+
+// ayab-desktop cannot select a Silver Reed machine yet and always sends a
+// Brother type (0 to 2): accept them as OTHER_SK until it can (issue #95).
+constexpr bool ACCEPT_BROTHER_MACHINE_TYPES = true;
+constexpr uint8_t LAST_BROTHER_MACHINE_TYPE = 2U;
+
 class KnittingProcess_ {
  private:
   KnittingProcess_() = default;
   int current_row;
   int current_stitch;
   KnittingState knitting_state;
+  // Machine type given by the last valid reqInit. Both types behave the same
+  // for now (200 needles).
+  MachineType machine_type = MachineType::OTHER_SK;
   Carriage carriage;
   Pattern pattern;
   CarriageState previousCarriageState = CarriageState();
@@ -51,7 +66,7 @@ class KnittingProcess_ {
   void attach_ccp_interrupt();
   void on_ccp_rising();
   void reset();
-  bool init();
+  bool init(uint8_t machine_type);
   bool start_knitting(uint8_t start_needle, uint8_t end_needle,
                       bool continuousReportingEnabled, bool beeperEnabled);
   void set_next_line(uint8_t line_number, bool last_line_flag, uint8_t* line);
@@ -60,6 +75,7 @@ class KnittingProcess_ {
   uint8_t get_start_needle() const { return start_needle; }
   uint8_t get_end_needle() const { return end_needle; }
   KnittingState get_knitting_state() const { return knitting_state; }
+  MachineType get_machine_type() const { return machine_type; }
   bool is_line_requested() const { return line_requested; }
   unsigned long get_line_request_time() const { return line_request_time; }
   bool is_solenoid_powered() const { return carriage.is_solenoid_powered(); }
