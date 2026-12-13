@@ -1,3 +1,10 @@
+# [1.12.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.11.2...v1.12.0) (2026-12-13)
+
+
+### Features
+
+* check the reqInit message and its machine type ([#96](https://github.com/MathKnitting/silverreed-firmware/issues/96)) ([9aa5204](https://github.com/MathKnitting/silverreed-firmware/commit/9aa52042a4668c97f962f4c24243bae93edcb97e)), closes [#95](https://github.com/MathKnitting/silverreed-firmware/issues/95) [#93](https://github.com/MathKnitting/silverreed-firmware/issues/93)
+
 ## [1.11.2](https://github.com/MathKnitting/silverreed-firmware/compare/v1.11.1...v1.11.2) (2026-12-13)
 
 
