@@ -9,3 +9,6 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "weekly"
+    commit-message: # conventional commits, checked by commitlint
+      prefix: "chore"
+      include: "scope" # chore(deps): ...
