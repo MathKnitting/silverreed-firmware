@@ -47,7 +47,7 @@ void test_CRC8_calculation() {
 
 void test_reqStart_valid_checksum() {
   KnittingProcess.reset();
-  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
 
   // Valid reqStart packet: start=84, end=116, flags=0x02, CRC=0x5b
   uint8_t buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
@@ -61,7 +61,7 @@ void test_reqStart_valid_checksum() {
 
 void test_reqStart_invalid_checksum() {
   KnittingProcess.reset();
-  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
 
   // Invalid reqStart packet: correct data but wrong CRC (0xFF instead of 0x5b)
   uint8_t buffer[] = {0x01, 0x54, 0x74, 0x02, 0xFF};
@@ -73,7 +73,7 @@ void test_reqStart_invalid_checksum() {
 
 void test_reqStart_insufficient_buffer() {
   KnittingProcess.reset();
-  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
 
   // Too short buffer (only 4 bytes, need 5)
   uint8_t buffer[] = {0x01, 0x54, 0x74, 0x02};
@@ -85,7 +85,7 @@ void test_reqStart_insufficient_buffer() {
 
 void test_cnfLine_valid_checksum() {
   KnittingProcess.reset();
-  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
 
   // Start knitting first
   uint8_t start_buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
@@ -104,7 +104,7 @@ void test_cnfLine_valid_checksum() {
 
 void test_cnfLine_invalid_checksum() {
   KnittingProcess.reset();
-  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
 
   // Start knitting first
   uint8_t start_buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
@@ -140,10 +140,37 @@ static size_t make_cnf_line(uint8_t* msg, uint8_t data_len) {
   return data_len + CNF_LINE_OVERHEAD_LEN;
 }
 
-// Init the knitting process and send a reqStart for the needle range.
-static void start_needles(uint8_t start_needle, uint8_t end_needle) {
+// Send a reqStart for the needle range: 0 if knitting started, 1 if not.
+static uint8_t send_reqStart(uint8_t start_needle, uint8_t end_needle) {
+  uint8_t msg[] = {static_cast<uint8_t>(AYAB_API::reqStart), start_needle,
+                   end_needle, 0x02, 0x00};
+  msg[4] = Ayab.CRC8(msg, 4);
+  Ayab.receive(msg, sizeof(msg));
+  return KnittingProcess.get_knitting_state() == Knitting ? 0 : 1;
+}
+
+void test_reqStart_range_of_machine_type() {
+  // The needle range must fit in the needle count of the machine type
+  const MachineType machine_types[] = {
+      MachineType::SK500, MachineType::SK_STANDARD_GAUGE,
+      MachineType::SK_FINE_GAUGE, MachineType::SK_MID_GAUGE,
+      MachineType::SK_BULKY};
+  for (MachineType machine_type : machine_types) {
+    uint8_t needles = machine_needle_count(machine_type);
+    KnittingProcess.reset();
+    KnittingProcess.init(static_cast<uint8_t>(machine_type));
+    TEST_ASSERT_EQUAL(1, send_reqStart(0, needles));
+    TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
+    TEST_ASSERT_EQUAL(0, send_reqStart(0, needles - 1U));
+  }
   KnittingProcess.reset();
-  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+}
+
+// Init the knitting process and send a reqStart for the needle range.
+static void start_needles(MachineType machine_type, uint8_t start_needle,
+                          uint8_t end_needle) {
+  KnittingProcess.reset();
+  KnittingProcess.init(static_cast<uint8_t>(machine_type));
   uint8_t msg[] = {static_cast<uint8_t>(AYAB_API::reqStart), start_needle,
                    end_needle, 0x02, 0x00};
   msg[4] = Ayab.CRC8(msg, 4);
@@ -153,10 +180,13 @@ static void start_needles(uint8_t start_needle, uint8_t end_needle) {
 
 void test_cnfLine_machine_widths() {
   // ceil(needle count / 8) bytes for each Silver Reed width
-  const uint8_t needles[] = {110, 150, 200, 250};
+  const MachineType machine_types[] = {
+      MachineType::SK_BULKY, MachineType::SK_MID_GAUGE,
+      MachineType::SK_STANDARD_GAUGE, MachineType::SK_FINE_GAUGE};
   const uint8_t data_lens[] = {14, 19, 25, 32};
-  for (uint8_t w = 0U; w < sizeof(needles); w++) {
-    start_needles(0, needles[w] - 1U);
+  for (uint8_t w = 0U; w < sizeof(data_lens); w++) {
+    start_needles(machine_types[w], 0,
+                  machine_needle_count(machine_types[w]) - 1U);
     uint8_t msg[MAX_LINE_BUFFER_LEN + CNF_LINE_OVERHEAD_LEN];
     size_t size = make_cnf_line(msg, data_lens[w]);
     Ayab.receive(msg, size);
@@ -173,7 +203,7 @@ void test_cnfLine_machine_widths() {
 }
 
 void test_cnfLine_too_long() {
-  start_needles(0, 199);
+  start_needles(MachineType::SK_STANDARD_GAUGE, 0, 199);
   uint8_t msg[MAX_LINE_BUFFER_LEN + 1U + CNF_LINE_OVERHEAD_LEN];
   size_t size = make_cnf_line(msg, MAX_LINE_BUFFER_LEN + 1U);
   Ayab.receive(msg, size);
@@ -182,7 +212,7 @@ void test_cnfLine_too_long() {
 }
 
 void test_cnfLine_without_data() {
-  start_needles(0, 0);
+  start_needles(MachineType::SK_STANDARD_GAUGE, 0, 0);
   uint8_t msg[CNF_LINE_OVERHEAD_LEN];
   size_t size = make_cnf_line(msg, 0);
   Ayab.receive(msg, size);
@@ -192,7 +222,7 @@ void test_cnfLine_without_data() {
 
 void test_cnfLine_too_short_for_range() {
   // 19 bytes (150 needles) cannot hold needle 199
-  start_needles(0, 199);
+  start_needles(MachineType::SK_STANDARD_GAUGE, 0, 199);
   uint8_t msg[MAX_LINE_BUFFER_LEN + CNF_LINE_OVERHEAD_LEN];
   size_t size = make_cnf_line(msg, 19);
   Ayab.receive(msg, size);
@@ -213,7 +243,7 @@ void test_reqInit_valid() {
 
 void test_reqInit_when_not_idle() {
   KnittingProcess.reset();
-  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
 
   // Already in WaitingStart state
   TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
@@ -229,7 +259,7 @@ void test_reqInit_when_not_idle() {
 void test_reqInit_during_active_knitting() {
   // Simulate user canceling AYAB during active knitting and restarting
   KnittingProcess.reset();
-  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
 
   // Start knitting
   uint8_t start_buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
@@ -309,18 +339,42 @@ void test_reqInit_sk500() {
   TEST_ASSERT_EQUAL(MachineType::SK500, KnittingProcess.get_machine_type());
 }
 
-void test_reqInit_other_sk() {
+void test_reqInit_standard_gauge() {
   KnittingProcess.reset();
   uint8_t buffer[] = {0x05, 0x04, 0x9e};
   TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(InitErrorCode::SUCCESS),
                          send_reqInit_and_get_error(buffer, sizeof(buffer)));
   TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
-  TEST_ASSERT_EQUAL(MachineType::OTHER_SK, KnittingProcess.get_machine_type());
+  TEST_ASSERT_EQUAL(MachineType::SK_STANDARD_GAUGE,
+                    KnittingProcess.get_machine_type());
+}
+
+void test_reqInit_other_gauges() {
+  const MachineType machine_types[] = {MachineType::SK_FINE_GAUGE,
+                                       MachineType::SK_MID_GAUGE,
+                                       MachineType::SK_BULKY};
+  for (MachineType machine_type : machine_types) {
+    KnittingProcess.reset();
+    uint8_t buffer[] = {0x05, static_cast<uint8_t>(machine_type), 0x00};
+    buffer[2] = Ayab.CRC8(buffer, 2);
+    TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(InitErrorCode::SUCCESS),
+                           send_reqInit_and_get_error(buffer, sizeof(buffer)));
+    TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
+    TEST_ASSERT_EQUAL(machine_type, KnittingProcess.get_machine_type());
+  }
+}
+
+void test_machine_needle_count() {
+  TEST_ASSERT_EQUAL(200, machine_needle_count(MachineType::SK500));
+  TEST_ASSERT_EQUAL(200, machine_needle_count(MachineType::SK_STANDARD_GAUGE));
+  TEST_ASSERT_EQUAL(250, machine_needle_count(MachineType::SK_FINE_GAUGE));
+  TEST_ASSERT_EQUAL(150, machine_needle_count(MachineType::SK_MID_GAUGE));
+  TEST_ASSERT_EQUAL(110, machine_needle_count(MachineType::SK_BULKY));
 }
 
 void test_reqInit_brother_machine_accepted_for_now() {
   // ayab-desktop only sends Brother types (0 to 2) for now: they are knitted
-  // as other SK until it can select a Silver Reed machine (issue #95).
+  // as standard gauge until it can select a Silver Reed machine (issue #95).
   if (!ACCEPT_BROTHER_MACHINE_TYPES) {
     TEST_IGNORE_MESSAGE("Brother machine types are refused");
   }
@@ -332,15 +386,15 @@ void test_reqInit_brother_machine_accepted_for_now() {
     TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(InitErrorCode::SUCCESS),
                            send_reqInit_and_get_error(buffer, sizeof(buffer)));
     TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
-    TEST_ASSERT_EQUAL(MachineType::OTHER_SK,
+    TEST_ASSERT_EQUAL(MachineType::SK_STANDARD_GAUGE,
                       KnittingProcess.get_machine_type());
   }
 }
 
 void test_reqInit_brother_machine_rejected() {
   // Brother types (0 to 2), once ACCEPT_BROTHER_MACHINE_TYPES is false, and
-  // unknown types (5 and more) are refused.
-  const uint8_t machine_types[] = {0, 1, 2, 5, 0xFF};
+  // unknown types (8 and more) are refused.
+  const uint8_t machine_types[] = {0, 1, 2, 8, 0xFF};
   for (uint8_t machine_type : machine_types) {
     if (ACCEPT_BROTHER_MACHINE_TYPES &&
         machine_type <= LAST_BROTHER_MACHINE_TYPE) {
@@ -359,11 +413,11 @@ void test_reqInit_brother_machine_rejected() {
 void test_reqInit_invalid_machine_stops_knitting() {
   // A rejected reqInit still ends the previous knitting: solenoids off.
   KnittingProcess.reset();
-  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
   KnittingProcess.start_knitting(50, 100, false, false);
   TEST_ASSERT_EQUAL(Knitting, KnittingProcess.get_knitting_state());
 
-  uint8_t buffer[] = {0x05, 0x05, 0x00};
+  uint8_t buffer[] = {0x05, 0x08, 0x00};
   buffer[2] = Ayab.CRC8(buffer, 2);
   TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(InitErrorCode::INVALID_ARGUMENTS),
                          send_reqInit_and_get_error(buffer, sizeof(buffer)));
@@ -466,7 +520,10 @@ void run_module_ayab_tests() {
   RUN_TEST(test_reqInit_when_not_idle);
   RUN_TEST(test_reqInit_during_active_knitting);
   RUN_TEST(test_reqInit_sk500);
-  RUN_TEST(test_reqInit_other_sk);
+  RUN_TEST(test_reqInit_standard_gauge);
+  RUN_TEST(test_reqInit_other_gauges);
+  RUN_TEST(test_machine_needle_count);
+  RUN_TEST(test_reqStart_range_of_machine_type);
   RUN_TEST(test_reqInit_brother_machine_accepted_for_now);
   RUN_TEST(test_reqInit_brother_machine_rejected);
   RUN_TEST(test_reqInit_invalid_machine_stops_knitting);

@@ -42,6 +42,21 @@ void KnittingProcess_::clear() {
   this->ind_state_pending = false;
 }
 
+uint8_t machine_needle_count(MachineType machine_type) {
+  switch (machine_type) {
+    case MachineType::SK_FINE_GAUGE:
+      return 250U;
+    case MachineType::SK_MID_GAUGE:
+      return 150U;
+    case MachineType::SK_BULKY:
+      return 110U;
+    case MachineType::SK500:
+    case MachineType::SK_STANDARD_GAUGE:
+    default:
+      return 200U;
+  }
+}
+
 bool KnittingProcess_::init(uint8_t machine_type) {
   /**
    * Initialize the knitting process.
@@ -59,10 +74,10 @@ bool KnittingProcess_::init(uint8_t machine_type) {
 
   if (ACCEPT_BROTHER_MACHINE_TYPES &&
       machine_type <= LAST_BROTHER_MACHINE_TYPE) {
-    machine_type = static_cast<uint8_t>(MachineType::OTHER_SK);
+    machine_type = static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE);
   }
-  if (machine_type != static_cast<uint8_t>(MachineType::SK500) &&
-      machine_type != static_cast<uint8_t>(MachineType::OTHER_SK)) {
+  if (machine_type < FIRST_SILVER_REED_MACHINE_TYPE ||
+      machine_type > LAST_SILVER_REED_MACHINE_TYPE) {
     DEBUG_PRINTLN("reqInit: not a Silver Reed machine type");
     return false;
   }
@@ -82,8 +97,8 @@ bool KnittingProcess_::start_knitting(uint8_t start_needle, uint8_t end_needle,
    * This function is called when Ayab sends a request to start the knitting
    * process (reqStart).
    *
-   * The needle count of the machine is not checked here: the firmware does
-   * not know it. Each line must cover end_needle, see set_next_line().
+   * The range must fit in the needle count of the machine type given by
+   * reqInit. Each line must also cover end_needle, see set_next_line().
    *
    * @param start_needle The first needle of the pattern.
    * @param end_needle The last needle of the pattern.
@@ -95,6 +110,11 @@ bool KnittingProcess_::start_knitting(uint8_t start_needle, uint8_t end_needle,
   // Validate needle range
   if (end_needle < start_needle) {
     DEBUG_PRINTLN("Invalid needle range: end < start");
+    return false;
+  }
+
+  if (end_needle >= machine_needle_count(this->machine_type)) {
+    DEBUG_PRINTLN("Invalid needle range: exceeds the machine");
     return false;
   }
 

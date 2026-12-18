@@ -6,14 +6,24 @@
 enum KnittingState { Idle, WaitingStart, Knitting };
 
 // Machine type of the AYAB reqInit message. AYAB values 0 to 2 are Brother
-// machines (KH-910/950, KH-930/940/965, KH-270).
+// machines (KH-910/950, KH-930/940/965, KH-270). The other Silver Reed
+// machines are grouped by gauge (needle pitch), which sets the needle count.
 enum class MachineType : uint8_t {
   SK500 = 3,
-  OTHER_SK = 4  // all other Silver Reed SK machines
+  SK_STANDARD_GAUGE = 4,  // 200 needles, 4.5 mm: SK550, SK56x, SK58x, SK840
+  SK_FINE_GAUGE = 5,      // 250 needles, 3.6 mm: SK570, SK830
+  SK_MID_GAUGE = 6,       // 150 needles, 6.5 mm: SK860
+  SK_BULKY = 7            // 110 needles, 9 mm: SK890
 };
+constexpr uint8_t FIRST_SILVER_REED_MACHINE_TYPE = 3U;
+constexpr uint8_t LAST_SILVER_REED_MACHINE_TYPE = 7U;
+
+// Number of needles of a machine type.
+uint8_t machine_needle_count(MachineType machine_type);
 
 // ayab-desktop cannot select a Silver Reed machine yet and always sends a
-// Brother type (0 to 2): accept them as OTHER_SK until it can (issue #95).
+// Brother type (0 to 2): accept them as SK_STANDARD_GAUGE until it can
+// (issue #95).
 constexpr bool ACCEPT_BROTHER_MACHINE_TYPES = true;
 constexpr uint8_t LAST_BROTHER_MACHINE_TYPE = 2U;
 
@@ -23,10 +33,10 @@ class KnittingProcess_ {
   int current_row;
   int current_stitch;
   KnittingState knitting_state;
-  // Machine type given by the last valid reqInit. Both types behave the same
-  // for now. The needle count of the machine (110 to 250) is not needed: each
-  // line covers the machine, see Ayab_::cnfLine().
-  MachineType machine_type = MachineType::OTHER_SK;
+  // Machine type given by the last valid reqInit: it sets the needle count,
+  // which limits the needle range of reqStart. The line length is taken from
+  // each cnfLine message, see Ayab_::cnfLine().
+  MachineType machine_type = MachineType::SK_STANDARD_GAUGE;
   Carriage carriage;
   Pattern pattern;
   CarriageState previousCarriageState = CarriageState();

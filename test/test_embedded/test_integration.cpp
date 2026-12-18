@@ -85,7 +85,9 @@ static void knit_250_needles(uint8_t hok) {
   digitalWrite(PinsCorrespondance::KSL, LOW);
   digitalWrite(PinsCorrespondance::HOK, hok);
 
-  uint8_t init_msg[] = {0x05, 0x04, 0x9e};
+  uint8_t init_msg[] = {0x05, static_cast<uint8_t>(MachineType::SK_FINE_GAUGE),
+                        0x00};
+  init_msg[2] = Ayab.CRC8(init_msg, 2);
   Ayab.receive(init_msg, sizeof(init_msg));
   KnittingProcess.knitting_loop();
 
