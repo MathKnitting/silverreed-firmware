@@ -17,13 +17,13 @@
 Pattern::Pattern() {
   /**
    * Init the pattern with default values.
-   * By default, the needle range is set to the full machine (0 to
-   * DEFAULT_MAX_NEEDLES needles). The buffer pointer is initialized to nullptr
-   * and must be set via set_buffer() before calling get_needle_state().
+   * By default, the needle range is the widest one reqStart can give (needles
+   * 0 to 255). The buffer pointer is initialized to nullptr and must be set
+   * via set_buffer() before calling get_needle_state().
    */
   this->buffer = nullptr;
   this->start_offset = 0;
-  this->end_offset = DEFAULT_MAX_NEEDLES;
+  this->end_offset = UINT8_MAX;
 }
 
 void Pattern::set_needle_range(uint8_t start_needle, uint8_t end_needle) {
@@ -57,7 +57,7 @@ bool Pattern::get_needle_state(int needle_in_pattern,
    * @param direction The direction of the carriage to choose the correct side
    * of the pattern.
    * @return The state of the needle, or false if no line has been received
-   * yet (the buffer is not set).
+   * yet (the buffer is not set) or if the needle is outside the needle range.
    */
   if (!this->is_buffer_set()) {
     // The carriage can reach the pattern section before the first line
@@ -65,6 +65,11 @@ bool Pattern::get_needle_state(int needle_in_pattern,
     return false;
   }
   int needle_offset = needle_index(needle_in_pattern, direction);
+  if (needle_offset < this->start_offset || needle_offset > this->end_offset) {
+    // The pattern section set by the point cams is wider than the needle
+    // range: do not select the needle, and never read outside the line.
+    return false;
+  }
   return read_bit_little_endian(needle_offset);
 }
 

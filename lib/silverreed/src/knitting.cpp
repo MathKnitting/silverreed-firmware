@@ -82,6 +82,9 @@ bool KnittingProcess_::start_knitting(uint8_t start_needle, uint8_t end_needle,
    * This function is called when Ayab sends a request to start the knitting
    * process (reqStart).
    *
+   * The needle count of the machine is not checked here: the firmware does
+   * not know it. Each line must cover end_needle, see set_next_line().
+   *
    * @param start_needle The first needle of the pattern.
    * @param end_needle The last needle of the pattern.
    * @param continuous_reporting_enabled If the continuous reporting is enabled.
@@ -92,11 +95,6 @@ bool KnittingProcess_::start_knitting(uint8_t start_needle, uint8_t end_needle,
   // Validate needle range
   if (end_needle < start_needle) {
     DEBUG_PRINTLN("Invalid needle range: end < start");
-    return false;
-  }
-
-  if (end_needle >= DEFAULT_MAX_NEEDLES) {
-    DEBUG_PRINTLN("Invalid needle range: exceeds maximum");
     return false;
   }
 
@@ -140,7 +138,7 @@ void KnittingProcess_::start_knitting_if_carriage_moves() {
 }
 
 void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
-                                     uint8_t* line) {
+                                     uint8_t* line, uint8_t line_len) {
   /**
    * Set the next line of the pattern.
    * This function is called when Ayab sends a line of the pattern (cnfLine).
@@ -148,6 +146,8 @@ void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
    * @param line_number The number of the line.
    * @param last_line_flag If the line is the last line of the pattern.
    * @param line The buffer of the line.
+   * @param line_len The number of pixel data bytes in the line. A line too
+   * short to hold end_needle is ignored.
    *
    * @warning This function assumes the knitting process is in a valid state
    * (WaitingStart or Knitting). It should only be called in response to
@@ -170,6 +170,11 @@ void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
 
   if (line == nullptr) {
     DEBUG_PRINTLN("set_next_line: null buffer");
+    return;
+  }
+
+  if (static_cast<unsigned int>(line_len) * BITS_PER_BYTE <= this->end_needle) {
+    DEBUG_PRINTLN("set_next_line: line too short for the needle range");
     return;
   }
 

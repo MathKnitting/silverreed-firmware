@@ -80,7 +80,6 @@ const unsigned long SOLENOID_INACTIVITY_TIMEOUT_MS =
 const uint8_t START_CCP_RISING_EDGES = 3;
 
 // Pattern and needle configuration
-const uint8_t DEFAULT_MAX_NEEDLES = 200;  // Default maximum needle count
 const int CARRIAGE_OFF_PATTERN = -1;  // Sentinel value: carriage not on pattern
 
 // Bit manipulation constants

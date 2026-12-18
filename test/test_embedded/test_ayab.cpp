@@ -125,6 +125,81 @@ void test_cnfLine_invalid_checksum() {
   TEST_ASSERT_EQUAL_PTR(buffer_before, buffer_after);
 }
 
+// Build a cnfLine message with data_len bytes of pixel data (byte i = i + 1)
+// and its CRC. Returns the message length.
+static size_t make_cnf_line(uint8_t* msg, uint8_t data_len) {
+  msg[0] = static_cast<uint8_t>(AYAB_API::cnfLine);
+  msg[1] = 0x00;  // line number
+  msg[2] = 0x00;  // color
+  msg[3] = 0x00;  // flags
+  for (uint8_t i = 0U; i < data_len; i++) {
+    msg[CNF_LINE_HEADER_LEN + i] = i + 1U;
+  }
+  msg[CNF_LINE_HEADER_LEN + data_len] =
+      Ayab.CRC8(msg, CNF_LINE_HEADER_LEN + data_len);
+  return data_len + CNF_LINE_OVERHEAD_LEN;
+}
+
+// Init the knitting process and send a reqStart for the needle range.
+static void start_needles(uint8_t start_needle, uint8_t end_needle) {
+  KnittingProcess.reset();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  uint8_t msg[] = {static_cast<uint8_t>(AYAB_API::reqStart), start_needle,
+                   end_needle, 0x02, 0x00};
+  msg[4] = Ayab.CRC8(msg, 4);
+  Ayab.receive(msg, sizeof(msg));
+  TEST_ASSERT_EQUAL(Knitting, KnittingProcess.get_knitting_state());
+}
+
+void test_cnfLine_machine_widths() {
+  // ceil(needle count / 8) bytes for each Silver Reed width
+  const uint8_t needles[] = {110, 150, 200, 250};
+  const uint8_t data_lens[] = {14, 19, 25, 32};
+  for (uint8_t w = 0U; w < sizeof(needles); w++) {
+    start_needles(0, needles[w] - 1U);
+    uint8_t msg[MAX_LINE_BUFFER_LEN + CNF_LINE_OVERHEAD_LEN];
+    size_t size = make_cnf_line(msg, data_lens[w]);
+    Ayab.receive(msg, size);
+
+    const uint8_t* line = KnittingProcess.get_pattern().get_buffer();
+    TEST_ASSERT_NOT_NULL_MESSAGE(line, "line of this width not accepted");
+    for (uint8_t i = 0U; i < MAX_LINE_BUFFER_LEN; i++) {
+      // inverted data, then 0 (not selected) past the data
+      uint8_t expected = i < data_lens[w] ? static_cast<uint8_t>(~(i + 1U)) : 0;
+      TEST_ASSERT_EQUAL_HEX8(expected, line[i]);
+    }
+  }
+  KnittingProcess.reset();
+}
+
+void test_cnfLine_too_long() {
+  start_needles(0, 199);
+  uint8_t msg[MAX_LINE_BUFFER_LEN + 1U + CNF_LINE_OVERHEAD_LEN];
+  size_t size = make_cnf_line(msg, MAX_LINE_BUFFER_LEN + 1U);
+  Ayab.receive(msg, size);
+  TEST_ASSERT_NULL(KnittingProcess.get_pattern().get_buffer());
+  KnittingProcess.reset();
+}
+
+void test_cnfLine_without_data() {
+  start_needles(0, 0);
+  uint8_t msg[CNF_LINE_OVERHEAD_LEN];
+  size_t size = make_cnf_line(msg, 0);
+  Ayab.receive(msg, size);
+  TEST_ASSERT_NULL(KnittingProcess.get_pattern().get_buffer());
+  KnittingProcess.reset();
+}
+
+void test_cnfLine_too_short_for_range() {
+  // 19 bytes (150 needles) cannot hold needle 199
+  start_needles(0, 199);
+  uint8_t msg[MAX_LINE_BUFFER_LEN + CNF_LINE_OVERHEAD_LEN];
+  size_t size = make_cnf_line(msg, 19);
+  Ayab.receive(msg, size);
+  TEST_ASSERT_NULL(KnittingProcess.get_pattern().get_buffer());
+  KnittingProcess.reset();
+}
+
 void test_reqInit_valid() {
   KnittingProcess.reset();
 
@@ -383,6 +458,10 @@ void run_module_ayab_tests() {
   RUN_TEST(test_reqStart_insufficient_buffer);
   RUN_TEST(test_cnfLine_valid_checksum);
   RUN_TEST(test_cnfLine_invalid_checksum);
+  RUN_TEST(test_cnfLine_machine_widths);
+  RUN_TEST(test_cnfLine_too_long);
+  RUN_TEST(test_cnfLine_without_data);
+  RUN_TEST(test_cnfLine_too_short_for_range);
   RUN_TEST(test_reqInit_valid);
   RUN_TEST(test_reqInit_when_not_idle);
   RUN_TEST(test_reqInit_during_active_knitting);

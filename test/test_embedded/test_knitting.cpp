@@ -94,6 +94,35 @@ void test_knitting_edge_cases() {
   TEST_ASSERT_TRUE(result);
   TEST_ASSERT_EQUAL(0, KnittingProcess.get_start_needle());
   TEST_ASSERT_EQUAL(199, KnittingProcess.get_end_needle());
+
+  // 250-needle machines (SK570, SK830): the firmware does not limit the range
+  KnittingProcess.reset();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  result = KnittingProcess.start_knitting(0, 249, false, false);
+  TEST_ASSERT_TRUE(result);
+  TEST_ASSERT_EQUAL(249, KnittingProcess.get_end_needle());
+}
+
+void test_knitting_line_too_short_ignored() {
+  // A line must hold end_needle: 14 bytes hold needles 0 to 111 only.
+  uint8_t line[MAX_LINE_BUFFER_LEN] = {0};
+  KnittingProcess.reset();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.start_knitting(0, 199, false, false);
+  KnittingProcess.set_next_line(0, false, line, 14);
+  TEST_ASSERT_NULL(KnittingProcess.get_pattern().get_buffer());
+
+  // 25 bytes hold needles 0 to 199
+  KnittingProcess.set_next_line(0, false, line, 25);
+  TEST_ASSERT_NOT_NULL(KnittingProcess.get_pattern().get_buffer());
+
+  // 14 bytes are enough on a 110-needle machine (SK890)
+  KnittingProcess.reset();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.start_knitting(0, 109, false, false);
+  KnittingProcess.set_next_line(0, false, line, 14);
+  TEST_ASSERT_NOT_NULL(KnittingProcess.get_pattern().get_buffer());
+  KnittingProcess.reset();
 }
 
 void test_knitting_waiting_start_carriage_detection() {
@@ -254,8 +283,8 @@ void test_knitting_restart_after_last_line() {
   KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
   KnittingProcess.start_knitting(84, 116, false, false);
   KnittingProcess.knitting_loop();  // Requests row 0
-  KnittingProcess.set_next_line(0, false, line);
-  KnittingProcess.set_next_line(1, true, line);
+  KnittingProcess.set_next_line(0, false, line, MAX_LINE_BUFFER_LEN);
+  KnittingProcess.set_next_line(1, true, line, MAX_LINE_BUFFER_LEN);
   TEST_ASSERT_EQUAL(Idle, KnittingProcess.get_knitting_state());
   TEST_ASSERT_FALSE(KnittingProcess.is_solenoid_powered());
 
@@ -278,6 +307,7 @@ void test_knitting_restart_after_last_line() {
 }
 
 void run_module_knitting_tests() {
+  RUN_TEST(test_knitting_line_too_short_ignored);
   RUN_TEST(test_knitting_state_transitions);
   RUN_TEST(test_knitting_needle_index_tracking);
   RUN_TEST(test_knitting_edge_cases);

@@ -154,6 +154,24 @@ void test_pattern_edge_cases() {
   TEST_ASSERT_NULL(pattern.get_buffer());
 }
 
+void test_pattern_outside_needle_range() {
+  // The point cams can make the pattern section wider than the needle range:
+  // the needles outside the range are never selected and the line is never
+  // read outside its bytes.
+  Pattern pattern;
+  pattern.set_needle_range(4, 11);  // 8 needles
+  uint8_t buffer[] = {0xFF, 0xFF};
+  pattern.set_buffer(buffer);
+
+  TEST_ASSERT_TRUE(pattern.get_needle_state(0, TO_RIGHT));   // needle 4
+  TEST_ASSERT_TRUE(pattern.get_needle_state(7, TO_RIGHT));   // needle 11
+  TEST_ASSERT_FALSE(pattern.get_needle_state(8, TO_RIGHT));  // needle 12
+  TEST_ASSERT_TRUE(pattern.get_needle_state(0, TO_LEFT));    // needle 11
+  TEST_ASSERT_TRUE(pattern.get_needle_state(7, TO_LEFT));    // needle 4
+  TEST_ASSERT_FALSE(pattern.get_needle_state(8, TO_LEFT));   // needle 3
+  TEST_ASSERT_FALSE(pattern.get_needle_state(12, TO_LEFT));  // needle -1
+}
+
 void run_module_pattern_tests() {
   RUN_TEST(test_pattern_needle_index_to_right);
   RUN_TEST(test_pattern_needle_index_to_left);
@@ -162,4 +180,5 @@ void run_module_pattern_tests() {
   RUN_TEST(test_pattern_get_needle_state_to_left);
   RUN_TEST(test_pattern_integration_with_real_data);
   RUN_TEST(test_pattern_edge_cases);
+  RUN_TEST(test_pattern_outside_needle_range);
 }

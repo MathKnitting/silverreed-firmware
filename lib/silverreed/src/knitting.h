@@ -24,7 +24,8 @@ class KnittingProcess_ {
   int current_stitch;
   KnittingState knitting_state;
   // Machine type given by the last valid reqInit. Both types behave the same
-  // for now (200 needles).
+  // for now. The needle count of the machine (110 to 250) is not needed: each
+  // line covers the machine, see Ayab_::cnfLine().
   MachineType machine_type = MachineType::OTHER_SK;
   Carriage carriage;
   Pattern pattern;
@@ -69,7 +70,8 @@ class KnittingProcess_ {
   bool init(uint8_t machine_type);
   bool start_knitting(uint8_t start_needle, uint8_t end_needle,
                       bool continuousReportingEnabled, bool beeperEnabled);
-  void set_next_line(uint8_t line_number, bool last_line_flag, uint8_t* line);
+  void set_next_line(uint8_t line_number, bool last_line_flag, uint8_t* line,
+                     uint8_t line_len);
   int get_current_needle_index() const { return current_needle_index; }
   const Pattern& get_pattern() const { return pattern; }
   uint8_t get_start_needle() const { return start_needle; }

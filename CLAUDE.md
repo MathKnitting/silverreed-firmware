@@ -104,7 +104,7 @@ The firmware is organized into three main layers:
 
 5. **Pattern Management** ([lib/silverreed/src/pattern.h](lib/silverreed/src/pattern.h)/[pattern.cpp](lib/silverreed/src/pattern.cpp))
    - Stores and manages knitting pattern data
-   - Line-based pattern data structure (up to MAX_LINE_BUFFER_LEN = 25 bytes per line)
+   - Line-based pattern data structure: 1 bit per needle, ceil(needle count / 8) bytes per line, taken from the cnfLine message size (up to MAX_LINE_BUFFER_LEN = 32 bytes, 256 needles; 110 to 250 needles depending on the Silver Reed model)
 
 ### Pin Configuration ([lib/silverreed/src/config.h](lib/silverreed/src/config.h))
 Hardware pins are defined in `PinsCorrespondance` namespace:
