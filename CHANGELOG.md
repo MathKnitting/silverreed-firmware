@@ -1,3 +1,10 @@
+# [1.13.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.12.0...v1.13.0) (2026-12-19)
+
+
+### Features
+
+* handle sk needle count ([c840915](https://github.com/MathKnitting/silverreed-firmware/commit/c8409159a601aca5f8972a80ec2d21aa1668b920))
+
 # [1.12.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.11.2...v1.12.0) (2026-12-13)
 
 
