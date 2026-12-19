@@ -1,0 +1,54 @@
+# Development Setup
+
+The project uses [PlatformIO](https://platformio.org/) to build the firmware, [uv](https://docs.astral.sh/uv/) for the Python tools and [taskipy](https://github.com/taskipy/taskipy) for the commands (`uv run task …`, defined in `pyproject.toml`).
+
+## Installation
+
+Prerequisites: git, Python 3.12 or later, and uv.
+
+```shell
+git clone https://github.com/MathKnitting/silverreed-firmware.git
+cd silverreed-firmware
+curl -LsSf https://astral.sh/uv/install.sh | sh   # if uv is not installed
+uv sync --all-groups
+uv run task init
+```
+
+`uv run task init` installs the pre-commit hooks and initialises PlatformIO (with the CLion project files).
+
+## Commands
+
+| Command | Use |
+|---|---|
+| `uv run task build` | Build the firmware (`esp32c3` environment) |
+| `uv run task upload` | Build and flash the board over USB |
+| `uv run task monitor` | Serial monitor of the board |
+| `uv run task test -e simavr` | Run the tests, see [Tests](tests.md) |
+| `uv run task lint` | Run the pre-commit hooks on all files |
+| `uv run task wifi-setup` | Set the WiFi network of the board over USB, see [WiFi setup](../get-started/wifi.md) |
+| `uv run task wifi-check` | Check the WiFi connection to the board |
+| `uv run task docs-serve` | Serve this documentation locally, with live reload |
+| `uv run task docs-check` | Build the documentation and check its links |
+| `uv run task clean` | Remove the build files |
+
+Add `-e <environment>` to `build` or `upload` to choose another environment. `uv run task --list` lists all the commands.
+
+## PlatformIO environments
+
+| Environment | Content |
+|---|---|
+| `esp32c3` (default) | The firmware: AYAB over USB and WiFi |
+| `debug_esp32` | Diagnostic firmware, without AYAB ([`src/debug_esp32.cpp`](https://github.com/MathKnitting/silverreed-firmware/blob/main/src/debug_esp32.cpp)), see [Debugging](debug.md) |
+| `simavr` | Tests only: they run in the simavr AVR simulator (ATmega2560), see [Tests](tests.md) |
+
+The library in `lib/silverreed/` must still compile for AVR, for the tests: the WiFi files are guarded by `ARDUINO_ARCH_ESP32`.
+
+## Code style
+
+- **Formatting:** clang-format, Google style. The pre-commit hook formats the C++ files at each commit; `uv run task lint` runs it on all the files.
+- **Naming** ([`.clang-tidy`](https://github.com/MathKnitting/silverreed-firmware/blob/main/.clang-tidy)): `lower_case` for namespaces, functions and variables, `CamelCase` for structs and classes, `UPPER_CASE` for global constants, `m_` prefix for private members. clang-tidy is not a pre-commit hook: run it with `uv run platformio check -e esp32c3`.
+- **Commit messages:** [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`…), checked on each pull request. They set the next version number, see [Versions and releases](releases.md).
+
+## Continuous integration
+
+On each push and pull request, GitHub Actions ([`ci.yaml`](https://github.com/MathKnitting/silverreed-firmware/blob/main/.github/workflows/ci.yaml)) runs the pre-commit hooks, the tests in simavr and the build.

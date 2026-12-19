@@ -88,8 +88,8 @@ jobs:
       - name: Install dependencies
         run: uv sync --all-groups
 
-      - name: Build documentation
-        run: uv run task docs-build
+      - name: Build and check documentation
+        run: uv run task docs-check
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4

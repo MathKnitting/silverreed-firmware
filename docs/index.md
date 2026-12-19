@@ -1,60 +1,55 @@
-# Silverreed Firmware Documentation
+# AYAB on Silver Reed
 
-Open-source firmware for automating Silver Reed knitting machines using an ESP32-C3 board and the AYAB protocol.
+<div class="home-hero" markdown>
+<div class="home-hero__text" markdown>
 
-## Overview
+An open-source board and firmware to knit patterns on electronic Silver Reed knitting machines with [AYAB](https://ayab-knitting.com/), the free software already used for Brother machines.
 
-A modern, open-source solution for programming patterns on Silver Reed electronic knitting machines.
+The board replaces the original controller of the machine: it plugs into the carriage cable, is powered by a USB-C charger, and receives the pattern from AYAB over WiFi or USB.
 
-**Key Features:**
-- ESP32-C3 board, AYAB over USB and WiFi
-- AYAB Protocol v6 implementation
-- Real-time control
-- Full hardware and software documentation
+</div>
+<figure class="home-machine" markdown>
+  ![Drawing of a Silver Reed electronic knitting machine, with its carriage on the needle bed and the yarn tension mast](images/silverreed-patent-fr2343844-fig1.svg)
+</figure>
+</div>
 
-## Quick Start
+<div class="grid cards" markdown>
 
-```shell
-git clone https://github.com/MathKnitting/silverreed-firmware.git
-cd silverreed-firmware
-curl -LsSf https://astral.sh/uv/install.sh | sh
-uv sync --all-groups
-uv run task init
-uv run task build && uv run task upload
-```
+-   **Knit**
 
-See [Installation Guide](getting-started/installation.md) for details.
+    ---
 
-## Documentation Sections
+    From the board to the first knitted row: install the firmware, connect the board, set the WiFi, knit.
 
-**[Getting Started](getting-started/installation.md)**
-Installation, building, and uploading firmware
+    [Get started](get-started/index.md)
 
-**[Concepts](concepts/purpose.md)**
-Project purpose and how knitting machines work
+-   **Make the board**
 
-**[Hardware](hardware/esp32-board.md)**
-Board design, pin mapping, and connections
+    ---
 
-**[Firmware](firmware/architecture.md)**
-Architecture, components, and implementation
+    The board is not sold: it is made from the KiCad files of the repository. Its design notes and bill of materials are next to them.
 
-**[Development](development/setup.md)**
-Testing, debugging, and contributing
+    [Hardware on GitHub](https://github.com/MathKnitting/silverreed-firmware/tree/main/hardware)
 
-## Technology used
+-   **Develop the firmware**
 
-- **Platform:** ESP32-C3 (Arduino framework)
-- **Language:** C++11
-- **Build:** PlatformIO + uv + taskipy
-- **Protocol:** AYAB v6 with SLIP encoding
-- **Testing:** Unity + simavr (AVR simulator)
-- **Board Design:** Kicad 6
+    ---
 
-## Contributing
+    Architecture, development setup, tests, debugging and releases.
 
-Contributions welcome! Report issues or submit PRs on [GitHub](https://github.com/MathKnitting/silverreed-firmware).
+    [Firmware](firmware/architecture.md)
 
-## License
+</div>
 
-GPL-3.0-or-later - see [LICENSE](https://github.com/MathKnitting/silverreed-firmware/blob/main/LICENSE) and [NOTICE](https://github.com/MathKnitting/silverreed-firmware/blob/main/NOTICE.md)
+To understand how the machines and the protocol work, see [Concepts](concepts/purpose.md).
+
+## Status
+
+- Silver Reed support in AYAB desktop is not in a released version yet (see [AYAB desktop version](get-started/index.md#what-you-need)).
+
+
+## Contributing and license
+
+Report issues and submit pull requests on [GitHub](https://github.com/MathKnitting/silverreed-firmware).
+
+GPL-3.0-or-later: see [LICENSE](https://github.com/MathKnitting/silverreed-firmware/blob/main/LICENSE) and [NOTICE](https://github.com/MathKnitting/silverreed-firmware/blob/main/NOTICE.md).

@@ -1,61 +1,6 @@
 # WiFi
 
-The firmware of the [ESP32-C3 board](../hardware/esp32-board.md) speaks the AYAB protocol over USB and over WiFi at the same time.
-
-
-## Knitting over WiFi
-
-AYAB 1.1 and later finds the board on the network by itself: it appears as **ayab-silverreed** in the list of ports, next to the serial ports. The computer must be on the same network as the board.
-
-Only one program can knit at a time. While AYAB is connected over WiFi, the board ignores AYAB messages on USB; while it knits over USB, the board refuses WiFi connections.
-
-If the WiFi connection is lost while knitting, the board stops knitting and turns the solenoids off. It notices the loss at once if the connection is closed, or after about 10 seconds otherwise (TCP keep-alive). To continue, restart the pattern from the right row in AYAB. Resuming automatically after a reconnection needs changes in AYAB too ([#82](https://github.com/MathKnitting/silverreed-firmware/issues/82)).
-
-## Setting the WiFi network
-
-The board stores one WiFi network in its flash memory. The network is kept when the power is off. Two ways to set it:
-
-### Over USB
-
-Close AYAB, plug the board into the computer, then run:
-
-```shell
-uv run task wifi-setup
-```
-
-The script finds the board, asks for the network name and the password, and waits until the board is connected. Other options:
-
-```shell
-uv run task wifi-setup --scan              # list the networks the board sees
-uv run task wifi-setup --ssid MyNetwork    # give the network name
-uv run task wifi-setup --port /dev/cu.usbmodem1101
-```
-
-The script uses [Improv Serial](https://www.improv-wifi.com/serial/), an open protocol: web pages based on ESP Web Tools can set the network the same way from Chrome or Edge.
-
-### From the board's access point
-
-When no network is stored, or when the board cannot join the stored network within 20 seconds after it starts, it opens its own WiFi network, named **AYAB-SilverReed-XXXX** (the end of its MAC address). This network has no password.
-
-1. Connect a phone or a computer to **AYAB-SilverReed-XXXX**.
-2. The configuration page usually opens by itself. Otherwise open [http://192.168.4.1/](http://192.168.4.1/).
-3. Choose the network (**Scan for networks** lists the ones the board sees), type the password and click **Save and connect**.
-4. Connect the phone or computer back to your network.
-
-If the board cannot join the network, the access point comes back. While no device is connected to the access point, the board tries the stored network again every 5 minutes. Once it has been connected, the board keeps trying to reconnect after a WiFi outage and does not open its access point.
-
-The configuration page is also available on your network at [http://ayab-silverreed.local/](http://ayab-silverreed.local/), to change the network.
-
-!!! note
-    The network cannot be changed while knitting: writing to the flash and leaving the network would interrupt it.
-
-## Checking the connection
-
-```shell
-uv run task wifi-check
-```
-
-sends a few requests to the board over WiFi and prints the firmware version and the round-trip time.
+The firmware speaks the AYAB protocol over USB and over WiFi at the same time. To set the network and knit over WiFi, see [WiFi setup](../get-started/wifi.md). This page describes how it works.
 
 ## How it works
 
@@ -88,9 +33,3 @@ AYAB 1.1 uses only the mDNS service, the `path` TXT record and the binary WebSoc
 | Several WebSocket clients | all receive the answers, all can send | one client at a time |
 | ayab-webapp served by the board | yes | no: use ayab-webapp from its own site, or AYAB |
 | Firmware update over WiFi (OTA) | yes | no |
-
-## Limitations
-
-- The access point is open: while it is on, anyone nearby can open the configuration page.
-- The configuration page has no password either: anyone on your network can change the board's network. A password shown on the future screen is planned ([#80](https://github.com/MathKnitting/silverreed-firmware/issues/80)).
-- Flashing the merged release image erases the stored network ([#79](https://github.com/MathKnitting/silverreed-firmware/issues/79)).

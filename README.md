@@ -1,5 +1,9 @@
 # [Silverreed Firmware](./README.md)
 
+Firmware and board to knit patterns on Silver Reed machines with AYAB. Documentation: **https://mathknitting.github.io/silverreed-firmware/**
+
+The board design (KiCad files, design notes, bill of materials) is in [`hardware/`](hardware/README.md).
+
 <!-- Table of Contents -->
 
 - [Installation](#installation)
@@ -23,7 +27,7 @@ This project leverages:
 
 1. Clone the repo
    ```shell
-   git clone https://github.com/Knitall/silverreed-firmware.git
+   git clone https://github.com/MathKnitting/silverreed-firmware.git
    cd silverreed-firmware
    ```
 
@@ -68,10 +72,10 @@ uv run task lint
 # Open serial monitor
 uv run task monitor
 
-# Documentation
+# Documentation (deployed to GitHub Pages by CI on each tag)
 uv run task docs-serve            # Serve locally with hot-reload
 uv run task docs-build            # Build static site
-uv run task docs-deploy           # Deploy to GitHub Pages
+uv run task docs-check            # Build, then check links, anchors and nav
 
 # Clean build artifacts
 uv run task clean
