@@ -43,10 +43,10 @@ uv run task lint
 # Clean build artifacts
 uv run task clean
 
-# Documentation
+# Documentation (Zensical, configured in zensical.toml)
 uv run task docs-serve             # Serve docs locally with hot-reload
-uv run task docs-build             # Build static docs site
-uv run task docs-deploy            # Deploy to GitHub Pages
+uv run task docs-build             # Build static docs site (GitHub Pages is deployed by CI on each tag)
+uv run task docs-check             # Build, then check links, anchors, redirects and nav (Zensical does not)
 
 # Serial monitor
 uv run task monitor
@@ -59,7 +59,7 @@ uv run task --list
 ```
 
 ### Available Environments
-- `esp32c3` - ESP32-C3 board (default) (see docs/hardware/esp32-board.md). AYAB over USB and WiFi, see [docs/firmware/wifi.md](docs/firmware/wifi.md): the network is set over USB with `uv run task wifi-setup` (Improv Serial) or from the board's access point and configuration page
+- `esp32c3` - ESP32-C3 board (default) (see [hardware/README.md](hardware/README.md)). AYAB over USB and WiFi, see [docs/get-started/wifi.md](docs/get-started/wifi.md) and [docs/firmware/wifi.md](docs/firmware/wifi.md): the network is set over USB with `uv run task wifi-setup` (Improv Serial) or from the board's access point and configuration page
 - `debug_esp32` - ESP32-C3 diagnostic firmware ([src/debug_esp32.cpp](src/debug_esp32.cpp)): no AYAB, knits one needle out of two and prints the CCP needle count of each row on USB
 - `simavr` - Test environment only: the test suite runs in the simavr AVR simulator (ATmega2560). The library must therefore still compile for AVR: the WiFi files are guarded by `ARDUINO_ARCH_ESP32`
 
@@ -137,7 +137,7 @@ In simavr, [scripts/simavr_test.sh](scripts/simavr_test.sh) fails the run when U
 
 The project enforces Google C++ style via:
 - **clang-format** with Google style (pre-commit hook)
-- **clang-tidy** with naming conventions:
+- **clang-tidy** with naming conventions (not a pre-commit hook: `uv run platformio check -e esp32c3`):
   - `lower_case` for namespaces, functions, variables
   - `CamelCase` for structs/classes
   - `UPPER_CASE` for global constants
@@ -147,9 +147,9 @@ Pre-commit hooks run automatically on commit. Run manually with `uv run task lin
 
 ## PCB Silkscreen and Placement
 
-Any change to the PCB ([hardware/ayab-silver-reed-esp32.kicad_pcb](hardware/ayab-silver-reed-esp32.kicad_pcb)) must follow the "Silkscreen rules" section of [docs/hardware/esp32-board.md](docs/hardware/esp32-board.md#silkscreen-rules). In short: every part shows its reference and never its value; text is 1 mm high, 0.8 mm wide and 0.15 mm thick; it sits right beside its part, never under a part or over a via hole; it is horizontal, or rotated by 90° if there is no room. If it still does not fit, either move a part, track or via by following the placement rules below, or use the clearest position and document the exception.
+Any change to the PCB ([hardware/ayab-silver-reed-esp32.kicad_pcb](hardware/ayab-silver-reed-esp32.kicad_pcb)) must follow the "Silkscreen rules" section of [hardware/README.md](hardware/README.md#silkscreen-rules). In short: every part shows its reference and never its value; text is 1 mm high, 0.8 mm wide and 0.15 mm thick; it sits right beside its part, never under a part or over a via hole; it is horizontal, or rotated by 90° if there is no room. If it still does not fit, either move a part, track or via by following the placement rules below, or use the clearest position and document the exception.
 
-Parts can be moved to align them or make room for text, but in small steps: one small area at a time, reviewed by the user before starting on another one. When moving parts or vias, follow the "Placement rules" section of [the same page](docs/hardware/esp32-board.md#placement-rules). In short: never move power supply parts (around U1 and U5) away from their regulator, and never add a via hole in an SMD pad. The DRC checks neither, so compare the distances and check the pads before installing a change.
+Parts can be moved to align them or make room for text, but in small steps: one small area at a time, reviewed by the user before starting on another one. When moving parts or vias, follow the "Placement rules" section of [the same page](hardware/README.md#placement-rules). In short: never move power supply parts (around U1 and U5) away from their regulator, and never add a via hole in an SMD pad. The DRC checks neither, so compare the distances and check the pads before installing a change.
 
 Close KiCad before editing its files with a script, otherwise saving in KiCad can overwrite the changes. After a scripted edit, check that no pad or existing via has changed net: KiCad can silently reassign a via touched by a new track. If copper, parts or vias changed, refill the zones. Always run `kicad-cli pcb drc`.
 
@@ -166,7 +166,7 @@ The firmware version is automatically managed through git tags and injected at b
    - Parsing functions to extract major, minor, and patch numbers
 5. **AYAB protocol** uses this version in the `cnfInfo` response:
    - Bytes 2-4: Parsed version numbers (major, minor, patch)
-   - Bytes 5-21: Full version string including suffixes like "-dirty"
+   - Bytes 5-21: Version suffix without its separator ("dirty" for "1.3.2-dirty", "indev" without git)
 
 ### Version Format
 - **Released builds**: `1.3.2` (from git tag `v1.3.2`)
@@ -174,13 +174,7 @@ The firmware version is automatically managed through git tags and injected at b
 - **Fallback**: `indev` (if git is unavailable)
 
 ### Creating a New Release
-To release a new version:
-```shell
-git tag v1.4.0
-git push origin v1.4.0
-```
-
-The version will be automatically extracted and embedded in all subsequent builds.
+Releases are made by semantic-release ([.github/workflows/.semantic-release.yaml](.github/workflows/.semantic-release.yaml)) at each push on `main`: do not create tags by hand. The Conventional Commit messages set the version (`fix:` patch, `feat:` minor, `BREAKING CHANGE:` major); it updates CHANGELOG.md, tags `vX.Y.Z` and creates the GitHub release. The tag then runs [build.yaml](.github/workflows/build.yaml), which attaches `firmware-esp32c3.bin` to the release and publishes the docs. See [docs/firmware/releases.md](docs/firmware/releases.md).
 
 ## Debugging
 

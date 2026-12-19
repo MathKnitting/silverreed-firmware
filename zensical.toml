@@ -1,0 +1,93 @@
+[project]
+site_name = "AYAB on Silver Reed"
+site_description = "Open-source board and firmware to knit patterns on Silver Reed machines with AYAB"
+site_url = "https://mathknitting.github.io/silverreed-firmware/"
+repo_name = "MathKnitting/silverreed-firmware"
+repo_url = "https://github.com/MathKnitting/silverreed-firmware"
+copyright = "GPL-3.0-or-later"
+extra_css = ["stylesheets/extra.css"]
+
+nav = [
+  { "Home" = "index.md" },
+  { "Get Started" = [
+    "get-started/index.md",
+    { "Install the Firmware" = "get-started/install-firmware.md" },
+    { "Connect the Board" = "get-started/connect.md" },
+    { "First Knit" = "get-started/first-knit.md" },
+    { "WiFi Setup" = "get-started/wifi.md" },
+    { "Troubleshooting" = "get-started/troubleshooting.md" },
+  ] },
+  { "Concepts" = [
+    { "Project Purpose" = "concepts/purpose.md" },
+    { "Silver Reed Machines" = "concepts/knitting-machines.md" },
+    { "Glossary" = "concepts/glossary.md" },
+  ] },
+  { "Firmware" = [
+    { "Architecture" = "firmware/architecture.md" },
+    { "WiFi" = "firmware/wifi.md" },
+    { "Development Setup" = "firmware/development.md" },
+    { "Tests" = "firmware/tests.md" },
+    { "Debugging" = "firmware/debug.md" },
+    { "Versions and Releases" = "firmware/releases.md" },
+  ] },
+  { "Links" = "links.md" },
+]
+
+[project.theme]
+language = "en"
+custom_dir = "overrides"
+favicon = "images/favicon.svg"
+features = [
+  "content.code.copy",
+  "content.tabs.link",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.top",
+  "search.highlight",
+  "toc.follow",
+]
+
+[project.theme.font]
+text = "Nunito Sans"
+code = "JetBrains Mono"
+
+[project.theme.icon]
+# Letters of the AYAB logo engraved on the enclosure: overrides/.icons/ayab/letters.svg
+logo = "ayab/letters"
+repo = "fontawesome/brands/github"
+
+# Colours of the videos (communication/videos/theme.py): see docs/stylesheets/extra.css.
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+def_list = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight.anchor_linenums = true
+pymdownx.inlinehilite = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true

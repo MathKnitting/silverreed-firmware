@@ -1,4 +1,4 @@
-# How Silver Reed Knitting Machines Work
+# Silver Reed Machines
 
 ## Introduction to Knitting Machines
 
@@ -30,7 +30,7 @@ The bed contains **110 to 250 needles** depending on the model, numbered from th
 | 150 | 6.5 mm | SK860 | 6 (mid gauge) |
 | 110 | 9 mm | SK890 | 7 (bulky) |
 
-The machine type sets the needle count, which limits the needle range of `reqStart`. AYAB sends each line with 1 bit per needle of the machine (`ceil(needles / 8)` bytes, 32 at most), and the firmware takes its length from the message.
+The machine type sets the needle count, which limits the needle range of `reqStart`. Types 5 to 7 need firmware 1.13.0 or later. AYAB sends each line with 1 bit per needle of the machine (`ceil(needles / 8)` bytes, 32 at most), and the firmware takes its length from the message.
 
 Each needle can be in different positions:
 
@@ -95,7 +95,7 @@ The firmware reads and controls several signals:
 | 3 | **DOB** | Digital | Output | Data Out Buffer - controls the needle |
 | 4 | **CCP** | Digital | Input | Clock Pulse - counts needles |
 | 5 | **HOK** | Digital | Input | Carriage direction (LEFT/RIGHT) |
-| 6 | **16V** | Power | Supply | Solenoid power supply (16V) |
+| 6 | **Vsol** | Power | Supply | Solenoid power supply (see [Solenoid supply](https://github.com/MathKnitting/silverreed-firmware/blob/main/hardware/README.md#solenoid-supply)) |
 | 7 | **5V** | Power | Supply | Global power supply (5V) |
 | 8 | **GND** | Ground | Common | Common ground |
 
@@ -131,4 +131,4 @@ KSL: ────┘                  └────
 - `KSL = HIGH`: Carriage is between the pattern CAMs (knitting pattern zone)
 - `KSL = LOW`: Carriage is outside pattern zone
 
-This allows the firmware to know when to activate pattern selection and optimize communication by only transferring data for the active zone.
+The firmware only selects needles in this zone, and counts them from the point cam where the carriage enters it: there must be as many needles between the point cams as in the needle range chosen in AYAB (see [First knit](../get-started/first-knit.md#knit)).
