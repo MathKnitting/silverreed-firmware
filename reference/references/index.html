@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- Redirect from a page that moved in the documentation rework. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Page moved</title>
+<meta name="robots" content="noindex">
+<script>
+  var root = "../../";
+  var anchors = {};
+  var hash = location.hash.slice(1);
+  location.replace(root + (anchors[hash] || "links/"));
+</script>
+<meta http-equiv="refresh" content="0; url=../../links/">
+</head>
+<body><p>This page has moved: <a href="../../links/">links/</a>.</p></body>
+</html>
