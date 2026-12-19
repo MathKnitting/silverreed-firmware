@@ -1,3 +1,10 @@
+## [1.13.1](https://github.com/MathKnitting/silverreed-firmware/compare/v1.13.0...v1.13.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* slip receive buffer ([9b21424](https://github.com/MathKnitting/silverreed-firmware/commit/9b21424793b01a16f42101c06ce5aec00d45ef97))
+
 # [1.13.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.12.0...v1.13.0) (2026-12-19)
 
 
