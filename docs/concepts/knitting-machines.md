@@ -20,7 +20,19 @@ The **carriage** is the moving part that travels left to right across the needle
 
 ### The Needle Bed
 
-The bed contains **200 needles** numbered sequentially. Each needle can be in different positions:
+The bed contains **110 to 250 needles** depending on the model, numbered from the center: half on the left (L), half on the right (R).
+
+| Needles | Pitch | Models | AYAB machine type (`reqInit`) |
+|---|---|---|---|
+| 200 | 4.5 mm | SK500 | 3 (SK500) |
+| 200 | 4.5 mm | SK550, SK560, SK561, SK562, SK580, SK581, SK840 | 4 (standard gauge) |
+| 250 | 3.6 mm | SK570, SK830 | 5 (fine gauge) |
+| 150 | 6.5 mm | SK860 | 6 (mid gauge) |
+| 110 | 9 mm | SK890 | 7 (bulky) |
+
+The machine type sets the needle count, which limits the needle range of `reqStart`. AYAB sends each line with 1 bit per needle of the machine (`ceil(needles / 8)` bytes, 32 at most), and the firmware takes its length from the message.
+
+Each needle can be in different positions:
 
 - **Position A** (back): the needle knits
 - **Position B** (forward): the needle is in hold

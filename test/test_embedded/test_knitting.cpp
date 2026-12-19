@@ -14,14 +14,14 @@ void test_knitting_state_transitions() {
   TEST_ASSERT_EQUAL(Idle, KnittingProcess.get_knitting_state());
 
   // After init, should be WaitingStart
-  bool init_result =
-      KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  bool init_result = KnittingProcess.init(
+      static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
   TEST_ASSERT_TRUE(init_result);
   TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
 
   // Calling init again should reset the knitting process
-  init_result =
-      KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  init_result = KnittingProcess.init(
+      static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
   TEST_ASSERT_TRUE(init_result);
   TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
 
@@ -81,7 +81,7 @@ void test_knitting_edge_cases() {
   KnittingProcess.reset();
 
   // Test start_needle == end_needle (single needle)
-  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
   bool result = KnittingProcess.start_knitting(100, 100, false, false);
   TEST_ASSERT_TRUE(result);
   TEST_ASSERT_EQUAL(100, KnittingProcess.get_start_needle());
@@ -89,16 +89,50 @@ void test_knitting_edge_cases() {
 
   // Reset and test maximum range
   KnittingProcess.reset();
-  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
   result = KnittingProcess.start_knitting(0, 199, false, false);
   TEST_ASSERT_TRUE(result);
   TEST_ASSERT_EQUAL(0, KnittingProcess.get_start_needle());
   TEST_ASSERT_EQUAL(199, KnittingProcess.get_end_needle());
+
+  // The range is limited by the needle count of the machine type
+  KnittingProcess.reset();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
+  TEST_ASSERT_FALSE(KnittingProcess.start_knitting(0, 200, false, false));
+
+  // 250-needle machines (SK570, SK830)
+  KnittingProcess.reset();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_FINE_GAUGE));
+  result = KnittingProcess.start_knitting(0, 249, false, false);
+  TEST_ASSERT_TRUE(result);
+  TEST_ASSERT_EQUAL(249, KnittingProcess.get_end_needle());
+}
+
+void test_knitting_line_too_short_ignored() {
+  // A line must hold end_needle: 14 bytes hold needles 0 to 111 only.
+  uint8_t line[MAX_LINE_BUFFER_LEN] = {0};
+  KnittingProcess.reset();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
+  KnittingProcess.start_knitting(0, 199, false, false);
+  KnittingProcess.set_next_line(0, false, line, 14);
+  TEST_ASSERT_NULL(KnittingProcess.get_pattern().get_buffer());
+
+  // 25 bytes hold needles 0 to 199
+  KnittingProcess.set_next_line(0, false, line, 25);
+  TEST_ASSERT_NOT_NULL(KnittingProcess.get_pattern().get_buffer());
+
+  // 14 bytes are enough on a 110-needle machine (SK890)
+  KnittingProcess.reset();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_BULKY));
+  KnittingProcess.start_knitting(0, 109, false, false);
+  KnittingProcess.set_next_line(0, false, line, 14);
+  TEST_ASSERT_NOT_NULL(KnittingProcess.get_pattern().get_buffer());
+  KnittingProcess.reset();
 }
 
 void test_knitting_waiting_start_carriage_detection() {
   KnittingProcess.reset();
-  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
 
   TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
 
@@ -218,7 +252,7 @@ void test_knitting_waiting_start_power_timeout() {
   // the solenoid power must turn off after the inactivity timeout, and turn
   // on again when the carriage moves (issue #64).
   KnittingProcess.reset();
-  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
 
   digitalWrite(PinsCorrespondance::CCP, LOW);
   digitalWrite(PinsCorrespondance::HOK, LOW);
@@ -251,17 +285,17 @@ void test_knitting_restart_after_last_line() {
   digitalWrite(PinsCorrespondance::CCP, LOW);
 
   uint8_t line[MAX_LINE_BUFFER_LEN] = {0};
-  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
   KnittingProcess.start_knitting(84, 116, false, false);
   KnittingProcess.knitting_loop();  // Requests row 0
-  KnittingProcess.set_next_line(0, false, line);
-  KnittingProcess.set_next_line(1, true, line);
+  KnittingProcess.set_next_line(0, false, line, MAX_LINE_BUFFER_LEN);
+  KnittingProcess.set_next_line(1, true, line, MAX_LINE_BUFFER_LEN);
   TEST_ASSERT_EQUAL(Idle, KnittingProcess.get_knitting_state());
   TEST_ASSERT_FALSE(KnittingProcess.is_solenoid_powered());
 
   // Second pattern: row 0 must be requested at the first loop
-  TEST_ASSERT_TRUE(
-      KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK)));
+  TEST_ASSERT_TRUE(KnittingProcess.init(
+      static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE)));
   TEST_ASSERT_TRUE(KnittingProcess.start_knitting(84, 116, false, false));
   TEST_ASSERT_FALSE(KnittingProcess.is_line_requested());
   KnittingProcess.knitting_loop();
@@ -278,6 +312,7 @@ void test_knitting_restart_after_last_line() {
 }
 
 void run_module_knitting_tests() {
+  RUN_TEST(test_knitting_line_too_short_ignored);
   RUN_TEST(test_knitting_state_transitions);
   RUN_TEST(test_knitting_needle_index_tracking);
   RUN_TEST(test_knitting_edge_cases);

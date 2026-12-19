@@ -42,6 +42,21 @@ void KnittingProcess_::clear() {
   this->ind_state_pending = false;
 }
 
+uint8_t machine_needle_count(MachineType machine_type) {
+  switch (machine_type) {
+    case MachineType::SK_FINE_GAUGE:
+      return 250U;
+    case MachineType::SK_MID_GAUGE:
+      return 150U;
+    case MachineType::SK_BULKY:
+      return 110U;
+    case MachineType::SK500:
+    case MachineType::SK_STANDARD_GAUGE:
+    default:
+      return 200U;
+  }
+}
+
 bool KnittingProcess_::init(uint8_t machine_type) {
   /**
    * Initialize the knitting process.
@@ -59,10 +74,10 @@ bool KnittingProcess_::init(uint8_t machine_type) {
 
   if (ACCEPT_BROTHER_MACHINE_TYPES &&
       machine_type <= LAST_BROTHER_MACHINE_TYPE) {
-    machine_type = static_cast<uint8_t>(MachineType::OTHER_SK);
+    machine_type = static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE);
   }
-  if (machine_type != static_cast<uint8_t>(MachineType::SK500) &&
-      machine_type != static_cast<uint8_t>(MachineType::OTHER_SK)) {
+  if (machine_type < FIRST_SILVER_REED_MACHINE_TYPE ||
+      machine_type > LAST_SILVER_REED_MACHINE_TYPE) {
     DEBUG_PRINTLN("reqInit: not a Silver Reed machine type");
     return false;
   }
@@ -82,6 +97,9 @@ bool KnittingProcess_::start_knitting(uint8_t start_needle, uint8_t end_needle,
    * This function is called when Ayab sends a request to start the knitting
    * process (reqStart).
    *
+   * The range must fit in the needle count of the machine type given by
+   * reqInit. Each line must also cover end_needle, see set_next_line().
+   *
    * @param start_needle The first needle of the pattern.
    * @param end_needle The last needle of the pattern.
    * @param continuous_reporting_enabled If the continuous reporting is enabled.
@@ -95,8 +113,8 @@ bool KnittingProcess_::start_knitting(uint8_t start_needle, uint8_t end_needle,
     return false;
   }
 
-  if (end_needle >= DEFAULT_MAX_NEEDLES) {
-    DEBUG_PRINTLN("Invalid needle range: exceeds maximum");
+  if (end_needle >= machine_needle_count(this->machine_type)) {
+    DEBUG_PRINTLN("Invalid needle range: exceeds the machine");
     return false;
   }
 
@@ -140,7 +158,7 @@ void KnittingProcess_::start_knitting_if_carriage_moves() {
 }
 
 void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
-                                     uint8_t* line) {
+                                     uint8_t* line, uint8_t line_len) {
   /**
    * Set the next line of the pattern.
    * This function is called when Ayab sends a line of the pattern (cnfLine).
@@ -148,6 +166,8 @@ void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
    * @param line_number The number of the line.
    * @param last_line_flag If the line is the last line of the pattern.
    * @param line The buffer of the line.
+   * @param line_len The number of pixel data bytes in the line. A line too
+   * short to hold end_needle is ignored.
    *
    * @warning This function assumes the knitting process is in a valid state
    * (WaitingStart or Knitting). It should only be called in response to
@@ -170,6 +190,11 @@ void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
 
   if (line == nullptr) {
     DEBUG_PRINTLN("set_next_line: null buffer");
+    return;
+  }
+
+  if (static_cast<unsigned int>(line_len) * BITS_PER_BYTE <= this->end_needle) {
+    DEBUG_PRINTLN("set_next_line: line too short for the needle range");
     return;
   }
 

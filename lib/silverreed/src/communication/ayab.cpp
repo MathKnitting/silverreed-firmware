@@ -210,11 +210,29 @@ void Ayab_::send_cnfStart(ErrorCode error_code) {
 }
 
 void Ayab_::cnfLine(const uint8_t* buffer, size_t size) {
-  uint8_t len_line_buffer = MAX_LINE_BUFFER_LEN;
-
-  // Validate message size
-  if (size < len_line_buffer + 5U) {
+  /**
+   * Receive a line of the pattern: {cnfLine, line number, color, flags,
+   * pixel data, CRC8}. The pixel data holds 1 bit per needle; its length is
+   * ceil(needle count / 8) bytes and is taken from the message size, so the
+   * firmware works with any machine width up to MAX_LINE_BUFFER_LEN * 8
+   * needles.
+   */
+  if (size <= CNF_LINE_OVERHEAD_LEN) {
     DEBUG_PRINTLN("cnfLine: message too short");
+    return;
+  }
+  size_t data_len = size - CNF_LINE_OVERHEAD_LEN;
+  if (data_len > MAX_LINE_BUFFER_LEN) {
+    DEBUG_PRINTLN("cnfLine: message too long");
+    return;
+  }
+
+  // Check the CRC before touching the line buffer, which the pattern may be
+  // reading.
+  uint8_t crc8 = buffer[size - 1U];
+  if (crc8 != CRC8(buffer, size - 1U)) {
+    DEBUG_PRINTLN("cnfLine: CRC error");
+    // Note: In the future, could send a repeat request with error code
     return;
   }
 
@@ -227,25 +245,18 @@ void Ayab_::cnfLine(const uint8_t* buffer, size_t size) {
   // Pattern class stores pointer to this buffer
   static uint8_t line_buffer[MAX_LINE_BUFFER_LEN];
 
-  // Clear and fill the buffer
+  // Clear and fill the buffer: the needles past the data are not selected
   for (uint8_t i = 0U; i < MAX_LINE_BUFFER_LEN; i++) {
     line_buffer[i] = 0;
   }
 
-  for (uint8_t i = 0U; i < len_line_buffer; i++) {
+  for (size_t i = 0U; i < data_len; i++) {
     // Values have to be inverted because of needle states
-    line_buffer[i] = ~buffer[i + 4];
+    line_buffer[i] = ~buffer[i + CNF_LINE_HEADER_LEN];
   }
 
-  uint8_t crc8 = buffer[len_line_buffer + 4];
-  // Calculate checksum of buffer contents
-  if (crc8 != CRC8(buffer, len_line_buffer + 4)) {
-    DEBUG_PRINTLN("cnfLine: CRC error");
-    // Note: In the future, could send a repeat request with error code
-    return;
-  }
-
-  KnittingProcess.set_next_line(line_number, flag_last_line, line_buffer);
+  KnittingProcess.set_next_line(line_number, flag_last_line, line_buffer,
+                                static_cast<uint8_t>(data_len));
   return;
 }
 

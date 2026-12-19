@@ -9,13 +9,13 @@
 #define DEBUG_PRINTDEC(x) Serial.print(x, DEC)
 #define DEBUG_PRINTLN(x) Serial.println(x)
 #define DEBUG_WAIT_START() \
-  KnittingProcess.init(static_cast<uint8_t>(MachineType::OTHER_SK));
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
 #define DEBUG_START_KNITTING()                                              \
   KnittingProcess.start_knitting(84, 116, false, false);                    \
   uint8_t buffer[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, \
                       0x00, 0x00, 0xe0, 0xc7, 0x0f, 0x00, 0x00, 0x00, 0x00, \
                       0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};            \
-  KnittingProcess.set_next_line(0, 0, buffer);
+  KnittingProcess.set_next_line(0, 0, buffer, sizeof(buffer));
 #else
 #define DEBUG_START()
 #define DEBUG_PRINT(x)

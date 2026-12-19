@@ -21,7 +21,17 @@ constexpr uint8_t API_VERSION = 6U;
 
 constexpr uint32_t SERIAL_BAUDRATE = 115200U;
 
-constexpr uint8_t MAX_LINE_BUFFER_LEN = 25U;
+// Longest cnfLine pixel data: 32 bytes, 1 bit per needle, so 256 needles.
+// The host sends ceil(needle count / 8) bytes: 14 for 110 needles, 19 for
+// 150, 25 for 200 and 32 for 250. The firmware takes the length from the
+// message, it does not need the needle count of the machine.
+constexpr uint8_t MAX_LINE_BUFFER_LEN = 32U;
+// cnfLine bytes that are not pixel data: id, line number, color, flags, CRC.
+constexpr uint8_t CNF_LINE_HEADER_LEN = 4U;
+constexpr uint8_t CNF_LINE_OVERHEAD_LEN = CNF_LINE_HEADER_LEN + 1U;
+// reqStart needles are bytes: the line buffer must hold needle 255.
+static_assert(MAX_LINE_BUFFER_LEN * 8U > UINT8_MAX,
+              "the line buffer must hold every needle of reqStart");
 constexpr uint8_t MAX_MSG_BUFFER_LEN = 64U;
 
 // Protocol constants
