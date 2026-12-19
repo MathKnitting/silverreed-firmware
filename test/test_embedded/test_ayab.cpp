@@ -230,6 +230,59 @@ void test_cnfLine_too_short_for_range() {
   KnittingProcess.reset();
 }
 
+// Stream that gives the bytes of a buffer, to feed PacketSerial in tests.
+class BufferStream : public Stream {
+ public:
+  BufferStream(const uint8_t* data, size_t len) : m_data(data), m_len(len) {}
+  int available() override { return static_cast<int>(m_len - m_pos); }
+  int read() override { return m_pos < m_len ? m_data[m_pos++] : -1; }
+  int peek() override { return m_pos < m_len ? m_data[m_pos] : -1; }
+  size_t write(uint8_t) override { return 1; }
+
+ private:
+  const uint8_t* m_data;
+  size_t m_len;
+  size_t m_pos = 0;
+};
+
+void test_cnfLine_escaped_through_packet_serial() {
+  // A 250-needle line full of SLIP END (0xC0) and ESC (0xDB) bytes doubles in
+  // size once encoded: PacketSerial must keep all of it (74 bytes).
+  start_needles(MachineType::SK_FINE_GAUGE, 0, 249);
+  const uint8_t data_len = MAX_LINE_BUFFER_LEN;
+  uint8_t msg[MAX_MSG_LEN];
+  msg[0] = static_cast<uint8_t>(AYAB_API::cnfLine);
+  msg[1] = SLIP::END;  // line number
+  msg[2] = SLIP::ESC;  // color
+  msg[3] = 0x00;       // flags
+  for (uint8_t i = 0U; i < data_len; i++) {
+    msg[CNF_LINE_HEADER_LEN + i] = (i % 2U == 0U) ? SLIP::END : SLIP::ESC;
+  }
+  msg[CNF_LINE_HEADER_LEN + data_len] =
+      Ayab.CRC8(msg, CNF_LINE_HEADER_LEN + data_len);
+
+  uint8_t encoded[2U * MAX_MSG_LEN + 2U];
+  size_t encoded_len = SLIP::encode(msg, sizeof(msg), encoded);
+  encoded[encoded_len++] = SLIP::END;
+  // the leading END of SLIP::encode is not stored in the receive buffer
+  TEST_ASSERT_GREATER_THAN(64U, encoded_len - 2U);
+
+  BufferStream stream(encoded, encoded_len);
+  Ayab.init();  // sets the packet handler, and the USB serial port as stream
+  Ayab.set_stream(&stream);
+  Ayab.update();
+  Ayab.set_stream(&Serial);
+
+  const uint8_t* line = KnittingProcess.get_pattern().get_buffer();
+  TEST_ASSERT_NOT_NULL_MESSAGE(line, "escaped line truncated by PacketSerial");
+  for (uint8_t i = 0U; i < data_len; i++) {
+    // the firmware inverts the data of AYAB
+    TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(~msg[CNF_LINE_HEADER_LEN + i]),
+                           line[i]);
+  }
+  KnittingProcess.reset();
+}
+
 void test_reqInit_valid() {
   KnittingProcess.reset();
 
@@ -516,6 +569,7 @@ void run_module_ayab_tests() {
   RUN_TEST(test_cnfLine_too_long);
   RUN_TEST(test_cnfLine_without_data);
   RUN_TEST(test_cnfLine_too_short_for_range);
+  RUN_TEST(test_cnfLine_escaped_through_packet_serial);
   RUN_TEST(test_reqInit_valid);
   RUN_TEST(test_reqInit_when_not_idle);
   RUN_TEST(test_reqInit_during_active_knitting);

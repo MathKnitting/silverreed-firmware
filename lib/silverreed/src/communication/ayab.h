@@ -32,7 +32,12 @@ constexpr uint8_t CNF_LINE_OVERHEAD_LEN = CNF_LINE_HEADER_LEN + 1U;
 // reqStart needles are bytes: the line buffer must hold needle 255.
 static_assert(MAX_LINE_BUFFER_LEN * 8U > UINT8_MAX,
               "the line buffer must hold every needle of reqStart");
-constexpr uint8_t MAX_MSG_BUFFER_LEN = 64U;
+// Longest message received: a cnfLine of MAX_LINE_BUFFER_LEN bytes (37).
+constexpr uint8_t MAX_MSG_LEN = MAX_LINE_BUFFER_LEN + CNF_LINE_OVERHEAD_LEN;
+// PacketSerial receive buffer. It holds the SLIP-encoded packet, where every
+// END (0xC0) or ESC (0xDB) byte takes 2 bytes, and keeps one byte unused: a
+// 32-byte line full of 0xC0 takes up to 74 bytes, more than the previous 64.
+constexpr size_t MAX_MSG_BUFFER_LEN = 2U * MAX_MSG_LEN + 1U;
 
 // Protocol constants
 constexpr uint8_t CONTINUOUS_REPORTING_FLAG = 0x01;  // Bit 0 in flags byte
