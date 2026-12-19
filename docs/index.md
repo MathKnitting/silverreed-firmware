@@ -13,6 +13,11 @@ The board replaces the original controller of the machine: it plugs into the car
 </figure>
 </div>
 
+<video class="home-video" controls preload="none" playsinline poster="videos/silverreed_overview.png">
+  <source src="videos/silverreed_overview.mp4" type="video/mp4">
+  <a href="videos/silverreed_overview.mp4">Watch the video</a> of AYAB on a Silver Reed machine.
+</video>
+
 <div class="grid cards" markdown>
 
 -   **Knit**

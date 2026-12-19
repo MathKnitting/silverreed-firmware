@@ -33,6 +33,8 @@ uv run task init
 
 Add `-e <environment>` to `build` or `upload` to choose another environment. `uv run task --list` lists all the commands.
 
+The video of the home page is not versioned: the CI renders it from [`communication/`](https://github.com/MathKnitting/silverreed-firmware/tree/main/communication) with [Manim](https://www.manim.community/). To see it in the local preview, run `mise run docs-video` in `communication/` (see its README for the setup). It writes the video and its poster to `docs/videos/`.
+
 ## PlatformIO environments
 
 | Environment | Content |

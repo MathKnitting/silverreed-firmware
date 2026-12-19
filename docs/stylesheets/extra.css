@@ -63,6 +63,17 @@
   }
 }
 
+/* Video of the home page: rendered by the CI from communication/
+   (mise run docs-video), not versioned. */
+.md-typeset .home-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 1.5rem;
+  border-radius: 0.4rem;
+  background: #e3eef2;
+}
+
 [data-md-color-scheme="slate"] .home-machine img {
   filter: invert(1) hue-rotate(180deg);
 }

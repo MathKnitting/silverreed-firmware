@@ -47,6 +47,7 @@ uv run task clean
 uv run task docs-serve             # Serve docs locally with hot-reload
 uv run task docs-build             # Build static docs site (GitHub Pages is deployed by CI on each tag)
 uv run task docs-check             # Build, then check links, anchors, redirects and nav (Zensical does not)
+# The home page video (docs/videos/, not versioned) is rendered by CI: run `mise run docs-video` in communication/ to preview it
 
 # Serial monitor
 uv run task monitor

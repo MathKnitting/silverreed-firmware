@@ -38,12 +38,20 @@ mise run thumbnail
 
 # Status LEDs and their meanings, 1920x1080
 mise run status-leds
+
+# Video and poster of the documentation home page, copied to ../docs/videos/
+mise run docs-video
 ```
 
 These tasks install the dependencies first. The videos are written to
 `media/videos/silverreed_overview/` and
 `media/videos/silverreed_overview_portrait/`, and the images to
 `media/images/silverreed_thumbnail/` and `media/images/status_leds/`. They are not versioned.
+
+The CI runs `mise run docs-video` on each release tag (`deploy-docs` job of
+[build.yaml](../.github/workflows/build.yaml)) and publishes the video on the home
+page of the documentation, in 720p at 30 fps to keep it light. `docs/videos/` is
+not versioned either.
 
 Both versions should last about 40 seconds. Check their duration after changing a text
 or an animation, and leave enough time to read.

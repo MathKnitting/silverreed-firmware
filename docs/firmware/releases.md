@@ -6,7 +6,7 @@ Releases are made by [semantic-release](https://semantic-release.gitbook.io/) ([
 
 1. semantic-release reads the commit messages since the last tag and sets the next version: `fix:` gives a patch version (1.13.**1**), `feat:` a minor version (1.**14**.0), a `BREAKING CHANGE:` footer a major version.
 2. It updates [`CHANGELOG.md`](https://github.com/MathKnitting/silverreed-firmware/blob/main/CHANGELOG.md) in a `chore(release): X.Y.Z` commit, adds the `vX.Y.Z` tag and creates the GitHub release.
-3. The tag starts the [`build.yaml`](https://github.com/MathKnitting/silverreed-firmware/blob/main/.github/workflows/build.yaml) workflow: tests, build, then `firmware-esp32c3.bin` is added to the release and this documentation is published on GitHub Pages.
+3. The tag starts the [`build.yaml`](https://github.com/MathKnitting/silverreed-firmware/blob/main/.github/workflows/build.yaml) workflow: tests, build, then `firmware-esp32c3.bin` is added to the release. The video of the home page is then rendered from `communication/` (`mise run docs-video`), and this documentation is published on GitHub Pages, with the video. The `gh-pages` branch keeps a single commit (`force_orphan`), so that the site does not pile up in its history.
 
 `firmware-esp32c3.bin` is the whole flash image (bootloader, partition table, `boot_app0` and firmware), to be written at address `0x0` (see [Install the firmware](../get-started/install-firmware.md)).
 

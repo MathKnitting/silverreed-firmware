@@ -60,3 +60,13 @@ run = [
     "uv run manim render -qh -s --format png -o status_leds videos/status_leds.py StatusLeds",
     "cp media/images/status_leds/status_leds.png ../docs/images/status_leds.png",
 ]
+
+[tasks.docs-video]
+description = "Video (720p30, lighter for the web) and its poster for the home page of the documentation (rendered by the CI, not versioned)"
+depends = ["sync", "thumbnail"]
+run = [
+    "uv run manim render -qm videos/silverreed_overview.py SilverReedOverview",
+    "mkdir -p ../docs/videos",
+    "cp media/videos/silverreed_overview/720p30/SilverReedOverview.mp4 ../docs/videos/silverreed_overview.mp4",
+    "cp media/images/silverreed_thumbnail/silverreed_thumbnail.png ../docs/videos/silverreed_overview.png",
+]

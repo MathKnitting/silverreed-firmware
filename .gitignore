@@ -152,6 +152,8 @@ venv.bak/
 
 # Zensical documentation
 /site
+# Home page video, rendered by the CI (mise run docs-video, in communication/)
+/docs/videos/
 
 # mypy
 .mypy_cache/
