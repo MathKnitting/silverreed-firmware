@@ -110,19 +110,31 @@ void test_cnfLine_invalid_checksum() {
   uint8_t start_buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
   Ayab.receive(start_buffer, sizeof(start_buffer));
 
-  // Get current pattern buffer
-  uint8_t* buffer_before = KnittingProcess.get_pattern().get_buffer();
+  // A valid line
+  uint8_t valid_line[] = {0x42, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                          0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe0,
+                          0xc7, 0x0f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                          0x00, 0x00, 0x00, 0x00, 0x00, 0x71};
+  Ayab.receive(valid_line, sizeof(valid_line));
+  const uint8_t* line = KnittingProcess.get_pattern().get_buffer();
+  TEST_ASSERT_NOT_NULL(line);
+  uint8_t line_before[MAX_LINE_BUFFER_LEN];
+  memcpy(line_before, line, sizeof(line_before));
 
-  // Invalid cnfLine packet with wrong CRC (0xFF instead of 0x71)
-  uint8_t confline_buffer[] = {0x42, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-                               0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe0,
-                               0xc7, 0x0f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-                               0x00, 0x00, 0x00, 0x00, 0x00, 0xFF};
-  Ayab.receive(confline_buffer, sizeof(confline_buffer));
+  // Other data with a wrong CRC: the current line must not change (issue #62)
+  uint8_t bad_line[sizeof(valid_line)];
+  memcpy(bad_line, valid_line, sizeof(bad_line));
+  bad_line[1] = 0x01;  // line number
+  for (size_t i = CNF_LINE_HEADER_LEN; i < sizeof(bad_line) - 1U; i++) {
+    bad_line[i] = 0x55;
+  }
+  bad_line[sizeof(bad_line) - 1U] = Ayab.CRC8(bad_line, sizeof(bad_line) - 1U);
+  bad_line[sizeof(bad_line) - 1U] ^= 0xFF;
+  Ayab.receive(bad_line, sizeof(bad_line));
 
-  // Pattern buffer should remain unchanged due to CRC error
-  uint8_t* buffer_after = KnittingProcess.get_pattern().get_buffer();
-  TEST_ASSERT_EQUAL_PTR(buffer_before, buffer_after);
+  TEST_ASSERT_EQUAL_PTR(line, KnittingProcess.get_pattern().get_buffer());
+  TEST_ASSERT_EQUAL_MEMORY(line_before, line, sizeof(line_before));
+  KnittingProcess.reset();
 }
 
 // Build a cnfLine message with data_len bytes of pixel data (byte i = i + 1)

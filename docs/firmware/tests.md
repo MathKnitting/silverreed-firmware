@@ -10,12 +10,7 @@ The firmware only runs on the ESP32-C3, but the library in `lib/silverreed/` sti
 
 ## Layout
 
-| Folder | Content |
-|---|---|
-| `test/test_embedded/` | Main test suite: `test_main.cpp` runs one module per file |
-| `test/test_common/` | Pattern tests with their own `main()` |
-
-Modules of `test/test_embedded/`:
+The tests are in `test/test_embedded/`: `test_main.cpp` runs one module per file.
 
 | File | Tests |
 |---|---|

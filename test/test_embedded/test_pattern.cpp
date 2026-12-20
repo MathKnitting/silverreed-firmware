@@ -172,6 +172,33 @@ void test_pattern_outside_needle_range() {
   TEST_ASSERT_FALSE(pattern.get_needle_state(12, TO_LEFT));  // needle -1
 }
 
+void test_pattern_ayab_line_in_needle_range() {
+  // A 200-needle line from AYAB (25 bytes), knitted on needles 84 to 116.
+  // Moved from test/test_common/.
+  uint8_t buffer[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                      0x00, 0x00, 0xe0, 0xc7, 0x0f, 0x00, 0x00, 0x00, 0x00,
+                      0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+  Pattern pattern;
+  pattern.set_needle_range(84, 116);
+  pattern.set_buffer(buffer);
+  TEST_ASSERT_EQUAL(84, pattern.needle_index(0, TO_RIGHT));
+
+  // Needles 84 to 92 off, then 93 (bit 5 of byte 11) on.
+  for (int needle = 0; needle <= 8; needle++) {
+    TEST_ASSERT_FALSE(pattern.get_needle_state(needle, TO_RIGHT));
+  }
+  TEST_ASSERT_TRUE(pattern.get_needle_state(9, TO_RIGHT));
+
+  // From needle 116: 116 to 108 off, 107 to 102 on, 101 off.
+  for (int needle = 0; needle <= 8; needle++) {
+    TEST_ASSERT_FALSE(pattern.get_needle_state(needle, TO_LEFT));
+  }
+  for (int needle = 9; needle <= 14; needle++) {
+    TEST_ASSERT_TRUE(pattern.get_needle_state(needle, TO_LEFT));
+  }
+  TEST_ASSERT_FALSE(pattern.get_needle_state(15, TO_LEFT));
+}
+
 void run_module_pattern_tests() {
   RUN_TEST(test_pattern_needle_index_to_right);
   RUN_TEST(test_pattern_needle_index_to_left);
@@ -181,4 +208,5 @@ void run_module_pattern_tests() {
   RUN_TEST(test_pattern_integration_with_real_data);
   RUN_TEST(test_pattern_edge_cases);
   RUN_TEST(test_pattern_outside_needle_range);
+  RUN_TEST(test_pattern_ayab_line_in_needle_range);
 }

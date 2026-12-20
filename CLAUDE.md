@@ -131,9 +131,7 @@ Tests are organized by platform:
   - [test_ayab.cpp](test/test_embedded/test_ayab.cpp) - AYAB protocol and communication tests
   - [test_version.cpp](test/test_embedded/test_version.cpp) - Firmware version parsing tests
 
-- **[test/test_common/](test/test_common/)** - Shared test utilities and pattern tests
-
-In simavr, [scripts/simavr_test.sh](scripts/simavr_test.sh) fails the run when Unity's final summary (`N Tests N Failures N Ignored`) is missing, i.e. when the test firmware crashed, restarted or timed out. Each test `main` halts the CPU at the end (`cli()` + `sleep_cpu()`) so simavr exits instead of waiting for the timeout.
+In simavr, [scripts/simavr_test.sh](scripts/simavr_test.sh) fails the run when Unity's final summary (`N Tests N Failures N Ignored`) is missing, i.e. when the test firmware crashed, restarted or timed out. `test_main.cpp` halts the CPU at the end (`cli()` + `sleep_cpu()`) so simavr exits instead of waiting for the timeout.
 
 ## Code Style
 

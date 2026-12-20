@@ -16,25 +16,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
-        with:
-          enable-cache: true
-
-      - name: Install dependencies
-        run: uv sync --all-groups
-
-      - name: Initiate PlatformIO
-        run: uv run task init
-
-      # Install pre-commit linting dependencies.
-      - name: Install clang
-        run: sudo apt-get install clang clang-format clang-tidy simavr
+      # No PlatformIO cache: this job publishes the release.
+      - name: Set up the firmware tools
+        uses: ./.github/actions/setup-firmware
 
       - name: Run pre-commit hooks
         run: uv run task lint
