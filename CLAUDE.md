@@ -48,6 +48,7 @@ uv run task docs-serve             # Serve docs locally with hot-reload
 uv run task docs-build             # Build static docs site (GitHub Pages is deployed by CI on each tag)
 uv run task docs-check             # Build, then check links, anchors, redirects and nav (Zensical does not)
 # The home page video (docs/videos/, not versioned) is rendered by CI: run `mise run docs-video` in communication/ to preview it
+# The browser installer files (docs/web-installer/, not versioned) are written by CI: run `uv run task web-installer` after an esp32c3 build to try the install button locally
 
 # Serial monitor
 uv run task monitor
@@ -60,7 +61,7 @@ uv run task --list
 ```
 
 ### Available Environments
-- `esp32c3` - ESP32-C3 board (default) (see [hardware/README.md](hardware/README.md)). AYAB over USB and WiFi, see [docs/get-started/wifi.md](docs/get-started/wifi.md) and [docs/firmware/wifi.md](docs/firmware/wifi.md): the network is set over USB with `uv run task wifi-setup` (Improv Serial) or from the board's access point and configuration page
+- `esp32c3` - ESP32-C3 board (default) (see [hardware/README.md](hardware/README.md)). AYAB over USB and WiFi, see [docs/get-started/wifi.md](docs/get-started/wifi.md) and [docs/firmware/wifi.md](docs/firmware/wifi.md): the network is set over USB with `uv run task wifi-setup` (Improv Serial) or from the board's access point and configuration page. Firmware updates can be installed over WiFi from the configuration page ([ota_update.h](lib/silverreed/src/communication/ota_update.h), `ota_nofs_4MB.csv` partition table: an OTA update cannot change it)
 - `debug_esp32` - ESP32-C3 diagnostic firmware ([src/debug_esp32.cpp](src/debug_esp32.cpp)): no AYAB, knits one needle out of two and prints the CCP needle count of each row on USB
 - `simavr` - Test environment only: the test suite runs in the simavr AVR simulator (ATmega2560). The library must therefore still compile for AVR: the WiFi files are guarded by `ARDUINO_ARCH_ESP32`
 
@@ -175,7 +176,7 @@ The firmware version is automatically managed through git tags and injected at b
 - **Fallback**: `indev` (if git is unavailable)
 
 ### Creating a New Release
-Releases are made by semantic-release ([.github/workflows/.semantic-release.yaml](.github/workflows/.semantic-release.yaml)) at each push on `main`: do not create tags by hand. The Conventional Commit messages set the version (`fix:` patch, `feat:` minor, `BREAKING CHANGE:` major); it updates CHANGELOG.md, tags `vX.Y.Z` and creates the GitHub release. The tag then runs [build.yaml](.github/workflows/build.yaml), which attaches `firmware-esp32c3.bin` to the release and publishes the docs. See [docs/firmware/releases.md](docs/firmware/releases.md).
+Releases are made by semantic-release ([.github/workflows/.semantic-release.yaml](.github/workflows/.semantic-release.yaml)) at each push on `main`: do not create tags by hand. The Conventional Commit messages set the version (`fix:` patch, `feat:` minor, `BREAKING CHANGE:` major); it updates CHANGELOG.md, tags `vX.Y.Z` and creates the GitHub release. The tag then runs [build.yaml](.github/workflows/build.yaml), which attaches `firmware-esp32c3.bin` (whole flash image, USB) and `firmware-esp32c3-ota.bin` (application alone, WiFi update) to the release and publishes the docs. See [docs/firmware/releases.md](docs/firmware/releases.md).
 
 ## Debugging
 

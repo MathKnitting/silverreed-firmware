@@ -15,9 +15,10 @@
  *   is connected to the access point.
  *
  * In both modes the board serves, on port 80, a configuration page
- * (http://ayab-silverreed.local/ or http://192.168.4.1/ on the access point)
- * and the AYAB WebSocket on /ws (wifi_link.h), like ayab-esp32, and announces
- * both with mDNS. The network can also be set over USB with Improv
+ * (http://ayab-silverreed.local/ or http://192.168.4.1/ on the access point),
+ * the AYAB WebSocket on /ws (wifi_link.h), like ayab-esp32, and the firmware
+ * update on /update (ota_update.h). It announces the page and the WebSocket
+ * with mDNS. The network can also be set over USB with Improv
  * (improv_serial.h).
  *
  * The network cannot be changed while knitting: writing to the flash and

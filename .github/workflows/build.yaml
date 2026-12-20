@@ -56,11 +56,28 @@ jobs:
             0xe000 ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin \
             0x10000 .pio/build/esp32c3/firmware.bin
 
+      # The application alone, for the update over WiFi (OTA).
+      - name: Copy ESP32-C3 OTA firmware
+        run: cp .pio/build/esp32c3/firmware.bin firmware-esp32c3-ota.bin
+
+      # Files of the browser installer (ESP Web Tools) of the docs, published
+      # with the docs by the next job.
+      - name: Prepare browser installer
+        run: uv run task web-installer web-installer
+
+      - name: Upload browser installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-installer
+          path: web-installer/
+          if-no-files-found: error
+
       - name: Upload firmware to release
         uses: softprops/action-gh-release@v3
         with:
           files: |
             firmware-esp32c3.bin
+            firmware-esp32c3-ota.bin
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -68,6 +85,10 @@ jobs:
     name: Build & Deploy Documentation
     runs-on: ubuntu-latest
     needs: test-build
+    # Releases only, not pre-releases (1.14.0-dev-wifi.1): the browser
+    # installer and the update button of the boards take the firmware from
+    # the published docs.
+    if: ${{ !contains(github.ref_name, '-') }}
     permissions:
       contents: write
     env:
@@ -111,6 +132,12 @@ jobs:
       - name: Render video and poster
         working-directory: communication
         run: mise run docs-video
+
+      - name: Download browser installer
+        uses: actions/download-artifact@v8
+        with:
+          name: web-installer
+          path: docs/web-installer/
 
       - name: Build and check documentation
         run: uv run task docs-check
