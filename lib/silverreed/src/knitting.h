@@ -30,6 +30,11 @@ constexpr uint8_t LAST_BROTHER_MACHINE_TYPE = 2U;
 class KnittingProcess_ {
  private:
   KnittingProcess_() = default;
+  // Shared with the CCP interrupt (on_ccp_rising()): knitting_state,
+  // current_row, pattern and carriage are read or written by it. loop()
+  // changes them under an InterruptLock (interrupt_lock.h), or in Idle, where
+  // the interrupt does nothing. The flags the interrupt sets for loop() are
+  // volatile.
   int current_row;
   int current_stitch;
   KnittingState knitting_state;

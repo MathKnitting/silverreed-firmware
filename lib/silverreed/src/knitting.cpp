@@ -3,6 +3,7 @@
 #include "communication/ayab.h"
 #include "config.h"
 #include "debug.h"
+#include "interrupt_lock.h"
 #include "pattern.h"
 
 KnittingProcess_& KnittingProcess = KnittingProcess.getInstance();
@@ -26,20 +27,25 @@ void KnittingProcess_::clear() {
    * needle range, solenoids off). Unlike reset(), it never calls init(), so
    * that init() can call it (DEBUG_WAIT_START() calls init() in debug builds).
    */
-  this->knitting_state = Idle;
-  this->current_row = 0;
-  this->current_stitch = 0;
-  this->start_needle = 0;
-  this->end_needle = 0;
+  {
+    // Idle first: the CCP interrupt does nothing in Idle.
+    InterruptLock lock;
+    this->knitting_state = Idle;
+    this->current_row = 0;
+    this->current_stitch = 0;
+    this->start_needle = 0;
+    this->end_needle = 0;
+    this->pattern = Pattern();
+    this->current_needle_index = CARRIAGE_OFF_PATTERN;
+    this->line_request_pending = false;
+    this->line_requested = false;
+    this->start_edge_count = 0;
+    this->ind_state_pending = false;
+  }
+  // Outside the lock, as Carriage() and power_solenoid() call digitalWrite():
+  // the interrupt does not use the carriage in Idle.
   this->carriage = Carriage();
-  this->pattern = Pattern();
-
-  this->current_needle_index = CARRIAGE_OFF_PATTERN;
   this->carriage.power_solenoid(LOW);
-  this->line_request_pending = false;
-  this->line_requested = false;
-  this->start_edge_count = 0;
-  this->ind_state_pending = false;
 }
 
 uint8_t machine_needle_count(MachineType machine_type) {
@@ -84,7 +90,11 @@ bool KnittingProcess_::init(uint8_t machine_type) {
   this->machine_type = static_cast<MachineType>(machine_type);
 
   DEBUG_PRINTLN("Initializing knitting process");
-  this->knitting_state = WaitingStart;
+  {
+    // Last: the CCP interrupt starts counting edges in WaitingStart.
+    InterruptLock lock;
+    this->knitting_state = WaitingStart;
+  }
 
   return true;
 }
@@ -124,10 +134,14 @@ bool KnittingProcess_::start_knitting(uint8_t start_needle, uint8_t end_needle,
     return false;
   }
 
-  this->start_needle = start_needle;
-  this->end_needle = end_needle;
-  this->knitting_state = Knitting;
-  this->pattern.set_needle_range(start_needle, end_needle);
+  {
+    // The CCP interrupt reads the needle range in Knitting: set it first.
+    InterruptLock lock;
+    this->start_needle = start_needle;
+    this->end_needle = end_needle;
+    this->pattern.set_needle_range(start_needle, end_needle);
+    this->knitting_state = Knitting;
+  }
   return true;
 }
 
@@ -198,10 +212,14 @@ void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
     return;
   }
 
-  this->current_row = line_number + 1;
-  this->line_requested = false;
-  this->pattern.set_buffer(line);
-  this->is_last_line = last_line_flag;
+  {
+    // The CCP interrupt reads the row and the line while knitting.
+    InterruptLock lock;
+    this->current_row = line_number + 1;
+    this->line_requested = false;
+    this->pattern.set_buffer(line);
+    this->is_last_line = last_line_flag;
+  }
   return;
 }
 
@@ -266,10 +284,13 @@ void KnittingProcess_::knitting_loop() {
       if (this->current_row == 0) {
         DEBUG_PRINTLN("Requesting first row");
         this->request_line(0);
-        this->current_row++;  // need to explicitly increment the row here; if
-                              // not the row will be 0
-        // and the next loop iteration will request the first row again if ayab
-        // didn't have the time to send the row
+        // Increment the row here, otherwise the next loop iteration requests
+        // the first row again if AYAB has not sent it yet. The CCP interrupt
+        // reads the row.
+        {
+          InterruptLock lock;
+          this->current_row++;
+        }
         break;
       }
 
