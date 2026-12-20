@@ -30,6 +30,7 @@
 #include <Arduino.h>
 
 #include "config.h"
+#include "machine/carriage.h"
 
 namespace {
 
@@ -136,15 +137,7 @@ void report_pass_start() {
 }  // namespace
 
 void setup() {
-  pinMode(PinsCorrespondance::ND1, INPUT_PULLUP);
-  pinMode(PinsCorrespondance::KSL, INPUT_PULLUP);
-  pinMode(PinsCorrespondance::DOB, OUTPUT);
-  pinMode(PinsCorrespondance::CCP, INPUT_PULLUP);
-  pinMode(PinsCorrespondance::HOK, INPUT_PULLUP);
-  pinMode(PinsCorrespondance::SOLENOID_POWER, OUTPUT);
-
-  digitalWrite(PinsCorrespondance::DOB, LOW);
-  digitalWrite(PinsCorrespondance::SOLENOID_POWER, LOW);
+  configure_machine_pins();  // solenoids off, DOB LOW
 
   Serial.begin(SERIAL_BAUDRATE);
   // Never block on USB writes when no monitor is connected.

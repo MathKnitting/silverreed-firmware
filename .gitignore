@@ -173,7 +173,10 @@ cython_debug/
 
 ### PlatformIO
 .pio
+# CLion project files, made by `platformio project init --ide clion`
+CMakeLists.txt
 CMakeListsPrivate.txt
+CMakeListsUser.txt
 cmake-build-*/
 
 ### JetBrains template

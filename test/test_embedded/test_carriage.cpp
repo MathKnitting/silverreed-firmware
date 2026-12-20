@@ -20,35 +20,6 @@ void test_is_in_pattern_section() {
                     false);
 }
 
-void test_is_start_of_needle() {
-  // Set initial state: CCP LOW
-  digitalWrite(PinsCorrespondance::CCP, LOW);
-  CarriageState previous_state = CarriageState::read_from_pins();
-
-  // CCP still LOW - not start of needle
-  digitalWrite(PinsCorrespondance::CCP, LOW);
-  CarriageState current_state = CarriageState::read_from_pins();
-  TEST_ASSERT_FALSE(current_state.is_start_of_needle(previous_state));
-
-  // CCP transitions to HIGH - start of needle
-  digitalWrite(PinsCorrespondance::CCP, HIGH);
-  current_state = CarriageState::read_from_pins();
-  TEST_ASSERT_TRUE(current_state.is_start_of_needle(previous_state));
-
-  // Update previous state
-  previous_state = current_state;
-
-  // CCP still HIGH - not start of needle
-  digitalWrite(PinsCorrespondance::CCP, HIGH);
-  current_state = CarriageState::read_from_pins();
-  TEST_ASSERT_FALSE(current_state.is_start_of_needle(previous_state));
-
-  // CCP transitions to LOW - not start of needle (wrong transition)
-  digitalWrite(PinsCorrespondance::CCP, LOW);
-  current_state = CarriageState::read_from_pins();
-  TEST_ASSERT_FALSE(current_state.is_start_of_needle(previous_state));
-}
-
 void test_is_carriage_moving() {
   // Set initial state: CCP LOW
   digitalWrite(PinsCorrespondance::CCP, LOW);
@@ -163,7 +134,6 @@ void test_carriage_movement_tracking() {
 void run_module_carriage_tests() {
   RUN_TEST(test_carriage_direction);
   RUN_TEST(test_is_in_pattern_section);
-  RUN_TEST(test_is_start_of_needle);
   RUN_TEST(test_is_carriage_moving);
   RUN_TEST(test_carriage_set_DOB_state);
   RUN_TEST(test_carriage_power_solenoid);

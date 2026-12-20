@@ -21,6 +21,7 @@
 #include "config.h"
 #include "debug.h"
 #include "interrupt_lock.h"
+#include "knitting.h"
 #include "version.h"
 
 Ayab_& Ayab = Ayab.getInstance();
@@ -96,42 +97,13 @@ void Ayab_::receive(const uint8_t* buffer, size_t size) {
       Ayab.cnfLine(buffer, size);
       break;
 
-    case static_cast<uint8_t>(AYAB_API::reqTest):
-      Ayab.reqTest(buffer, size);
-      break;
-
     case static_cast<uint8_t>(AYAB_API::reqInit):
       Ayab.reqInit(buffer, size);
       break;
 
-    case static_cast<uint8_t>(AYAB_API::helpCmd):
-      Ayab.helpCmd(buffer, size);
-      break;
-
-    case static_cast<uint8_t>(AYAB_API::sendCmd):
-      Ayab.sendCmd(buffer, size);
-      break;
-
-    case static_cast<uint8_t>(AYAB_API::beepCmd):
-      Ayab.beepCmd(buffer, size);
-      break;
-
-    case static_cast<uint8_t>(AYAB_API::autoReadCmd):
-      Ayab.readCmd(buffer, size);
-      break;
-
-    case static_cast<uint8_t>(AYAB_API::autoTestCmd):
-      Ayab.autoCmd(buffer, size);
-      break;
-
-    case static_cast<uint8_t>(AYAB_API::quitCmd):
-      Ayab.quitCmd(buffer, size);
-      break;
-
-    case static_cast<uint8_t>(AYAB_API::setAllCmd):
-      Ayab.setCmd(buffer, size);
-      break;
-
+    // The test commands (reqTest, helpCmd, sendCmd, beepCmd, setSingleCmd,
+    // setAllCmd, readEOLsensorsCmd, readEncodersCmd, autoReadCmd, autoTestCmd,
+    // stopCmd, quitCmd) are not implemented: ignored, without reply.
     default:
       break;
   };
@@ -285,10 +257,6 @@ void Ayab_::sendReqLine(uint8_t line) {
   send(payload, 2);
 }
 
-void Ayab_::reqTest(const uint8_t* buffer, size_t size) {
-  // TODO
-  return;
-}
 void Ayab_::reqInit(const uint8_t* buffer, size_t size) {
   /**
    * reqInit: {0x05, machine type, crc8}. The knitting process waits for the
@@ -313,43 +281,6 @@ void Ayab_::send_cnfInit(InitErrorCode error_code) {
   payload[0] = static_cast<uint8_t>(AYAB_API::cnfInit);
   payload[1] = static_cast<uint8_t>(error_code);
   send(payload, 2);
-}
-
-void Ayab_::reqQuit(const uint8_t* buffer, size_t size) {
-  // TODO
-  return;
-}
-void Ayab_::helpCmd(const uint8_t* buffer, size_t size) {
-  // TODO
-  return;
-}
-void Ayab_::sendCmd(const uint8_t* buffer, size_t size) {
-  // TODO
-  return;
-}
-void Ayab_::beepCmd(const uint8_t* buffer, size_t size) {
-  // TODO
-  return;
-}
-void Ayab_::readCmd(const uint8_t* buffer, size_t size) {
-  // TODO
-  return;
-}
-void Ayab_::autoCmd(const uint8_t* buffer, size_t size) {
-  // TODO
-  return;
-}
-void Ayab_::testCmd(const uint8_t* buffer, size_t size) {
-  // TODO
-  return;
-}
-void Ayab_::quitCmd(const uint8_t* buffer, size_t size) {
-  // TODO
-  return;
-}
-void Ayab_::setCmd(const uint8_t* buffer, size_t size) {
-  // TODO
-  return;
 }
 
 void Ayab_::sendIndState(CarriageDirection direction) {

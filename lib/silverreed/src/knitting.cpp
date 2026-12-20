@@ -15,24 +15,14 @@ KnittingProcess_& KnittingProcess_::getInstance() {
 
 void KnittingProcess_::reset() {
   /**
-   * Reset the knitting process to initial state.
-   */
-  this->clear();
-  DEBUG_WAIT_START();
-}
-
-void KnittingProcess_::clear() {
-  /**
    * Put the knitting process back to its initial state (Idle, no line, no
-   * needle range, solenoids off). Unlike reset(), it never calls init(), so
-   * that init() can call it (DEBUG_WAIT_START() calls init() in debug builds).
+   * needle range, solenoids off).
    */
   {
     // Idle first: the CCP interrupt does nothing in Idle.
     InterruptLock lock;
     this->knitting_state = Idle;
     this->current_row = 0;
-    this->current_stitch = 0;
     this->start_needle = 0;
     this->end_needle = 0;
     this->pattern = Pattern();
@@ -76,7 +66,7 @@ bool KnittingProcess_::init(uint8_t machine_type) {
    */
   // Always start from a clean state, even when Idle: a pattern that finished
   // normally must not leave its row or line to the next one (issue #60).
-  this->clear();
+  this->reset();
 
   if (ACCEPT_BROTHER_MACHINE_TYPES &&
       machine_type <= LAST_BROTHER_MACHINE_TYPE) {
@@ -220,7 +210,6 @@ void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
     this->current_row = line_number + 1;
     this->line_requested = false;
     this->pattern.set_buffer(line);
-    this->is_last_line = last_line_flag;
   }
   return;
 }

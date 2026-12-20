@@ -52,12 +52,12 @@ void test_pattern_reading() {
   Ayab.receive(confline_buffer, sizeof(confline_buffer));
 
   KnittingProcess.knitting_loop();
-  TEST_ASSERT_EQUAL(CarriageState().DOB, LOW);
+  TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::DOB));
 
   // test not being in pattern
   for (int i = 0; i < 20; i++) {
     new_needle();
-    TEST_ASSERT_EQUAL(CarriageState().DOB, LOW);
+    TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::DOB));
   }
 
   // set in pattern flag

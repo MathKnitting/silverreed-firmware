@@ -322,7 +322,7 @@ void test_knitting_restart_after_last_line() {
 }
 
 void test_interrupt_lock_nests() {
-  // clear() takes a lock and is called from init() and set_next_line(): the
+  // reset() takes a lock and is called from init() and set_next_line(): the
   // inner lock must not enable the interrupts when it ends.
   const uint8_t sreg = SREG;
   sei();

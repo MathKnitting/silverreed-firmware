@@ -31,10 +31,9 @@ The macros are defined in [`lib/silverreed/src/debug.h`](https://github.com/Math
 
 | Macro | Use |
 |---|---|
-| `DEBUG_START()` | Start the serial port for the messages (called in `setup()`) |
 | `DEBUG_PRINT(x)`, `DEBUG_PRINTLN(x)` | Print a message |
-| `DEBUG_PRINTDEC(x)` | Print a number in decimal |
-| `DEBUG_WAIT_START()` | At each reset of the knitting process, initialise it as a 200-needle machine, without waiting for `reqInit` |
+
+The firmware otherwise behaves as without `DEBUG`: it waits for `reqInit` and `reqStart` from AYAB. To test the carriage signals without AYAB, use the diagnostic firmware above.
 
 !!! warning "AYAB only over WiFi"
     The messages are printed on `Serial`, which is also the AYAB link over USB. With `-DDEBUG`, use AYAB over WiFi only, and read the messages with `uv run task monitor`.

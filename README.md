@@ -1,103 +1,39 @@
-# [Silverreed Firmware](./README.md)
+# AYAB on Silver Reed
 
-Firmware and board to knit patterns on Silver Reed machines with AYAB. Documentation: **https://mathknitting.github.io/silverreed-firmware/**
+Open-source board and firmware to knit patterns on Silver Reed machines with [AYAB](https://ayab-knitting.com/), over USB or WiFi.
 
-The board design (KiCad files, design notes, bill of materials) is in [`hardware/`](hardware/README.md).
+**Documentation: https://mathknitting.github.io/silverreed-firmware/**
 
-<!-- Table of Contents -->
+- [Get started](https://mathknitting.github.io/silverreed-firmware/get-started/): install the firmware, connect the board, knit a first pattern.
+- [Firmware](https://mathknitting.github.io/silverreed-firmware/firmware/architecture/): architecture, development setup, tests, releases.
 
-- [Installation](#installation)
-- [Usage](#usage)
-- [Communication videos](#communication-videos)
-- [License](#license)
+## Repository
 
-## Installation
+| Folder | Content |
+|---|---|
+| [`src/`](src/), [`lib/silverreed/`](lib/silverreed/) | Firmware for the ESP32-C3 board (PlatformIO, Arduino framework) |
+| [`test/`](test/) | Tests, run in the simavr simulator |
+| [`hardware/`](hardware/README.md) | Board design (KiCad), enclosure, bill of materials, design notes |
+| [`docs/`](docs/) | Documentation site (Zensical) |
+| [`communication/`](communication/README.md) | Source of the videos explaining AYAB on Silver Reed (Manim), independent from the firmware |
 
-This project leverages:
-- PlatformIO for firmware project management (ESP32-C3, Arduino framework)
-- uv for Python dependency management
-- taskipy for task automation
+## Quick start
 
-### Prerequisites
-
-- Python 3.12 or higher
-- [uv](https://docs.astral.sh/uv/) - Fast Python package installer
-
-### Setup
-
-1. Clone the repo
-   ```shell
-   git clone https://github.com/MathKnitting/silverreed-firmware.git
-   cd silverreed-firmware
-   ```
-
-2. Install uv (if not already installed)
-   ```shell
-   curl -LsSf https://astral.sh/uv/install.sh | sh
-   ```
-
-3. Install dependencies
-   ```shell
-   uv sync --all-groups
-   ```
-
-4. Initialize the project
-   ```shell
-   uv run task init
-   ```
-
-## Usage
-
-### Common Commands
+Prerequisites: git, Python 3.12 or later and [uv](https://docs.astral.sh/uv/).
 
 ```shell
-# Build the firmware (ESP32-C3 board)
-uv run task build
-
-# Build the diagnostic firmware
-uv run task build -e debug_esp32
-
-# Upload to the board
-uv run task upload
-
-# Run tests (AVR simulator)
-uv run task test -e simavr
-
-# Configure the board's WiFi network over USB
-uv run task wifi-setup
-
-# Run linter
-uv run task lint
-
-# Open serial monitor
-uv run task monitor
-
-# Documentation (deployed to GitHub Pages by CI on each tag)
-uv run task docs-serve            # Serve locally with hot-reload
-uv run task docs-build            # Build static site
-uv run task docs-check            # Build, then check links, anchors and nav
-
-# Clean build artifacts
-uv run task clean
-
-# See all available tasks
-uv run task --list
+git clone https://github.com/MathKnitting/silverreed-firmware.git
+cd silverreed-firmware
+uv sync --all-groups
+uv run task init     # pre-commit hooks
+uv run task build    # firmware
+uv run task test     # tests in simavr
 ```
 
-### Available Environments
-
-- `esp32c3` - ESP32-C3 board (default), AYAB over USB and WiFi
-- `debug_esp32` - ESP32-C3 diagnostic firmware: no AYAB, knits one needle out of two
-- `simavr` - test environment only: runs the test suite in the simavr AVR simulator (ATmega2560)
-
-## Communication videos
-
-The [communication](./communication/README.md) folder contains the source of the
-videos explaining how AYAB works on Silver Reed machines. It is independent from
-the firmware project.
+All the commands are described in the [development setup](https://mathknitting.github.io/silverreed-firmware/firmware/development/). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
 Distributed under the GNU General Public License, version 3 or (at your option) any later version
-(`GPL-3.0-or-later`). See [LICENSE](./LICENSE) for the full text and [NOTICE.md](./NOTICE.md) for
+(`GPL-3.0-or-later`). See [LICENSE](LICENSE) for the full text and [NOTICE.md](NOTICE.md) for
 attributions, including code adapted from AYAB.

@@ -12,10 +12,7 @@
 #include <PacketSerial.h>
 #include <stdint.h>
 
-#include "com.h"
 #include "machine/carriage.h"
-
-using namespace std;
 
 constexpr uint8_t API_VERSION = 6U;
 
@@ -92,11 +89,8 @@ enum class AYAB_API : unsigned char {
   testRes = 0xEE,
   debug = 0x9F
 };
-using AYAB_API_t = enum AYAB_API;
 
-#pragma once
-
-class Ayab_ : public Communicator {
+class Ayab_ {
  public:
   static Ayab_& getInstance();
 
@@ -123,21 +117,11 @@ class Ayab_ : public Communicator {
   bool m_packet_received = false;
   unsigned long m_last_packet_ms = 0;
 
-  // Different calls
+  // Messages handled, see receive().
   void reqInfo(const uint8_t* buffer, size_t size);
   void reqStart(const uint8_t* buffer, size_t size);
   void cnfLine(const uint8_t* buffer, size_t size);
-  void reqTest(const uint8_t* buffer, size_t size);
   void reqInit(const uint8_t* buffer, size_t size);
-  void reqQuit(const uint8_t* buffer, size_t size);
-  void helpCmd(const uint8_t* buffer, size_t size);
-  void sendCmd(const uint8_t* buffer, size_t size);
-  void beepCmd(const uint8_t* buffer, size_t size);
-  void readCmd(const uint8_t* buffer, size_t size);
-  void autoCmd(const uint8_t* buffer, size_t size);
-  void testCmd(const uint8_t* buffer, size_t size);
-  void quitCmd(const uint8_t* buffer, size_t size);
-  void setCmd(const uint8_t* buffer, size_t size);
   void send_cnfStart(ErrorCode error_code);
   void send_cnfInit(InitErrorCode error_code);
 };

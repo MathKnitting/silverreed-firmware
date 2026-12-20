@@ -3,8 +3,19 @@
 #include "Arduino.h"
 #include "config.h"
 
-CarriageState::CarriageState()
-    : CCP(false), KSL(false), DOB(false), HOK(false) {
+void configure_machine_pins() {
+  pinMode(PinsCorrespondance::ND1, INPUT_PULLUP);  // not used for now
+  pinMode(PinsCorrespondance::KSL, INPUT_PULLUP);
+  pinMode(PinsCorrespondance::DOB, OUTPUT);
+  pinMode(PinsCorrespondance::CCP, INPUT_PULLUP);
+  pinMode(PinsCorrespondance::HOK, INPUT_PULLUP);
+  pinMode(PinsCorrespondance::SOLENOID_POWER, OUTPUT);
+
+  digitalWrite(PinsCorrespondance::DOB, LOW);
+  digitalWrite(PinsCorrespondance::SOLENOID_POWER, LOW);
+}
+
+CarriageState::CarriageState() : CCP(false), KSL(false), HOK(false) {
   /*
    * Default constructor - initializes all pins to LOW/false.
    * This is useful for testing and creating initial previous state snapshots
@@ -12,8 +23,8 @@ CarriageState::CarriageState()
    */
 }
 
-CarriageState::CarriageState(bool ccp, bool ksl, bool dob, bool hok)
-    : CCP(ccp), KSL(ksl), DOB(dob), HOK(hok) {
+CarriageState::CarriageState(bool ccp, bool ksl, bool hok)
+    : CCP(ccp), KSL(ksl), HOK(hok) {
   /*
    * Explicit constructor with pin values.
    * Use this when you have already read the pin values and want to
@@ -31,10 +42,9 @@ CarriageState CarriageState::read_from_pins() {
    */
   bool ccp = digitalRead(PinsCorrespondance::CCP);
   bool ksl = digitalRead(PinsCorrespondance::KSL);
-  bool dob = digitalRead(PinsCorrespondance::DOB);
   bool hok = digitalRead(PinsCorrespondance::HOK);
 
-  return CarriageState(ccp, ksl, dob, hok);
+  return CarriageState(ccp, ksl, hok);
 }
 
 CarriageDirection CarriageState::get_direction() {
@@ -68,16 +78,6 @@ bool CarriageState::is_carriage_moving(CarriageState previous_state) {
    * @param True if the carriage is moving.
    */
   return previous_state.CCP != this->CCP;
-}
-
-bool CarriageState::is_start_of_needle(CarriageState previous_state) {
-  /*
-   * The carriage is at the start of the needle if the CCP pin changed values
-   * from the previous state (from Low to High).
-   *
-   * @param True if the carriage is at the start of the needle.
-   */
-  return this->CCP == HIGH && previous_state.CCP == LOW;
 }
 
 Carriage::Carriage() {
@@ -122,7 +122,6 @@ void Carriage::power_solenoid(int state) {
 
   this->power_solenoid_state = state;
   digitalWrite(PinsCorrespondance::SOLENOID_POWER, state);
-  this->solenoid_change_time = millis();
 }
 
 void Carriage::update_last_movement() {

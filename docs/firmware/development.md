@@ -14,7 +14,7 @@ uv sync --all-groups
 uv run task init
 ```
 
-`uv run task init` installs the pre-commit hooks and initialises PlatformIO (with the CLion project files).
+`uv run task init` installs the pre-commit hooks. PlatformIO downloads the platforms and libraries at the first build.
 
 ## Commands
 
@@ -53,4 +53,4 @@ The library in `lib/silverreed/` must still compile for AVR, for the tests: the 
 
 ## Continuous integration
 
-On each push and pull request, GitHub Actions ([`ci.yaml`](https://github.com/MathKnitting/silverreed-firmware/blob/main/.github/workflows/ci.yaml)) runs the pre-commit hooks, the tests in simavr and the build.
+On each pull request, GitHub Actions ([`ci.yaml`](https://github.com/MathKnitting/silverreed-firmware/blob/main/.github/workflows/ci.yaml)) runs the pre-commit hooks, the tests in simavr, the build and clang-tidy (only its high severity defects fail the check). This check and the commit message check must pass before a pull request can be merged into `main`.

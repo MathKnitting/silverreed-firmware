@@ -39,7 +39,6 @@ class KnittingProcess_ {
   // the interrupt does nothing. The flags the interrupt sets for loop() are
   // volatile.
   int current_row;
-  int current_stitch;
   KnittingState knitting_state;
   // Machine type given by the last valid reqInit: it sets the needle count,
   // which limits the needle range of reqStart. The line length is taken from
@@ -53,7 +52,6 @@ class KnittingProcess_ {
   volatile int current_needle_index;
   uint8_t start_needle;
   uint8_t end_needle;
-  bool is_last_line;
   // CCP rising edges seen in WaitingStart, up to START_CCP_RISING_EDGES,
   // counted by the CCP interrupt.
   volatile uint8_t start_edge_count = 0;
@@ -71,7 +69,6 @@ class KnittingProcess_ {
   unsigned long line_request_time = 0;
 
   void request_line(uint8_t line);
-  void clear();
 
   void start_knitting_if_carriage_moves();
 

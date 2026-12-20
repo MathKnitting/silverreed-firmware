@@ -1,7 +1,8 @@
 [project]
 name = "silverreed-firmware"
-version = "0.1.0"
-description = "Open-source firmware for Silverreed knitting machines"
+# Not used: the firmware version comes from the git tags (scripts/get_version.py).
+version = "0.0.0"
+description = "Open-source firmware and board to knit patterns on Silver Reed machines with AYAB"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "GPL-3.0-or-later" }
@@ -24,7 +25,7 @@ dev = [
 ]
 
 [tool.taskipy.tasks]
-init = "pre-commit install && platformio -c clion init"
+init = "pre-commit install"
 build = "platformio run"
 upload = "platformio run --target upload"
 test = "platformio test -e simavr --without-uploading"
