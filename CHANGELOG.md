@@ -1,3 +1,10 @@
+# [1.14.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.13.1...v1.14.0) (2026-12-20)
+
+
+### Features
+
+* enable OTA ([f33f466](https://github.com/MathKnitting/silverreed-firmware/commit/f33f466a6b98ed4cc69d7f16ca3ac0b498152ab2))
+
 ## [1.13.1](https://github.com/MathKnitting/silverreed-firmware/compare/v1.13.0...v1.13.1) (2026-12-19)
 
 
