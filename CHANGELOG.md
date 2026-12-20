@@ -1,3 +1,12 @@
+## [1.14.2](https://github.com/MathKnitting/silverreed-firmware/compare/v1.14.1...v1.14.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* ci workflow ([6d14cb7](https://github.com/MathKnitting/silverreed-firmware/commit/6d14cb711ba89b8bcf0d528bba0481ac138af12d))
+* secure carriage state using a lock ([1c04fb7](https://github.com/MathKnitting/silverreed-firmware/commit/1c04fb7b56cd8c2d59ce3cdee01786d1c81fe41e))
+* some api fixes ([9fccaa5](https://github.com/MathKnitting/silverreed-firmware/commit/9fccaa5dae73e90ad2212e8f7c22cd312c5a2db2))
+
 ## [1.14.1](https://github.com/MathKnitting/silverreed-firmware/compare/v1.14.0...v1.14.1) (2026-12-20)
 
 
