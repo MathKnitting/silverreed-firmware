@@ -99,9 +99,10 @@ bool KnittingProcess_::init(uint8_t machine_type) {
   return true;
 }
 
-bool KnittingProcess_::start_knitting(uint8_t start_needle, uint8_t end_needle,
-                                      bool continuous_reporting_enabled,
-                                      bool beeper_enabled) {
+StartResult KnittingProcess_::start_knitting(uint8_t start_needle,
+                                             uint8_t end_needle,
+                                             bool continuous_reporting_enabled,
+                                             bool beeper_enabled) {
   /**
    * Start the knitting process.
    * This function is called when Ayab sends a request to start the knitting
@@ -115,23 +116,24 @@ bool KnittingProcess_::start_knitting(uint8_t start_needle, uint8_t end_needle,
    * @param continuous_reporting_enabled If the continuous reporting is enabled.
    * TODO UNUSED
    * @param beeper_enabled If the beeper is enabled. TODO UNUSED
-   * @return true if knitting started successfully, false if invalid parameters
+   * @return Started, WrongState if no valid reqInit came before (not in
+   * WaitingStart), or InvalidNeedleRange.
    */
-  // Validate needle range
+  // Only allow starting from WaitingStart state: before it, the machine type,
+  // and so the needle count, is not known.
+  if (this->knitting_state != WaitingStart) {
+    DEBUG_PRINTLN("Cannot start: not in WaitingStart state");
+    return StartResult::WrongState;
+  }
+
   if (end_needle < start_needle) {
     DEBUG_PRINTLN("Invalid needle range: end < start");
-    return false;
+    return StartResult::InvalidNeedleRange;
   }
 
   if (end_needle >= machine_needle_count(this->machine_type)) {
     DEBUG_PRINTLN("Invalid needle range: exceeds the machine");
-    return false;
-  }
-
-  // Only allow starting from WaitingStart state
-  if (this->knitting_state != WaitingStart) {
-    DEBUG_PRINTLN("Cannot start: not in WaitingStart state");
-    return false;
+    return StartResult::InvalidNeedleRange;
   }
 
   {
@@ -142,7 +144,7 @@ bool KnittingProcess_::start_knitting(uint8_t start_needle, uint8_t end_needle,
     this->pattern.set_needle_range(start_needle, end_needle);
     this->knitting_state = Knitting;
   }
-  return true;
+  return StartResult::Started;
 }
 
 void KnittingProcess_::start_knitting_if_carriage_moves() {
@@ -301,6 +303,7 @@ void KnittingProcess_::knitting_loop() {
         this->line_request_pending = false;
         this->request_line(this->current_row);
       }
+      break;
     }
     default:
       break;

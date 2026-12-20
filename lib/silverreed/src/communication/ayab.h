@@ -44,19 +44,18 @@ constexpr uint8_t CONTINUOUS_REPORTING_FLAG = 0x01;  // Bit 0 in flags byte
 constexpr uint8_t BEEPER_ENABLED_FLAG = 0x02;        // Bit 1 in flags byte
 constexpr uint8_t LAST_LINE_FLAG = 0x01;             // Bit 0 in flags byte
 constexpr uint8_t CRC8_POLYNOMIAL = 0x8C;  // CRC-8 polynomial for checksums
-constexpr unsigned long INIT_DELAY_MS =
-    500;  // Delay after initialization response
 
-// Error codes for AYAB protocol
+// Error codes of cnfStart, same values as ayab-firmware (src/ayab/fsm.h).
+// ayab-desktop only tells 0 (success) from the other values, and logs them.
 enum class ErrorCode : uint8_t {
   SUCCESS = 0x00,
-  CHECKSUM_ERROR = 0x01,
-  EXPECTED_LONGER_MESSAGE = 0x02,
-  INVALID_STATE = 0x03,
-  INVALID_NEEDLE_RANGE = 0x04
+  EXPECTED_LONGER_MESSAGE = 0x01,
+  CHECKSUM_ERROR = 0x04,
+  NEEDLE_VALUE_INVALID = 0x11,
+  WRONG_MACHINE_STATE = 0xEF
 };
 
-// Error codes of cnfInit, same values as ayab-firmware (lib/api/api.h).
+// Error codes of cnfInit, same values as ayab-firmware (src/ayab/fsm.h).
 enum class InitErrorCode : uint8_t {
   SUCCESS = 0x00,
   INCORRECT_LENGTH = 0x01,

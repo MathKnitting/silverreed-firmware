@@ -20,6 +20,7 @@
 
 #include "config.h"
 #include "debug.h"
+#include "interrupt_lock.h"
 #include "version.h"
 
 Ayab_& Ayab = Ayab.getInstance();
@@ -124,7 +125,7 @@ void Ayab_::receive(const uint8_t* buffer, size_t size) {
       break;
 
     case static_cast<uint8_t>(AYAB_API::quitCmd):
-      Ayab.reqStart(buffer, size);
+      Ayab.quitCmd(buffer, size);
       break;
 
     case static_cast<uint8_t>(AYAB_API::setAllCmd):
@@ -156,9 +157,9 @@ void Ayab_::update() {
 };
 
 void Ayab_::reqInfo(const uint8_t* buffer, size_t size) {
-  // Max. length of suffix string: 16 bytes + \0
-  // `payload` will be allocated on stack since length is compile-time constant
-  uint8_t payload[22];
+  // Max. length of suffix string: 16 bytes + \0. Zeroed, so that the bytes
+  // after the suffix are 0.
+  uint8_t payload[22] = {};
   payload[0] = static_cast<uint8_t>(AYAB_API::cnfInfo);
   payload[1] = API_VERSION;
   // Parse semantic version numbers from FIRMWARE_VERSION string
@@ -197,9 +198,19 @@ void Ayab_::reqStart(const uint8_t* buffer, size_t size) {
 
   // GlobalBeeper::init(beeperEnabled);
   // memset(_b, 0xFF, MAX_LINE_BUFFER_LEN);
-  bool ok = KnittingProcess.start_knitting(
-      start_needle, stop_needle, continuous_reporting_enabled, beeper_enabled);
-  send_cnfStart(ok ? ErrorCode::SUCCESS : ErrorCode::INVALID_STATE);
+  switch (KnittingProcess.start_knitting(start_needle, stop_needle,
+                                         continuous_reporting_enabled,
+                                         beeper_enabled)) {
+    case StartResult::Started:
+      send_cnfStart(ErrorCode::SUCCESS);
+      break;
+    case StartResult::InvalidNeedleRange:
+      send_cnfStart(ErrorCode::NEEDLE_VALUE_INVALID);
+      break;
+    case StartResult::WrongState:
+      send_cnfStart(ErrorCode::WRONG_MACHINE_STATE);
+      break;
+  }
 }
 
 void Ayab_::send_cnfStart(ErrorCode error_code) {
@@ -245,14 +256,21 @@ void Ayab_::cnfLine(const uint8_t* buffer, size_t size) {
   // Pattern class stores pointer to this buffer
   static uint8_t line_buffer[MAX_LINE_BUFFER_LEN];
 
-  // Clear and fill the buffer: the needles past the data are not selected
-  for (uint8_t i = 0U; i < MAX_LINE_BUFFER_LEN; i++) {
-    line_buffer[i] = 0;
-  }
+  {
+    // Normally the line arrives while the carriage is outside the point cams,
+    // where the CCP interrupt does not read it. If it arrives late, once the
+    // carriage is back between them, the interrupt must see either the whole
+    // previous line or the whole new one, never a cleared byte (issue #61).
+    InterruptLock lock;
+    // Clear and fill the buffer: the needles past the data are not selected
+    for (uint8_t i = 0U; i < MAX_LINE_BUFFER_LEN; i++) {
+      line_buffer[i] = 0;
+    }
 
-  for (size_t i = 0U; i < data_len; i++) {
-    // Values have to be inverted because of needle states
-    line_buffer[i] = ~buffer[i + CNF_LINE_HEADER_LEN];
+    for (size_t i = 0U; i < data_len; i++) {
+      // Values have to be inverted because of needle states
+      line_buffer[i] = ~buffer[i + CNF_LINE_HEADER_LEN];
+    }
   }
 
   KnittingProcess.set_next_line(line_number, flag_last_line, line_buffer,
@@ -288,9 +306,6 @@ void Ayab_::reqInit(const uint8_t* buffer, size_t size) {
   }
   bool ok = KnittingProcess.init(buffer[1]);
   send_cnfInit(ok ? InitErrorCode::SUCCESS : InitErrorCode::INVALID_ARGUMENTS);
-  if (ok) {
-    delay(INIT_DELAY_MS);
-  }
 }
 
 void Ayab_::send_cnfInit(InitErrorCode error_code) {
@@ -355,7 +370,7 @@ void Ayab_::sendIndState(CarriageDirection direction) {
       lowByte(right_hall_value),
       static_cast<uint8_t>(0x00),  // Only Knit carriage supported for now
       0x00,                        // carriage position (needle number) TODO
-      carriage_direction,          // 1 left, 2 right
+      carriage_direction,          // 0 left, 1 right
   };
   send(static_cast<uint8_t*>(payload), 10);
 }

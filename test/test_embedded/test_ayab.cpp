@@ -342,10 +342,10 @@ void test_reqInit_during_active_knitting() {
   TEST_ASSERT_EQUAL(0, KnittingProcess.get_end_needle());
 }
 
-// Captures what Ayab sends, to read the cnfInit reply.
+// Captures what Ayab sends, to read its replies.
 class CaptureStream : public Stream {
  public:
-  uint8_t data[16];
+  uint8_t data[64];
   size_t len = 0;
   size_t write(uint8_t byte) override {
     if (len < sizeof(data)) {
@@ -359,9 +359,11 @@ class CaptureStream : public Stream {
   void flush() override {}
 };
 
-static uint8_t send_reqInit_and_get_error(const uint8_t* buffer, size_t size) {
+static size_t send_and_get_reply(const uint8_t* buffer, size_t size,
+                                 uint8_t* reply, size_t reply_max) {
   /**
-   * Send a reqInit packet and return the error code of the cnfInit reply.
+   * Send a packet to Ayab and return the length of the decoded SLIP reply
+   * written to reply (0 if Ayab sent nothing).
    */
   CaptureStream capture;
   Stream* previous = Ayab.get_stream();
@@ -369,18 +371,36 @@ static uint8_t send_reqInit_and_get_error(const uint8_t* buffer, size_t size) {
   Ayab.receive(buffer, size);
   Ayab.set_stream(previous);
 
-  // Remove the SLIP END bytes around the packet: cnfInit has no byte to
-  // escape.
-  uint8_t reply[4];
   size_t reply_len = 0;
-  for (size_t i = 0; i < capture.len; i++) {
-    if (capture.data[i] != 0xC0 && reply_len < sizeof(reply)) {
-      reply[reply_len++] = capture.data[i];
+  for (size_t i = 0; i < capture.len && reply_len < reply_max; i++) {
+    uint8_t byte = capture.data[i];
+    if (byte == SLIP::END) {
+      continue;
     }
+    if (byte == SLIP::ESC && i + 1 < capture.len) {
+      i++;
+      byte = capture.data[i] == SLIP::ESC_END ? SLIP::END : SLIP::ESC;
+    }
+    reply[reply_len++] = byte;
   }
+  return reply_len;
+}
+
+static uint8_t send_and_get_error(const uint8_t* buffer, size_t size,
+                                  AYAB_API expected_reply) {
+  /**
+   * Send a packet and return the error code of its 2-byte reply (cnfInit or
+   * cnfStart).
+   */
+  uint8_t reply[4];
+  size_t reply_len = send_and_get_reply(buffer, size, reply, sizeof(reply));
   TEST_ASSERT_EQUAL(2, reply_len);
-  TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(AYAB_API::cnfInit), reply[0]);
+  TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(expected_reply), reply[0]);
   return reply[1];
+}
+
+static uint8_t send_reqInit_and_get_error(const uint8_t* buffer, size_t size) {
+  return send_and_get_error(buffer, size, AYAB_API::cnfInit);
 }
 
 void test_reqInit_sk500() {
@@ -558,6 +578,77 @@ void test_reqInfo_response() {
   // If we get here without crashing, the test passes
 }
 
+static uint8_t send_reqStart_and_get_error(uint8_t start_needle,
+                                           uint8_t end_needle) {
+  uint8_t msg[] = {static_cast<uint8_t>(AYAB_API::reqStart), start_needle,
+                   end_needle, 0x02, 0x00};
+  msg[4] = Ayab.CRC8(msg, 4);
+  return send_and_get_error(msg, sizeof(msg), AYAB_API::cnfStart);
+}
+
+void test_reqStart_error_codes() {
+  // Same values as ayab-firmware (src/ayab/fsm.h)
+  KnittingProcess.reset();
+  TEST_ASSERT_EQUAL_HEX8(0xEF, send_reqStart_and_get_error(84, 116));
+
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
+  TEST_ASSERT_EQUAL_HEX8(0x11, send_reqStart_and_get_error(0, 200));
+  TEST_ASSERT_EQUAL_HEX8(0x11, send_reqStart_and_get_error(116, 84));
+
+  uint8_t bad_crc[] = {0x01, 0x54, 0x74, 0x02, 0xFF};
+  TEST_ASSERT_EQUAL_HEX8(
+      0x04, send_and_get_error(bad_crc, sizeof(bad_crc), AYAB_API::cnfStart));
+  uint8_t too_short[] = {0x01, 0x54, 0x74, 0x02};
+  TEST_ASSERT_EQUAL_HEX8(0x01, send_and_get_error(too_short, sizeof(too_short),
+                                                  AYAB_API::cnfStart));
+
+  TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
+  TEST_ASSERT_EQUAL_HEX8(0x00, send_reqStart_and_get_error(84, 116));
+  TEST_ASSERT_EQUAL(Knitting, KnittingProcess.get_knitting_state());
+  KnittingProcess.reset();
+}
+
+void test_unimplemented_commands_ignored() {
+  // The test commands are not implemented: no reply, no state change. quitCmd
+  // was handled as reqStart (issue #98).
+  const AYAB_API commands[] = {AYAB_API::reqTest,     AYAB_API::helpCmd,
+                               AYAB_API::sendCmd,     AYAB_API::beepCmd,
+                               AYAB_API::autoReadCmd, AYAB_API::autoTestCmd,
+                               AYAB_API::quitCmd,     AYAB_API::setAllCmd};
+  KnittingProcess.reset();
+  KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
+  for (AYAB_API command : commands) {
+    // Long enough to be taken for a valid reqStart by a wrong handler.
+    uint8_t msg[] = {static_cast<uint8_t>(command), 0x54, 0x74, 0x02, 0x00};
+    msg[4] = Ayab.CRC8(msg, 4);
+    uint8_t reply[4];
+    TEST_ASSERT_EQUAL(
+        0, send_and_get_reply(msg, sizeof(msg), reply, sizeof(reply)));
+    TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
+  }
+  KnittingProcess.reset();
+}
+
+void test_cnfInfo_reply() {
+  uint8_t request[] = {static_cast<uint8_t>(AYAB_API::reqInfo)};
+  uint8_t reply[32];
+  size_t reply_len =
+      send_and_get_reply(request, sizeof(request), reply, sizeof(reply));
+  TEST_ASSERT_EQUAL(22, reply_len);
+  TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(AYAB_API::cnfInfo), reply[0]);
+  TEST_ASSERT_EQUAL(API_VERSION, reply[1]);
+  TEST_ASSERT_EQUAL(parse_version_major(FIRMWARE_VERSION), reply[2]);
+  TEST_ASSERT_EQUAL(parse_version_minor(FIRMWARE_VERSION), reply[3]);
+  TEST_ASSERT_EQUAL(parse_version_patch(FIRMWARE_VERSION), reply[4]);
+  // The suffix, then zeros up to the last byte.
+  const char* suffix = get_version_suffix(FIRMWARE_VERSION);
+  size_t suffix_len = strlen(suffix) < 16U ? strlen(suffix) : 16U;
+  TEST_ASSERT_EQUAL_MEMORY(suffix, reply + 5, suffix_len);
+  for (size_t i = 5U + suffix_len; i < 22U; i++) {
+    TEST_ASSERT_EQUAL_HEX8(0x00, reply[i]);
+  }
+}
+
 void run_module_ayab_tests() {
   RUN_TEST(test_CRC8_calculation);
   RUN_TEST(test_reqStart_valid_checksum);
@@ -585,4 +676,7 @@ void run_module_ayab_tests() {
   RUN_TEST(test_reqInit_bad_length);
   RUN_TEST(test_empty_packet_ignored);
   RUN_TEST(test_reqInfo_response);
+  RUN_TEST(test_reqStart_error_codes);
+  RUN_TEST(test_unimplemented_commands_ignored);
+  RUN_TEST(test_cnfInfo_reply);
 }

@@ -27,8 +27,8 @@ void test_knitting_state_transitions() {
   TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
 
   // Start knitting should transition to Knitting state
-  bool start_result = KnittingProcess.start_knitting(50, 100, false, false);
-  TEST_ASSERT_TRUE(start_result);
+  TEST_ASSERT_EQUAL(StartResult::Started,
+                    KnittingProcess.start_knitting(50, 100, false, false));
   TEST_ASSERT_EQUAL(Knitting, KnittingProcess.get_knitting_state());
   TEST_ASSERT_EQUAL(50, KnittingProcess.get_start_needle());
   TEST_ASSERT_EQUAL(100, KnittingProcess.get_end_needle());
@@ -83,29 +83,37 @@ void test_knitting_edge_cases() {
 
   // Test start_needle == end_needle (single needle)
   KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
-  bool result = KnittingProcess.start_knitting(100, 100, false, false);
-  TEST_ASSERT_TRUE(result);
+  TEST_ASSERT_EQUAL(StartResult::Started,
+                    KnittingProcess.start_knitting(100, 100, false, false));
   TEST_ASSERT_EQUAL(100, KnittingProcess.get_start_needle());
   TEST_ASSERT_EQUAL(100, KnittingProcess.get_end_needle());
 
   // Reset and test maximum range
   KnittingProcess.reset();
   KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
-  result = KnittingProcess.start_knitting(0, 199, false, false);
-  TEST_ASSERT_TRUE(result);
+  TEST_ASSERT_EQUAL(StartResult::Started,
+                    KnittingProcess.start_knitting(0, 199, false, false));
   TEST_ASSERT_EQUAL(0, KnittingProcess.get_start_needle());
   TEST_ASSERT_EQUAL(199, KnittingProcess.get_end_needle());
 
   // The range is limited by the needle count of the machine type
   KnittingProcess.reset();
   KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
-  TEST_ASSERT_FALSE(KnittingProcess.start_knitting(0, 200, false, false));
+  TEST_ASSERT_EQUAL(StartResult::InvalidNeedleRange,
+                    KnittingProcess.start_knitting(0, 200, false, false));
+  TEST_ASSERT_EQUAL(StartResult::InvalidNeedleRange,
+                    KnittingProcess.start_knitting(101, 100, false, false));
+
+  // Without a valid reqInit, the state is checked first
+  KnittingProcess.reset();
+  TEST_ASSERT_EQUAL(StartResult::WrongState,
+                    KnittingProcess.start_knitting(0, 200, false, false));
 
   // 250-needle machines (SK570, SK830)
   KnittingProcess.reset();
   KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_FINE_GAUGE));
-  result = KnittingProcess.start_knitting(0, 249, false, false);
-  TEST_ASSERT_TRUE(result);
+  TEST_ASSERT_EQUAL(StartResult::Started,
+                    KnittingProcess.start_knitting(0, 249, false, false));
   TEST_ASSERT_EQUAL(249, KnittingProcess.get_end_needle());
 }
 
@@ -297,7 +305,8 @@ void test_knitting_restart_after_last_line() {
   // Second pattern: row 0 must be requested at the first loop
   TEST_ASSERT_TRUE(KnittingProcess.init(
       static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE)));
-  TEST_ASSERT_TRUE(KnittingProcess.start_knitting(84, 116, false, false));
+  TEST_ASSERT_EQUAL(StartResult::Started,
+                    KnittingProcess.start_knitting(84, 116, false, false));
   TEST_ASSERT_FALSE(KnittingProcess.is_line_requested());
   KnittingProcess.knitting_loop();
   TEST_ASSERT_TRUE(KnittingProcess.is_line_requested());

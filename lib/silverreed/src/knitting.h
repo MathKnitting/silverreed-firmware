@@ -5,6 +5,9 @@
 
 enum KnittingState { Idle, WaitingStart, Knitting };
 
+// Result of start_knitting(), sent to AYAB in cnfStart.
+enum class StartResult : uint8_t { Started, InvalidNeedleRange, WrongState };
+
 // Machine type of the AYAB reqInit message. AYAB values 0 to 2 are Brother
 // machines (KH-910/950, KH-930/940/965, KH-270). The other Silver Reed
 // machines are grouped by gauge (needle pitch), which sets the needle count.
@@ -83,8 +86,9 @@ class KnittingProcess_ {
   void on_ccp_rising();
   void reset();
   bool init(uint8_t machine_type);
-  bool start_knitting(uint8_t start_needle, uint8_t end_needle,
-                      bool continuousReportingEnabled, bool beeperEnabled);
+  StartResult start_knitting(uint8_t start_needle, uint8_t end_needle,
+                             bool continuousReportingEnabled,
+                             bool beeperEnabled);
   void set_next_line(uint8_t line_number, bool last_line_flag, uint8_t* line,
                      uint8_t line_len);
   int get_current_needle_index() const { return current_needle_index; }
