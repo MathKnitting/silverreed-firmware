@@ -1,14 +1,17 @@
 name: CI
 
 on:
-  push:
-    pull_request:
-
-    branches:
-      - "*"
-      - "!main"
-
+  # Every pull request: "Test & Build" is a required check of the main branch
+  # ruleset, so a pull request cannot be merged while it fails. main itself is
+  # tested again by build.yaml, on the release tag.
   pull_request:
+  # Run by hand on a branch that has no pull request yet.
+  workflow_dispatch:
+
+# A new push to a pull request cancels the run of the previous one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test-build:
