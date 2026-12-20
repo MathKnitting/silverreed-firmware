@@ -1,3 +1,10 @@
+## [1.14.1](https://github.com/MathKnitting/silverreed-firmware/compare/v1.14.0...v1.14.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* lint ([7b4ad16](https://github.com/MathKnitting/silverreed-firmware/commit/7b4ad165d2a9b62108845f3d9eeef0e8ccc75172))
+
 # [1.14.0](https://github.com/MathKnitting/silverreed-firmware/compare/v1.13.1...v1.14.0) (2026-12-20)
 
 
