@@ -17,6 +17,14 @@ To knit over WiFi, the board must first join your WiFi network, the one your com
 The board stores this network in its flash memory: it remembers it when it is powered off and on again.
 
 
+### From the browser, over USB
+
+With Chrome or Edge on a computer, and the board connected with a USB-C data cable:
+
+1. Open [Install the firmware](install-firmware.md#over-usb-from-this-page) and click **Install the firmware**, then choose the port of the board.
+2. If the board runs this firmware, the browser recognizes it: choose **Change Wi-Fi** (or **Connect to Wi-Fi**), without installing anything.
+3. Choose your network, type its password and confirm. The browser shows when the board is connected, with a link to its configuration page.
+
 ### From the board's access point
 
 When no network is stored, or when the board cannot join the stored network within 20 seconds after it starts, it opens its own WiFi network, named **AYAB-SilverReed-XXXX** (the end of its MAC address). This network has no password.

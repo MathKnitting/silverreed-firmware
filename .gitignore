@@ -154,6 +154,8 @@ venv.bak/
 /site
 # Home page video, rendered by the CI (mise run docs-video, in communication/)
 /docs/videos/
+# Browser installer files, written by the CI (uv run task web-installer)
+/docs/web-installer/
 
 # mypy
 .mypy_cache/

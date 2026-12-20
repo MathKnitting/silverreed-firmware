@@ -6,6 +6,11 @@ repo_name = "MathKnitting/silverreed-firmware"
 repo_url = "https://github.com/MathKnitting/silverreed-firmware"
 copyright = "GPL-3.0-or-later"
 extra_css = ["stylesheets/extra.css"]
+# ESP Web Tools: install button of get-started/install-firmware.md. Loaded on
+# every page, so that the button also works after an instant navigation.
+extra_javascript = [
+  { path = "https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module", type = "module" },
+]
 
 nav = [
   { "Home" = "index.md" },

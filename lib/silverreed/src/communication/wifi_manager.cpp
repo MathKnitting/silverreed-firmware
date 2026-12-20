@@ -13,6 +13,8 @@
 #include <esp_mac.h>
 
 #include "knitting.h"
+#include "ota_update.h"
+#include "version.h"
 #include "wifi_link.h"
 
 namespace {
@@ -125,6 +127,54 @@ const char PAGE_HEAD[] PROGMEM =
     "body{font-family:sans-serif;max-width:28em;margin:2em auto;padding:0 1em}"
     "input,button{font-size:1em;padding:.4em;width:100%;box-sizing:border-box;"
     "margin:.2em 0 .8em}</style>";
+
+// Firmware update (ota_update.h). The page reads the manifest of the docs
+// site to offer the latest version; the browser downloads it, or the user
+// chooses a file. The image is checked in the browser, then sent as the raw
+// body of POST /update, with a progress message. Without internet (on the
+// access point, the DNS of the board answers every name), only the file is
+// possible.
+const char OTA_SCRIPT[] PROGMEM =
+    "<script>{const d=document.getElementById('ota'),"
+    "m=document.getElementById('otamsg'),l=document.getElementById('otanew'),"
+    "g=document.getElementById('otaget'),f=document.getElementById('otafile'),"
+    "busy=v=>d.querySelectorAll('button').forEach(b=>b.disabled=v);"
+    "async function send(file){"
+    "const h=new DataView(await file.slice(0,36).arrayBuffer());"
+    "if(file.size>+d.dataset.max){m.textContent='This file is too large for "
+    "the board.';return}"
+    "if(h.byteLength<36||h.getUint8(0)!=0xE9||h.getUint16(12,true)!=5||"
+    "h.getUint32(32,true)!=0xABCD5432){m.textContent='This file is not an "
+    "update: choose firmware-esp32c3-ota.bin, not firmware-esp32c3.bin.';"
+    "return}"
+    "busy(true);const x=new XMLHttpRequest();"
+    "x.upload.onprogress=p=>{m.textContent='Sending: '+"
+    "Math.round(100*p.loaded/p.total)+' %'};"
+    "x.upload.onload=()=>{m.textContent='Checking and installing\\u2026'};"
+    "x.onload=()=>{m.textContent=x.responseText;if(x.status==200){"
+    "m.textContent+=' This page reloads in 15 seconds.';"
+    "setTimeout(()=>location.reload(),15000)}else busy(false)};"
+    "x.onerror=()=>{m.textContent='Connection lost: the update failed, the "
+    "board keeps its firmware. Try again.';busy(false)};"
+    "x.open('POST','/update');x.send(file)}"
+    "f.onsubmit=e=>{e.preventDefault();"
+    "send(f.querySelector('input').files[0])};"
+    "(async()=>{try{const u=d.dataset.manifest,"
+    "r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(8000)});"
+    "if(!r.ok)throw 0;const j=await r.json(),v=j.version,"
+    "o=new URL(j.builds.find(b=>b.chipFamily=='ESP32-C3').ota.path,u);"
+    "if(v==d.dataset.version){l.textContent='This is the latest version.';"
+    "return}"
+    "l.textContent='Version '+v+' is available.';"
+    "g.textContent='Install version '+v;g.hidden=false;"
+    "g.onclick=async()=>{busy(true);m.textContent='Downloading version '+v+"
+    "'\\u2026';let b;try{const r=await fetch(o,{cache:'no-store'});"
+    "if(!r.ok)throw 0;b=await r.blob()}catch(e){busy(false);"
+    "m.textContent='Download failed: try again, or install from a file.';"
+    "return}busy(false);send(b)}"
+    "}catch(e){l.textContent='Cannot check for a new version: this device "
+    "has no internet access (for example on the access point of the board). "
+    "Install from a file instead.'}})()}</script>";
 }  // namespace
 
 WifiManager_& WifiManager = WifiManager_::getInstance();
@@ -237,6 +287,7 @@ void WifiManager_::start_services() {
     httpd_register_err_handler(m_http, HTTPD_404_NOT_FOUND,
                                WifiManager_::handle_not_found);
     WifiLink.attach(m_http);
+    OtaUpdate.attach(m_http);
   }
   if (MDNS.begin(WIFI_HOSTNAME)) {
     MDNS.addService("http", "tcp", HTTP_PORT);
@@ -291,6 +342,7 @@ void WifiManager_::update() {
   }
 
   WifiLink.update();
+  OtaUpdate.update();
 }
 
 void WifiManager_::apply_requests() {
@@ -480,6 +532,28 @@ esp_err_t WifiManager_::handle_root(httpd_req_t* req) {
         "maxlength=63></label><button>Save and connect</button></form>");
   page += scanning ? F("<p>Scanning for networks&hellip;</p>")
                    : F("<p><a href=/scan>Scan for networks</a></p>");
+
+  page += F("<h2>Firmware</h2><p>Version <b>" FIRMWARE_VERSION "</b>.</p>");
+  if (!OtaUpdate_::can_update()) {
+    page +=
+        F("<p><b>Knitting in progress: the firmware cannot be updated "
+          "now.</b></p>");
+  }
+  page += F("<div id=ota data-version=\"" FIRMWARE_VERSION "\" data-max=");
+  page += String(OtaUpdate.get_max_size());
+  page += F(" data-manifest=");
+  page += OTA_MANIFEST_URL;
+  page +=
+      F("><p id=otanew>Checking for a new version&hellip;</p><button "
+        "id=otaget hidden></button><details><summary>Install from a "
+        "file</summary><form id=otafile><label>Update file "
+        "(firmware-esp32c3-ota.bin, from the <a href=https://github.com/"
+        "MathKnitting/silverreed-firmware/releases/latest>latest "
+        "release</a>)<input type=file accept=.bin required></label>"
+        "<button>Update the firmware</button></form></details><p "
+        "id=otamsg></p></div><noscript>Updating the firmware needs "
+        "JavaScript.</noscript>");
+  page += FPSTR(OTA_SCRIPT);
   page += F("</body></html>");
   return send_page(req, "200 OK", page);
 }
@@ -568,6 +642,7 @@ esp_err_t WifiManager_::handle_status(httpd_req_t* req) {
   text += self.m_last_connect_failed ? "yes" : "no";
   text += "\n";
   text += WifiLink.status_text();
+  text += OtaUpdate.status_text();
   httpd_resp_set_type(req, "text/plain");
   const esp_err_t err = httpd_resp_send(req, text.c_str(), text.length());
   httpd_sess_trigger_close(req->handle, httpd_req_to_sockfd(req));
