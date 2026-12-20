@@ -229,8 +229,7 @@ esp_err_t OtaUpdate_::handle_update(httpd_req_t* req) {
   esp_ota_handle_t handle = 0;
   // Sequential writes: each sector is erased when it is reached, instead of
   // the whole partition at once.
-  esp_err_t err =
-      esp_ota_begin(partition, OTA_WITH_SEQUENTIAL_WRITES, &handle);
+  esp_err_t err = esp_ota_begin(partition, OTA_WITH_SEQUENTIAL_WRITES, &handle);
   if (err != ESP_OK) {
     discard(req, buffer.get(), remaining);
     return send_text(req, "500 Internal Server Error", esp_err_to_name(err));
