@@ -652,10 +652,13 @@ void test_cnfInfo_reply() {
   TEST_ASSERT_EQUAL(parse_version_major(FIRMWARE_VERSION), reply[2]);
   TEST_ASSERT_EQUAL(parse_version_minor(FIRMWARE_VERSION), reply[3]);
   TEST_ASSERT_EQUAL(parse_version_patch(FIRMWARE_VERSION), reply[4]);
-  // The suffix, then zeros up to the last byte.
+  // The suffix, then zeros up to the last byte. A release build (on a tag)
+  // has no suffix: Unity refuses to compare 0 bytes.
   const char* suffix = get_version_suffix(FIRMWARE_VERSION);
   size_t suffix_len = strlen(suffix) < 16U ? strlen(suffix) : 16U;
-  TEST_ASSERT_EQUAL_MEMORY(suffix, reply + 5, suffix_len);
+  if (suffix_len > 0U) {
+    TEST_ASSERT_EQUAL_MEMORY(suffix, reply + 5, suffix_len);
+  }
   for (size_t i = 5U + suffix_len; i < 22U; i++) {
     TEST_ASSERT_EQUAL_HEX8(0x00, reply[i]);
   }
