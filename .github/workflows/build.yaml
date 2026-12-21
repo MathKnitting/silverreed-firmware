@@ -23,8 +23,8 @@ jobs:
       - name: Run pre-commit hooks
         run: uv run task lint
 
-      - name: Run tests (simavr)
-        run: uv run platformio test -e simavr --without-uploading -vv
+      - name: Run tests (native)
+        run: uv run task test -vv
 
       - name: Build firmware for ESP32-C3
         run: uv run task build -e esp32c3

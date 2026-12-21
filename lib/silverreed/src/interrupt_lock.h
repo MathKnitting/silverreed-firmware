@@ -31,25 +31,18 @@ class InterruptLock {
   // the GPIO interrupt: the Arduino core installs it at level 1.
   InterruptLock() { portENTER_CRITICAL(&interrupt_lock_mux()); }
   ~InterruptLock() { portEXIT_CRITICAL(&interrupt_lock_mux()); }
-#elif defined(__AVR__)
-  // Simulator tests: restore the previous interrupt state, like
-  // ATOMIC_BLOCK(ATOMIC_RESTORESTATE), so that locks nest.
-  InterruptLock() : m_sreg(SREG) { cli(); }
-  ~InterruptLock() {
-    __asm__ __volatile__("" ::: "memory");
-    SREG = m_sreg;
-  }
+#elif defined(FAKE_ARDUINO)
+  // Native tests (test/fake_arduino): there are no interrupts, the tests call
+  // on_ccp_rising() themselves. User-provided, so that an unused lock
+  // does not warn.
+  InterruptLock() {}
+  ~InterruptLock() {}
 #else
 #error "InterruptLock: unsupported architecture"
 #endif
 
   InterruptLock(const InterruptLock&) = delete;
   InterruptLock& operator=(const InterruptLock&) = delete;
-
-#if defined(__AVR__)
- private:
-  uint8_t m_sreg;
-#endif
 };
 
 #endif  // INTERRUPT_LOCK_H_

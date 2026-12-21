@@ -12,7 +12,7 @@ Open-source board and firmware to knit patterns on Silver Reed machines with [AY
 | Folder | Content |
 |---|---|
 | [`src/`](src/), [`lib/silverreed/`](lib/silverreed/) | Firmware for the ESP32-C3 board (PlatformIO, Arduino framework) |
-| [`test/`](test/) | Tests, run in the simavr simulator |
+| [`test/`](test/) | Tests, run on the computer with a fake Arduino layer |
 | [`hardware/`](hardware/README.md) | Board design (KiCad), enclosure, bill of materials, design notes |
 | [`docs/`](docs/) | Documentation site (Zensical) |
 | [`communication/`](communication/README.md) | Source of the videos explaining AYAB on Silver Reed (Manim), independent from the firmware |
@@ -27,7 +27,7 @@ cd silverreed-firmware
 uv sync --all-groups
 uv run task init     # pre-commit hooks
 uv run task build    # firmware
-uv run task test     # tests in simavr
+uv run task test     # tests, on the computer
 ```
 
 All the commands are described in the [development setup](https://mathknitting.github.io/silverreed-firmware/firmware/development/). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).

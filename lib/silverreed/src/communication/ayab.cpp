@@ -88,7 +88,7 @@ void Ayab_::send(const uint8_t* buffer, size_t size) {
 
 void Ayab_::update() { m_packetSerial.update(); };
 
-void Ayab_::req_info(const uint8_t* buffer, size_t size) {
+void Ayab_::req_info(const uint8_t* /*buffer*/, size_t /*size*/) {
   // Max. length of suffix string: 16 bytes + \0. Zeroed, so that the bytes
   // after the suffix are 0.
   uint8_t payload[22] = {};

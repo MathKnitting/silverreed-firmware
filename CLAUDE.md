@@ -20,7 +20,7 @@ uv run task build                  # build the firmware (esp32c3)
 uv run task build -e debug_esp32   # build the diagnostic firmware
 uv run task upload                 # build and flash over USB
 uv run task monitor                # serial monitor
-uv run task test                   # tests in simavr
+uv run task test                   # tests on the computer (env:native)
 uv run task lint                   # pre-commit hooks (clang-format...) on all files
 uv run platformio check -e esp32c3 # clang-tidy, not a pre-commit hook
 
@@ -35,12 +35,12 @@ The home page video (docs/videos/) and the browser installer files (docs/web-ins
 ### Environments
 - `esp32c3` - ESP32-C3 board (default). AYAB over USB and WiFi, see [docs/firmware/wifi.md](docs/firmware/wifi.md): the network is set over USB with `uv run task wifi-setup` (Improv Serial) or from the board's access point and configuration page. Firmware updates can be installed over WiFi from the configuration page ([ota_update.h](lib/silverreed/src/communication/ota_update.h))
 - `debug_esp32` - ESP32-C3 diagnostic firmware ([src/debug_esp32.cpp](src/debug_esp32.cpp)): no AYAB, knits one needle out of two and prints the CCP needle count of each row on USB
-- `simavr` - Test environment only: the test suite runs in the simavr AVR simulator (ATmega2560)
+- `native` - Test environment only: the test suite runs on the computer, with the fake Arduino layer of [test/fake_arduino/Arduino.h](test/fake_arduino/Arduino.h)
 
 ## Rules the code does not show
 
 - **CCP interrupt.** Needles are counted and DOB is set in `KnittingProcess_::on_ccp_rising()`, called from the CCP interrupt; `knitting_loop()` (in `loop()`) only sends the line requests. Any state the interrupt reads (knitting state, row, pattern, line buffer) is changed by `loop()` under an `InterruptLock` ([interrupt_lock.h](lib/silverreed/src/interrupt_lock.h)) or in `Idle`, where the interrupt does nothing. No serial port, `digitalWrite()`, `delay()` or `DEBUG_PRINTLN()` inside a lock.
-- **AVR build.** The library in `lib/silverreed/` must still compile for AVR, for the simavr tests: the WiFi and OTA files are guarded by `ARDUINO_ARCH_ESP32`, and `InterruptLock` has an AVR branch.
+- **Native build.** The library in `lib/silverreed/` must also compile on the computer, for the tests: the WiFi, OTA and LED files are guarded by `ARDUINO_ARCH_ESP32`, and `InterruptLock` has a `FAKE_ARDUINO` branch. [test/fake_arduino/Arduino.h](test/fake_arduino/Arduino.h) only has what the library uses: add to it when the library calls a new Arduino function.
 - **AYAB protocol.** Error codes (`ErrorCode`, `InitErrorCode` in [ayab.h](lib/silverreed/src/communication/ayab.h)) use the values of ayab-firmware (`src/ayab/fsm.h`); ayab-desktop only tells 0 from the other values and logs them. The test commands (reqTest, quitCmd...) are not implemented and are ignored without reply. ayab-desktop cannot select a Silver Reed machine yet: Brother machine types are accepted as a standard gauge machine (`ACCEPT_BROTHER_MACHINE_TYPES`, issue #95).
 - **Flash layout.** Partition table `ota_nofs_4MB.csv`: an OTA update cannot change it, only a full install over USB. The NVS (WiFi settings) is at 0x9000-0xE000: the merged release image (`firmware-esp32c3.bin`) overwrites it (issue #79).
 - **Debug messages** (`-DDEBUG`, [debug.h](lib/silverreed/src/debug.h)) print on `Serial`, which is also the AYAB USB link: with them, AYAB can only be used over WiFi. There is no debug environment for the AYAB firmware; for carriage signal problems, use `debug_esp32`.
@@ -61,9 +61,7 @@ The home page video (docs/videos/) and the browser installer files (docs/web-ins
 
 ## Testing
 
-The tests are in [test/test_embedded/](test/test_embedded/) (Unity, one module per file, run by `test_main.cpp`) and run in simavr. CCP pulses are simulated by calling `on_ccp_rising()`, as the interrupt does on the board (`new_needle()` in [test_integration.cpp](test/test_embedded/test_integration.cpp)). AYAB replies can be read with `send_and_get_reply()` in [test_ayab.cpp](test/test_embedded/test_ayab.cpp).
-
-[scripts/simavr_test.sh](scripts/simavr_test.sh) fails the run when Unity's final summary (`N Tests N Failures N Ignored`) is missing, i.e. when the test firmware crashed, restarted or timed out. `test_main.cpp` halts the CPU at the end (`cli()` + `sleep_cpu()`) so simavr exits instead of waiting for the timeout.
+The tests are in [test/test_native/](test/test_native/) (Unity, one module per file, run by `test_main.cpp`) and run on the computer, built with AddressSanitizer and UndefinedBehaviorSanitizer. The pins are an array: the tests drive CCP, KSL and HOK with `digitalWrite()` and read DOB with `digitalRead()`; time only moves with `delay()`. CCP pulses are simulated by calling `on_ccp_rising()`, as the interrupt does on the board (`new_needle()` in [test_integration.cpp](test/test_native/test_integration.cpp)). AYAB replies can be read with `send_and_get_reply()` in [test_ayab.cpp](test/test_native/test_ayab.cpp).
 
 ## Code Style
 

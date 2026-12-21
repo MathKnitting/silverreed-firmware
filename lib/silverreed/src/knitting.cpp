@@ -75,10 +75,10 @@ bool KnittingProcess_::init(uint8_t machine_type) {
   return true;
 }
 
-StartResult KnittingProcess_::start_knitting(uint8_t start_needle,
-                                             uint8_t end_needle,
-                                             bool continuous_reporting_enabled,
-                                             bool beeper_enabled) {
+StartResult KnittingProcess_::start_knitting(
+    uint8_t start_needle, uint8_t end_needle,
+    // Not used yet.
+    bool /*continuous_reporting_enabled*/, bool /*beeper_enabled*/) {
   // Only allow starting from WaitingStart state: before it, the machine type,
   // and so the needle count, is not known.
   if (this->m_knitting_state != WaitingStart) {

@@ -23,7 +23,7 @@ uv run task init
 | `uv run task build` | Build the firmware (`esp32c3` environment) |
 | `uv run task upload` | Build and flash the board over USB |
 | `uv run task monitor` | Serial monitor of the board |
-| `uv run task test -e simavr` | Run the tests, see [Tests](tests.md) |
+| `uv run task test` | Run the tests on the computer, see [Tests](tests.md) |
 | `uv run task lint` | Run the pre-commit hooks on all files |
 | `uv run task wifi-setup` | Set the WiFi network of the board over USB, see [WiFi setup](../get-started/wifi.md) |
 | `uv run task wifi-check` | Check the WiFi connection to the board |
@@ -41,7 +41,7 @@ The video of the home page is not versioned: the CI renders it from [`communicat
 |---|---|
 | `esp32c3` (default) | The firmware: AYAB over USB and WiFi |
 | `debug_esp32` | Diagnostic firmware, without AYAB ([`src/debug_esp32.cpp`](https://github.com/MathKnitting/silverreed-firmware/blob/main/src/debug_esp32.cpp)), see [Debugging](debug.md) |
-| `simavr` | Tests only: they run in the simavr AVR simulator (ATmega2560), see [Tests](tests.md) |
+| `native` | Tests only: they run on the computer, with a fake Arduino layer, see [Tests](tests.md) |
 
 The library in `lib/silverreed/` must still compile for AVR, for the tests: the WiFi files are guarded by `ARDUINO_ARCH_ESP32`.
 
@@ -54,4 +54,4 @@ The library in `lib/silverreed/` must still compile for AVR, for the tests: the 
 
 ## Continuous integration
 
-On each pull request, GitHub Actions ([`ci.yaml`](https://github.com/MathKnitting/silverreed-firmware/blob/main/.github/workflows/ci.yaml)) runs the pre-commit hooks, the tests in simavr, the build and clang-tidy (any defect fails the check). This check and the commit message check must pass before a pull request can be merged into `main`.
+On each pull request, GitHub Actions ([`ci.yaml`](https://github.com/MathKnitting/silverreed-firmware/blob/main/.github/workflows/ci.yaml)) runs the pre-commit hooks, the tests, the build and clang-tidy (any defect fails the check). This check and the commit message check must pass before a pull request can be merged into `main`.
