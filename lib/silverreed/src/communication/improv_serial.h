@@ -32,6 +32,10 @@ class UsbLink_ : public Stream {
   UsbLink_(const UsbLink_&) = delete;
   UsbLink_& operator=(const UsbLink_&) = delete;
 
+  /**
+   * Read the USB port, and follow the Improv requests that take time.
+   * Called from loop().
+   */
   void update();
 
   // Stream interface, used by PacketSerial. Writes go straight to USB.
@@ -45,17 +49,40 @@ class UsbLink_ : public Stream {
  private:
   UsbLink_() = default;
 
+  /**
+   * Sort one byte from USB: part of an Improv packet, or for AYAB.
+   */
   void feed(uint8_t byte);
   void pass_through(uint8_t byte);
+
+  /**
+   * The bytes held as a possible Improv packet were not one: give them to
+   * AYAB.
+   */
   void release_packet();
   void handle_packet();
   void handle_rpc(uint8_t command, const uint8_t* data, uint8_t length);
+
+  /**
+   * Report the result of a new network once the board joined it, or once it
+   * gave up and opened its access point.
+   */
   void follow_provisioning();
+
+  /**
+   * Send the networks found by a scan: one result per network, then an empty
+   * result.
+   */
   void follow_scan();
 
   void send_packet(uint8_t type, const uint8_t* data, uint8_t length);
   void send_state(uint8_t state);
   void send_error(uint8_t error);
+
+  /**
+   * Send an RPC result: the command, the data length, then each string
+   * preceded by its length. Strings that do not fit in 255 bytes are cut.
+   */
   void send_result(uint8_t command, const String* strings, size_t count);
   void send_provisioned_result(uint8_t command);
   uint8_t current_state() const;

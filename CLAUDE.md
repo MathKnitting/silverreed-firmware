@@ -69,6 +69,7 @@ The tests are in [test/test_embedded/](test/test_embedded/) (Unity, one module p
 
 - **clang-format**, Google style (pre-commit hook). Pre-commit hooks run on each commit; run them manually with `uv run task lint`.
 - **clang-tidy** naming conventions ([.clang-tidy](.clang-tidy)): `lower_case` for namespaces, functions, variables; `CamelCase` for structs/classes; `UPPER_CASE` for global and static constants; `m_` prefix for private members. The AYAB message handlers are snake_case too (`req_start()`, `cnf_line()`); the `AYAB_API` enum keeps the protocol names. The CI fails on any clang-tidy defect: run it before pushing.
+- **Function docs** go in a Doxygen `/** */` block above the declaration in the header (above the definition for file-local functions), never at the start of the function body.
 - **Commit messages**: Conventional Commits, checked by commitlint on each pull request.
 
 ## PCB Silkscreen and Placement

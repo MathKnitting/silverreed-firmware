@@ -35,12 +35,12 @@ constexpr size_t APP_DESC_OFFSET =
     sizeof(esp_image_header_t) + sizeof(esp_image_segment_header_t);
 constexpr size_t IMAGE_CHECK_LEN = APP_DESC_OFFSET + sizeof(uint32_t);
 
+/**
+ * Receive len bytes of the request body.
+ *
+ * @return false if the client is lost.
+ */
 bool recv_exactly(httpd_req_t* req, uint8_t* buffer, size_t len) {
-  /**
-   * Receive len bytes of the request body.
-   *
-   * @return false if the client is lost.
-   */
   size_t received = 0;
   int timeouts = 0;
   while (received < len) {
@@ -58,11 +58,11 @@ bool recv_exactly(httpd_req_t* req, uint8_t* buffer, size_t len) {
   return true;
 }
 
+/**
+ * Read and drop the rest of the body, so that the browser receives the
+ * answer instead of a reset connection.
+ */
 void discard(httpd_req_t* req, uint8_t* buffer, size_t len) {
-  /**
-   * Read and drop the rest of the body, so that the browser receives the
-   * answer instead of a reset connection.
-   */
   while (len > 0) {
     const size_t n = len < CHUNK_LEN ? len : CHUNK_LEN;
     if (!recv_exactly(req, buffer, n)) {
@@ -80,14 +80,14 @@ esp_err_t send_text(httpd_req_t* req, const char* status, const char* text) {
   return err;
 }
 
+/**
+ * Check the first IMAGE_CHECK_LEN bytes of the file, before writing
+ * anything. ESP-IDF checks the whole image at the end (esp_ota_end()).
+ *
+ * @return nullptr for an application image for this chip, otherwise the
+ * reason to refuse it.
+ */
 const char* check_image_start(const uint8_t* data) {
-  /**
-   * Check the first IMAGE_CHECK_LEN bytes of the file, before writing
-   * anything. ESP-IDF checks the whole image at the end (esp_ota_end()).
-   *
-   * @return nullptr for an application image for this chip, otherwise the
-   * reason to refuse it.
-   */
   esp_image_header_t header;
   memcpy(&header, data, sizeof(header));
   if (header.magic != ESP_IMAGE_HEADER_MAGIC) {
@@ -115,9 +115,6 @@ OtaUpdate_& OtaUpdate_::get_instance() {
 }
 
 void OtaUpdate_::attach(httpd_handle_t server) {
-  /**
-   * Register POST /update on the HTTP server. Called once, by WifiManager.
-   */
   httpd_uri_t uri = {};
   uri.uri = OTA_UPDATE_PATH;
   uri.method = HTTP_POST;
@@ -127,10 +124,6 @@ void OtaUpdate_::attach(httpd_handle_t server) {
 }
 
 void OtaUpdate_::update() {
-  /**
-   * Mark a new firmware valid once it has run long enough, and restart after
-   * an update. Called from loop(), by WifiManager.
-   */
   if (!m_validated && m_attached && millis() >= OTA_VALIDATE_AFTER_MS) {
     this->validate_running_app();
   }
@@ -141,10 +134,6 @@ void OtaUpdate_::update() {
 }
 
 void OtaUpdate_::validate_running_app() {
-  /**
-   * Cancel the rollback of a firmware installed by OTA: the bootloader keeps
-   * it from now on.
-   */
   if (m_validated.exchange(true)) {
     return;
   }
@@ -175,11 +164,6 @@ String OtaUpdate_::status_text() const {
 }
 
 esp_err_t OtaUpdate_::handle_update(httpd_req_t* req) {
-  /**
-   * HTTP server task: the body is the application image. It is written to
-   * the next OTA partition as it arrives, then checked by ESP-IDF; the board
-   * restarts on it about one second after the answer (update()).
-   */
   OtaUpdate_& self = OtaUpdate_::get_instance();
   const size_t len = req->content_len;
   const esp_partition_t* partition = esp_ota_get_next_update_partition(nullptr);

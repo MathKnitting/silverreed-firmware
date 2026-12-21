@@ -14,10 +14,6 @@ KnittingProcess_& KnittingProcess_::get_instance() {
 }
 
 void KnittingProcess_::reset() {
-  /**
-   * Put the knitting process back to its initial state (Idle, no line, no
-   * needle range, solenoids off).
-   */
   {
     // Idle first: the CCP interrupt does nothing in Idle.
     InterruptLock lock;
@@ -54,16 +50,6 @@ uint8_t machine_needle_count(MachineType machine_type) {
 }
 
 bool KnittingProcess_::init(uint8_t machine_type) {
-  /**
-   * Initialize the knitting process.
-   * This function is called when Ayab sends a request to initialize the
-   * knitting process (reqInit).
-   *
-   * @param machine_type The AYAB machine type (MachineType values).
-   * @return true if initialization succeeded, false if the machine type is
-   * not a Silver Reed one (Brother types are accepted for now, see
-   * ACCEPT_BROTHER_MACHINE_TYPES): the knitting process then stays Idle.
-   */
   // Always start from a clean state, even when Idle: a pattern that finished
   // normally must not leave its row or line to the next one (issue #60).
   this->reset();
@@ -93,22 +79,6 @@ StartResult KnittingProcess_::start_knitting(uint8_t start_needle,
                                              uint8_t end_needle,
                                              bool continuous_reporting_enabled,
                                              bool beeper_enabled) {
-  /**
-   * Start the knitting process.
-   * This function is called when Ayab sends a request to start the knitting
-   * process (reqStart).
-   *
-   * The range must fit in the needle count of the machine type given by
-   * reqInit. Each line must also cover end_needle, see set_next_line().
-   *
-   * @param start_needle The first needle of the pattern.
-   * @param end_needle The last needle of the pattern.
-   * @param continuous_reporting_enabled If the continuous reporting is enabled.
-   * TODO UNUSED
-   * @param beeper_enabled If the beeper is enabled. TODO UNUSED
-   * @return Started, WrongState if no valid reqInit came before (not in
-   * WaitingStart), or InvalidNeedleRange.
-   */
   // Only allow starting from WaitingStart state: before it, the machine type,
   // and so the needle count, is not known.
   if (this->m_knitting_state != WaitingStart) {
@@ -138,21 +108,6 @@ StartResult KnittingProcess_::start_knitting(uint8_t start_needle,
 }
 
 void KnittingProcess_::start_knitting_if_carriage_moves() {
-  /**
-   * Start the knitting process if the carriage moves.
-   * This function is called when the knitting process is in the WaitingStart
-   * state.
-   * The CCP rising edges are counted by on_ccp_rising(), from the CCP
-   * interrupt, so that none is missed when loop() is delayed. After
-   * START_CCP_RISING_EDGES edges, this function sends the carriage direction
-   * to ayab, which then starts the knitting process. AYAB only uses this first
-   * direction and alternates it at each row, so it must not be sent before HOK
-   * is up to date. The direction is sent again at each following needle until
-   * ayab answers.
-   *
-   * NOTE: With this method, if the carriage first moves in the wrong direction,
-   * it can cause issues on Ayab side because it will get a wrong information.
-   */
   if (!this->m_ind_state_pending) {
     return;
   }
@@ -165,20 +120,6 @@ void KnittingProcess_::start_knitting_if_carriage_moves() {
 
 void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
                                      uint8_t* line, uint8_t line_len) {
-  /**
-   * Set the next line of the pattern.
-   * This function is called when Ayab sends a line of the pattern (cnfLine).
-   *
-   * @param line_number The number of the line.
-   * @param last_line_flag If the line is the last line of the pattern.
-   * @param line The buffer of the line.
-   * @param line_len The number of pixel data bytes in the line. A line too
-   * short to hold end_needle is ignored.
-   *
-   * @warning This function assumes the knitting process is in a valid state
-   * (WaitingStart or Knitting). It should only be called in response to
-   * reqLine requests.
-   */
   if (this->m_knitting_state != WaitingStart &&
       this->m_knitting_state != Knitting) {
     DEBUG_PRINTLN("set_next_line: invalid state");
@@ -216,21 +157,12 @@ void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
 }
 
 void KnittingProcess_::request_line(uint8_t line) {
-  /**
-   * Ask AYAB for a line, and note when, for the status LEDs.
-   */
   Ayab.send_req_line(line);
   this->m_line_requested = true;
   this->m_line_request_time = millis();
 }
 
 void KnittingProcess_::knitting_loop() {
-  /**
-   * The main loop of the knitting process.
-   * This function is called in the main loop().
-   * It handles the knitting process state machine.
-   */
-
   // To avoid any incoherence, we always get the current state of the carriage
   // at the beginning of the loop. This state will be used every time we need to
   // read carriage state during this iteration.
@@ -311,26 +243,10 @@ void KnittingProcess_::knitting_loop() {
 static void ccp_rising_isr() { KnittingProcess.on_ccp_rising(); }
 
 void KnittingProcess_::attach_ccp_interrupt() {
-  /**
-   * Attach the CCP rising edge interrupt (start of a needle).
-   * The needles are not polled in knitting_loop(): FreeRTOS and the USB stack
-   * can delay loop() long enough to miss a CCP pulse, which shifts the rest of
-   * the row by one stitch.
-   */
   attachInterrupt(digitalPinToInterrupt(pins::CCP), ccp_rising_isr, RISING);
 }
 
 void KnittingProcess_::on_ccp_rising() {
-  /**
-   * Handle a CCP rising edge (start of a needle), called from the CCP
-   * interrupt:
-   * - while waiting for the start (WaitingStart), count the edges, then flag
-   *   the direction message, sent by knitting_loop(),
-   * - in the pattern section (KSL HIGH), select the next needle,
-   * - at the first needle after the pattern section (KSL LOW while a row is
-   *   being knitted), set DOB LOW and flag the next line request, sent by
-   *   knitting_loop() because the serial port cannot be used here.
-   */
   if (this->m_knitting_state == WaitingStart) {
     if (this->m_start_edge_count < START_CCP_RISING_EDGES) {
       this->m_start_edge_count = this->m_start_edge_count + 1;

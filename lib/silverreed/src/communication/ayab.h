@@ -92,21 +92,72 @@ enum class AYAB_API : unsigned char {
 
 class Ayab_ {
  public:
+  /**
+   * Get the singleton instance of Ayab.
+   */
   static Ayab_& get_instance();
 
   Ayab_(const Ayab_&) = delete;
   Ayab_& operator=(const Ayab_&) = delete;
 
+  /**
+   * Open the USB serial port and make it the AYAB stream.
+   */
   void init();
+
+  /**
+   * Receive a packet from the serial port and process it.
+   *
+   * This function is called by the PacketSerial library when a full packet
+   * has been received.
+   *
+   * @param buffer The buffer containing the packet.
+   * @param size The size of the packet.
+   */
   static void receive(const uint8_t* buffer, size_t size);
+
+  /**
+   * Send a packet to AYAB, on the current stream.
+   *
+   * @param buffer The buffer containing the packet.
+   * @param size The size of the packet.
+   */
   void send(const uint8_t* buffer, size_t size);
+
+  /**
+   * Update the Ayab communication protocol.
+   *
+   * This function should be called to be able to get latest serial data.
+   */
   void update();
+
+  /**
+   * Change the stream the AYAB packets are read from and written to (the USB
+   * serial port by default, or the WiFi link). A packet partly received on the
+   * previous stream is dropped by the CRC check.
+   *
+   * @param stream The new stream.
+   */
   void set_stream(Stream* stream);
   Stream* get_stream();
 
   void send_ind_state(CarriageDirection direction);
   void send_req_line(uint8_t line);
+
+  /**
+   * Calculate the CRC8 of a buffer.
+   *
+   * From AYAB, based on
+   * https://www.leonardomiliani.com/en/2013/un-semplice-crc8-per-arduino/
+   *
+   * CRC-8 - based on the CRC8 formulas by Dallas/Maxim
+   * code released under the terms of the GNU GPL 3.0 license
+   */
   uint8_t crc8(const uint8_t* buffer, size_t len) const;
+
+  /**
+   * Whether an AYAB packet was received in the last timeout_ms.
+   */
   bool has_recent_packet(unsigned long timeout_ms) const;
 
  private:
@@ -120,7 +171,22 @@ class Ayab_ {
   // Messages handled, see receive().
   void req_info(const uint8_t* buffer, size_t size);
   void req_start(const uint8_t* buffer, size_t size);
+
+  /**
+   * Receive a line of the pattern: {cnfLine, line number, color, flags,
+   * pixel data, CRC8}. The pixel data holds 1 bit per needle; its length is
+   * ceil(needle count / 8) bytes and is taken from the message size, so the
+   * firmware works with any machine width up to MAX_LINE_BUFFER_LEN * 8
+   * needles.
+   */
   void cnf_line(const uint8_t* buffer, size_t size);
+
+  /**
+   * reqInit: {0x05, machine type, crc8}. The knitting process waits for the
+   * carriage only if the message is valid and the machine type is a Silver
+   * Reed one (see MachineType in knitting.h); cnfInit gives the error code
+   * otherwise (issue #93).
+   */
   void req_init(const uint8_t* buffer, size_t size);
   void send_cnf_start(ErrorCode error_code);
   void send_cnf_init(InitErrorCode error_code);

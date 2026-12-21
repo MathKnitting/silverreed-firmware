@@ -60,7 +60,7 @@ class KnittingProcess_ {
   // is then sent to AYAB from knitting_loop().
   volatile bool m_ind_state_pending = false;
   volatile CarriageDirection m_start_direction = TO_LEFT;
-  // Set by the CCP interrupt when the m_carriage leaves the m_pattern section;
+  // Set by the CCP interrupt when the carriage leaves the pattern section;
   // the next line is then requested from knitting_loop().
   volatile bool m_line_request_pending = false;
   // A line was asked to AYAB and has not come yet, since m_line_request_time
@@ -68,8 +68,26 @@ class KnittingProcess_ {
   bool m_line_requested = false;
   unsigned long m_line_request_time = 0;
 
+  /**
+   * Ask AYAB for a line, and note when, for the status LEDs.
+   */
   void request_line(uint8_t line);
 
+  /**
+   * Start the knitting process if the carriage moves.
+   * This function is called when the knitting process is in the WaitingStart
+   * state.
+   * The CCP rising edges are counted by on_ccp_rising(), from the CCP
+   * interrupt, so that none is missed when loop() is delayed. After
+   * START_CCP_RISING_EDGES edges, this function sends the carriage direction
+   * to ayab, which then starts the knitting process. AYAB only uses this first
+   * direction and alternates it at each row, so it must not be sent before HOK
+   * is up to date. The direction is sent again at each following needle until
+   * ayab answers.
+   *
+   * @note If the carriage first moves in the wrong direction, AYAB gets a
+   * wrong direction.
+   */
   void start_knitting_if_carriage_moves();
 
  public:
@@ -78,14 +96,85 @@ class KnittingProcess_ {
   KnittingProcess_(const KnittingProcess_&) = delete;
   KnittingProcess_& operator=(const KnittingProcess_&) = delete;
 
+  /**
+   * The main loop of the knitting process.
+   * This function is called in the main loop().
+   * It handles the knitting process state machine.
+   */
   void knitting_loop();
+
+  /**
+   * Attach the CCP rising edge interrupt (start of a needle).
+   * The needles are not polled in knitting_loop(): FreeRTOS and the USB stack
+   * can delay loop() long enough to miss a CCP pulse, which shifts the rest of
+   * the row by one stitch.
+   */
   void attach_ccp_interrupt();
+
+  /**
+   * Handle a CCP rising edge (start of a needle), called from the CCP
+   * interrupt:
+   * - while waiting for the start (WaitingStart), count the edges, then flag
+   *   the direction message, sent by knitting_loop(),
+   * - in the pattern section (KSL HIGH), select the next needle,
+   * - at the first needle after the pattern section (KSL LOW while a row is
+   *   being knitted), set DOB LOW and flag the next line request, sent by
+   *   knitting_loop() because the serial port cannot be used here.
+   */
   void on_ccp_rising();
+
+  /**
+   * Put the knitting process back to its initial state (Idle, no line, no
+   * needle range, solenoids off).
+   */
   void reset();
+
+  /**
+   * Initialize the knitting process.
+   * This function is called when Ayab sends a request to initialize the
+   * knitting process (reqInit).
+   *
+   * @param machine_type The AYAB machine type (MachineType values).
+   * @return true if initialization succeeded, false if the machine type is
+   * not a Silver Reed one (Brother types are accepted for now, see
+   * ACCEPT_BROTHER_MACHINE_TYPES): the knitting process then stays Idle.
+   */
   bool init(uint8_t machine_type);
+
+  /**
+   * Start the knitting process.
+   * This function is called when Ayab sends a request to start the knitting
+   * process (reqStart).
+   *
+   * The range must fit in the needle count of the machine type given by
+   * reqInit. Each line must also cover end_needle, see set_next_line().
+   *
+   * @param start_needle The first needle of the pattern.
+   * @param end_needle The last needle of the pattern.
+   * @param continuous_reporting_enabled If the continuous reporting is enabled
+   * (not used yet).
+   * @param beeper_enabled If the beeper is enabled (not used yet).
+   * @return Started, WrongState if no valid reqInit came before (not in
+   * WaitingStart), or InvalidNeedleRange.
+   */
   StartResult start_knitting(uint8_t start_needle, uint8_t end_needle,
-                             bool continuousReportingEnabled,
-                             bool beeperEnabled);
+                             bool continuous_reporting_enabled,
+                             bool beeper_enabled);
+
+  /**
+   * Set the next line of the pattern.
+   * This function is called when Ayab sends a line of the pattern (cnfLine).
+   *
+   * @param line_number The number of the line.
+   * @param last_line_flag If the line is the last line of the pattern.
+   * @param line The buffer of the line.
+   * @param line_len The number of pixel data bytes in the line. A line too
+   * short to hold end_needle is ignored.
+   *
+   * @warning This function assumes the knitting process is in a valid state
+   * (WaitingStart or Knitting). It should only be called in response to
+   * reqLine requests.
+   */
   void set_next_line(uint8_t line_number, bool last_line_flag, uint8_t* line,
                      uint8_t line_len);
   int get_current_needle_index() const { return m_current_needle_index; }

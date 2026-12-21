@@ -5,16 +5,10 @@
 #include "status_display.h"
 
 bool led_blink_on(unsigned long now_ms) {
-  /**
-   * Phase of the blinking LEDs: on for the first half of each period.
-   */
   return (now_ms % LED_BLINK_PERIOD_MS) < (LED_BLINK_PERIOD_MS / 2);
 }
 
 LedColor pc_led_color(const PcLedInputs& inputs, unsigned long now_ms) {
-  /**
-   * Color of D5 (PC), see the table in status_display.h.
-   */
   switch (inputs.knitting) {
     case Knitting:
       if (inputs.line_wait_long && !led_blink_on(now_ms)) {
@@ -42,9 +36,6 @@ LedColor pc_led_color(const PcLedInputs& inputs, unsigned long now_ms) {
 }
 
 LedColor solenoid_led_color(const SolenoidLedInputs& inputs) {
-  /**
-   * Color of D6 (SOL), see the table in status_display.h.
-   */
   if (!inputs.powered) {
     return LED_OFF;
   }
@@ -95,19 +86,12 @@ StatusDisplay_& StatusDisplay_::get_instance() {
 }
 
 void StatusDisplay_::init() {
-  /**
-   * Start the LEDs. Call after the other singletons are initialized.
-   */
   StatusLeds.init();
   m_vsol_ok_ms = millis();
   this->update();
 }
 
 bool StatusDisplay_::solenoid_voltage_low(bool powered, unsigned long now_ms) {
-  /**
-   * Whether Vsol has stayed below VSOL_LOW_MV for VSOL_LOW_DELAY_MS while the
-   * supply is on. The ADC is only read while the supply is on.
-   */
   if (!powered) {
     m_vsol_ok_ms = now_ms;
     return false;
@@ -121,9 +105,6 @@ bool StatusDisplay_::solenoid_voltage_low(bool powered, unsigned long now_ms) {
 }
 
 void StatusDisplay_::update() {
-  /**
-   * Collect the states and update both LEDs. Called from loop().
-   */
   const unsigned long now_ms = millis();
 
   // DOB pulses are caught at every call, so none is missed between updates.

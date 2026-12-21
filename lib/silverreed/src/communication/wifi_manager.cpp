@@ -42,11 +42,11 @@ constexpr size_t SSID_MAX_LEN = 32U;
 constexpr size_t PASSWORD_MIN_LEN = 8U;  // WPA2; 0 for an open network
 constexpr size_t PASSWORD_MAX_LEN = 63U;
 
+/**
+ * Escape text for HTML content and attribute values: network names come
+ * from the neighbourhood and must not inject markup.
+ */
 String html_escape(const String& text) {
-  /**
-   * Escape text for HTML content and attribute values: network names come
-   * from the neighbourhood and must not inject markup.
-   */
   String escaped;
   escaped.reserve(text.length());
   for (char c : text) {
@@ -73,10 +73,10 @@ String html_escape(const String& text) {
   return escaped;
 }
 
+/**
+ * Decode a value of an application/x-www-form-urlencoded form.
+ */
 String url_decode(const char* text) {
-  /**
-   * Decode a value of an application/x-www-form-urlencoded form.
-   */
   String decoded;
   for (const char* c = text; *c != '\0'; c++) {
     if (*c == '+') {
@@ -100,11 +100,11 @@ String form_value(const char* form, const char* key) {
   return url_decode(value);
 }
 
+/**
+ * Send an HTML page and close the connection, so that browsers do not keep
+ * idle connections that would take the sockets of the server.
+ */
 esp_err_t send_page(httpd_req_t* req, const char* status, const String& page) {
-  /**
-   * Send an HTML page and close the connection, so that browsers do not keep
-   * idle connections that would take the sockets of the server.
-   */
   httpd_resp_set_status(req, status);
   httpd_resp_set_type(req, "text/html");
   const esp_err_t err = httpd_resp_send(req, page.c_str(), page.length());
@@ -185,10 +185,6 @@ WifiManager_& WifiManager_::get_instance() {
 }
 
 void WifiManager_::init() {
-  /**
-   * Read the stored network and join it, or open the access point if there
-   * is none. Does not wait for the connection: see update().
-   */
   Preferences preferences;
   if (preferences.begin(NVS_NAMESPACE, /*readOnly=*/true)) {
     m_ssid = preferences.getString(NVS_KEY_SSID, "");
@@ -207,9 +203,6 @@ void WifiManager_::init() {
 }
 
 void WifiManager_::start_station() {
-  /**
-   * Close the access point and join the stored network.
-   */
   if (m_dns_started) {
     m_dns.stop();
     m_dns_started = false;
@@ -223,10 +216,6 @@ void WifiManager_::start_station() {
 }
 
 void WifiManager_::start_access_point() {
-  /**
-   * Stop joining the stored network and open the access point, with a DNS
-   * server that sends every name to the board (captive portal).
-   */
   WiFi.setAutoReconnect(false);
   WiFi.disconnect();
   WiFi.mode(WIFI_AP_STA);  // the station interface is used for scans
@@ -243,11 +232,6 @@ void WifiManager_::set_state(WifiState state) {
 }
 
 void WifiManager_::start_services() {
-  /**
-   * Start the configuration page and the AYAB WebSocket, and announce them
-   * with mDNS. Called when the first network interface is up; the servers
-   * listen on every interface, so this is done once.
-   */
   if (m_services_started) {
     return;
   }
@@ -299,10 +283,6 @@ void WifiManager_::start_services() {
 }
 
 void WifiManager_::update() {
-  /**
-   * Follow the connection, and apply the requests of the configuration
-   * page. Called from loop().
-   */
   this->apply_requests();
   if (m_connect_pending &&
       static_cast<int32_t>(millis() - m_connect_at_ms) >= 0) {
@@ -346,10 +326,6 @@ void WifiManager_::update() {
 }
 
 void WifiManager_::apply_requests() {
-  /**
-   * Do what the configuration page asked for, in loop(): storing a network
-   * writes to the flash and changes the WiFi mode.
-   */
   if (m_save_requested.exchange(false)) {
     String ssid;
     String password;
@@ -372,12 +348,6 @@ bool WifiManager_::can_change_network() const {
 
 bool WifiManager_::save_and_connect(const String& ssid,
                                     const String& password) {
-  /**
-   * Store a network in the flash and join it about one second later.
-   *
-   * @return false if the network is invalid, cannot be stored, or the
-   * machine is knitting.
-   */
   if (!this->can_change_network() || !is_valid_network(ssid, password)) {
     return false;
   }
@@ -421,11 +391,6 @@ String WifiManager_::get_ssid() const {
 }
 
 String WifiManager_::get_access_point_name() const {
-  /**
-   * Name of the access point: the prefix and the last two bytes of the access
-   * point's MAC address (…:3A:7F gives AYAB-SilverReed-3A7F), so that two
-   * boards can be told apart. esp_read_mac() works before the WiFi starts.
-   */
   uint8_t mac[6] = {};
   esp_read_mac(mac, ESP_MAC_WIFI_SOFTAP);
   char suffix[5];
@@ -435,9 +400,6 @@ String WifiManager_::get_access_point_name() const {
 }
 
 String WifiManager_::get_url() const {
-  /**
-   * Address of the configuration page, empty while connecting.
-   */
   switch (m_state) {
     case WifiState::Connected:
       return String("http://") + WIFI_HOSTNAME + ".local/";
@@ -449,10 +411,6 @@ String WifiManager_::get_url() const {
 }
 
 bool WifiManager_::start_scan() {
-  /**
-   * Start a network scan in the background. Not possible while joining a
-   * network.
-   */
   if (m_state == WifiState::Connecting || m_connect_pending) {
     return false;
   }
@@ -619,9 +577,6 @@ esp_err_t WifiManager_::handle_scan(httpd_req_t* req) {
 }
 
 esp_err_t WifiManager_::handle_status(httpd_req_t* req) {
-  /**
-   * Diagnostic counters, as plain text. Read only.
-   */
   WifiManager_& self = WifiManager_::get_instance();
   static const char* const STATES[] = {"connecting", "connected",
                                        "access_point"};
@@ -652,10 +607,6 @@ esp_err_t WifiManager_::handle_status(httpd_req_t* req) {
 
 esp_err_t WifiManager_::handle_not_found(httpd_req_t* req,
                                          httpd_err_code_t error) {
-  /**
-   * On the access point, send every unknown page to the configuration page,
-   * so that the captive portal detection of phones and computers opens it.
-   */
   WifiManager_& self = WifiManager_::get_instance();
   if (self.m_state == WifiState::AccessPoint) {
     return send_redirect(req, self.get_url());

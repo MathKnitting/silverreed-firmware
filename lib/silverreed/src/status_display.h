@@ -92,8 +92,19 @@ struct SolenoidLedInputs {
   bool dob_flash;
 };
 
+/**
+ * Phase of the blinking LEDs: on for the first half of each period.
+ */
 bool led_blink_on(unsigned long now_ms);
+
+/**
+ * Color of D5 (PC), see the table above.
+ */
 LedColor pc_led_color(const PcLedInputs& inputs, unsigned long now_ms);
+
+/**
+ * Color of D6 (SOL), see the table above.
+ */
 LedColor solenoid_led_color(const SolenoidLedInputs& inputs);
 
 #if defined(ARDUINO_ARCH_ESP32)
@@ -105,12 +116,23 @@ class StatusDisplay_ {
   StatusDisplay_(const StatusDisplay_&) = delete;
   StatusDisplay_& operator=(const StatusDisplay_&) = delete;
 
+  /**
+   * Start the LEDs. Call after the other singletons are initialized.
+   */
   void init();
+
+  /**
+   * Collect the states and update both LEDs. Called from loop().
+   */
   void update();
 
  private:
   StatusDisplay_() = default;
 
+  /**
+   * Whether Vsol has stayed below VSOL_LOW_MV for VSOL_LOW_DELAY_MS while the
+   * supply is on. The ADC is only read while the supply is on.
+   */
   bool solenoid_voltage_low(bool powered, unsigned long now_ms);
 
   unsigned long m_last_update_ms = 0;

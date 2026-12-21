@@ -38,13 +38,29 @@ class StatusLeds_ {
   StatusLeds_(const StatusLeds_&) = delete;
   StatusLeds_& operator=(const StatusLeds_&) = delete;
 
+  /**
+   * Set up the RMT channel on LED_DATA and switch both LEDs off.
+   */
   void init();
+
+  /**
+   * Set the color of one LED. Nothing is sent if it does not change.
+   */
   void set(StatusLed led, LedColor color);
+
+  /**
+   * Set the color of both LEDs. Nothing is sent if they do not change.
+   */
   void set_all(LedColor color);
 
  private:
   StatusLeds_() = default;
 
+  /**
+   * Send the colors of the whole chain: D5 first, then D6. Each LED takes 24
+   * bits, green, red then blue. Blocks for the frame (about 60 us), plus the
+   * end of the reset time of the previous frame if needed.
+   */
   void show();
 
   bool m_ready = false;  // RMT channel initialized

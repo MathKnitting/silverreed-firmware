@@ -55,8 +55,15 @@ class OtaUpdate_ {
   OtaUpdate_(const OtaUpdate_&) = delete;
   OtaUpdate_& operator=(const OtaUpdate_&) = delete;
 
-  // Called by WifiManager when it starts the HTTP server.
+  /**
+   * Register POST /update on the HTTP server. Called once, by WifiManager.
+   */
   void attach(httpd_handle_t server);
+
+  /**
+   * Mark a new firmware valid once it has run long enough, and restart after
+   * an update. Called from loop(), by WifiManager.
+   */
   void update();
 
   static bool can_update();
@@ -66,7 +73,17 @@ class OtaUpdate_ {
  private:
   OtaUpdate_() = default;
 
+  /**
+   * Cancel the rollback of a firmware installed by OTA: the bootloader keeps
+   * it from now on.
+   */
   void validate_running_app();
+
+  /**
+   * HTTP server task: the body is the application image. It is written to
+   * the next OTA partition as it arrives, then checked by ESP-IDF; the board
+   * restarts on it about one second after the answer (update()).
+   */
   static esp_err_t handle_update(httpd_req_t* req);
 
   bool m_attached = false;  // loop() only
