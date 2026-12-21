@@ -42,14 +42,18 @@ constexpr uint8_t BEEPER_ENABLED_FLAG = 0x02;        // Bit 1 in flags byte
 constexpr uint8_t LAST_LINE_FLAG = 0x01;             // Bit 0 in flags byte
 constexpr uint8_t CRC8_POLYNOMIAL = 0x8C;  // CRC-8 polynomial for checksums
 
-// Error codes of cnfStart, same values as ayab-firmware (src/ayab/fsm.h).
+// Error codes of cnfStart and indState, same values as ayab-firmware
+// (src/ayab/fsm.h).
 // ayab-desktop only tells 0 (success) from the other values, and logs them.
 enum class ErrorCode : uint8_t {
   SUCCESS = 0x00,
   EXPECTED_LONGER_MESSAGE = 0x01,
   CHECKSUM_ERROR = 0x04,
   NEEDLE_VALUE_INVALID = 0x11,
-  WRONG_MACHINE_STATE = 0xEF
+  WRONG_MACHINE_STATE = 0xEF,
+  // Sent in indState when the knitting stops because a line came too late
+  // (KnittingProcess_::on_ccp_rising()). ayab-desktop only logs it.
+  RECOVERABLE_ERROR = 0xF1
 };
 
 // Error codes of cnfInit, same values as ayab-firmware (src/ayab/fsm.h).
@@ -141,7 +145,12 @@ class Ayab_ {
   void set_stream(Stream* stream);
   Stream* get_stream();
 
-  void send_ind_state(CarriageDirection direction);
+  /**
+   * Send indState: the carriage direction, and an error code, SUCCESS
+   * unless the knitting stopped on an error.
+   */
+  void send_ind_state(CarriageDirection direction,
+                      ErrorCode error = ErrorCode::SUCCESS);
   void send_req_line(uint8_t line);
 
   /**

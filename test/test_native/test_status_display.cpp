@@ -14,6 +14,7 @@ void assert_color(const LedColor& expected, const LedColor& actual) {
 
 PcLedInputs idle_inputs() {
   PcLedInputs inputs;
+  inputs.line_missing_error = false;
   inputs.knitting = Idle;
   inputs.line_wait_long = false;
   inputs.ayab_connected = false;
@@ -89,9 +90,19 @@ void test_solenoid_led() {
   assert_color(LED_GREEN, solenoid_led_color(inputs));
 }
 
+void test_pc_led_line_missing() {
+  // A line that came too late: red blinking, over every other state.
+  PcLedInputs inputs = idle_inputs();
+  inputs.ayab_connected = true;
+  inputs.line_missing_error = true;
+  assert_color(LED_RED, pc_led_color(inputs, BLINK_ON_MS));
+  assert_color(LED_OFF, pc_led_color(inputs, BLINK_OFF_MS));
+}
+
 void run_module_status_display_tests() {
   RUN_TEST(test_led_blink_on);
   RUN_TEST(test_pc_led_knitting_states);
   RUN_TEST(test_pc_led_connection);
   RUN_TEST(test_solenoid_led);
+  RUN_TEST(test_pc_led_line_missing);
 }

@@ -25,7 +25,8 @@ Start with the LEDs next to the DIN socket. From the socket outwards: the **sole
 | Symptom | Cause and solution |
 |---|---|
 | The **connection** LED stays **orange**: knitting does not start | The board waits for the carriage. Start from outside the point cams and move it a few more needles. If nothing happens, check the carriage cable at both ends. |
-| The **connection** LED blinks **green** | The board waits for the next row from AYAB. Over WiFi, check the network. If the connection is lost, the board stops: restart from the right row in AYAB. |
+| The **connection** LED blinks **green** | The board waits for the next row from AYAB. Wait before moving the carriage between the point cams. Over WiFi, check the network. |
+| The **connection** LED blinks **red**: knitting stopped | The carriage reached the point cams before the board received the row from AYAB, for example over a slow WiFi connection, or because knitting started between the point cams. The board stopped so as not to knit this row with the wrong pattern: no needle was selected on this pass. AYAB does not show the error and keeps waiting: cancel the knitting in AYAB, then start again from this row. |
 | No needle is selected | Check that the **solenoid** LED is **green** while knitting, and that the point cams are on either side of the pattern: the board only selects needles between them. The **solenoid** LED flashes **blue** each time a needle is selected. |
 | One row out of two is shifted | The rows knitted to the right start at the left point cam, the rows knitted to the left at the right point cam. Put as many needles between the point cams as in the needle range chosen in AYAB (see [Knit](first-knit.md#knit)). |
 | The shift changes from row to row | The board may miss needle pulses: check the carriage signals with the [diagnostic firmware](../firmware/debug.md#diagnostic-firmware). |

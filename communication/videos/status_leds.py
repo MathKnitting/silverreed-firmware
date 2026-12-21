@@ -207,6 +207,11 @@ class StatusLeds(Scene):
                     "Waiting for a row",
                     "AYAB has not sent the next row yet",
                 ),
+                (
+                    blinking(RED),
+                    "Knitting stopped",
+                    "A row came too late: cancel in AYAB, start again",
+                ),
             ],
         )
         solenoids = card(

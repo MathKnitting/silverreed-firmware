@@ -6,6 +6,8 @@
  *
  * | Color            | Meaning                                         |
  * |------------------|-------------------------------------------------|
+ * | Red, blinking    | knitting stopped: a line came too late, until   |
+ * |                  | the next reqInit                                |
  * | Green, blinking  | knitting, a line was asked and has not come yet |
  * | Green            | knitting                                        |
  * | Orange           | reqInit received, waiting for the carriage      |
@@ -80,6 +82,7 @@ constexpr unsigned long VSOL_LOW_DELAY_MS = 300;
 enum class NetworkState : uint8_t { Connecting, Connected, AccessPoint };
 
 struct PcLedInputs {
+  bool line_missing_error;  // KnittingProcess_::has_line_missing_error()
   KnittingState knitting;
   bool line_wait_long;  // a line was asked LED_LINE_WAIT_MS ago or more
   bool ayab_connected;

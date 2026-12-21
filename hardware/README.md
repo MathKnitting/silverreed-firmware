@@ -351,7 +351,7 @@ Assembled parts for v0.6 (JLCPCB/LCSC part numbers). v0.5 has different parts: J
 > [!WARNING]
 > **Use the v0.6 archive**
 >
-> The files in `production/` were regenerated on 2026-12-03 from the current v0.6 board, with the USB-C power input and the status LEDs: regenerate them after any change to the board. In `production/`, the CSV files, `netlist.ipc` and `AYAB_Silver_Reed_ESP32-C3_board_v0.6.zip` are for v0.6. `AYAB_Silver_Reed_ESP32-C3_board_v0.5.zip` is the previous version: do not use it with these files. No v0.6 board has been made or tested yet: start with a small batch, after the 1:1 fit checks.
+> The files in `production/` were regenerated on 2026-12-03 from the current v0.6 board, with the USB-C power input and the status LEDs: regenerate them after any change to the board. In `production/`, the CSV files, `netlist.ipc` and `AYAB_Silver_Reed_ESP32-C3_board_v0.6.zip` are for v0.6. No v0.6 board has been made or tested yet: start with a small batch, after the 1:1 fit checks.
 
 | Ref | Value | Package | LCSC |
 |-----|-------|---------|------|
@@ -431,7 +431,7 @@ All paths are relative to `hardware/`.
 | `ayab-silver-reed-esp32.kicad_dru` | JLCPCB design rules |
 | `symbols.kicad_sym`, `footprints/` | Project-local symbols (DIN connector, CH224A and CH224Q, RGB LEDs) and footprints (DIN connector, side-view LEDs, mounting hole; the DC jack and XL-4020 LED footprints are no longer used) |
 | `3dmodels/` | 3D models of the DIN connector, LEDs, DC jack and trimmers (DC jack, trimmers and XL-4020 LED: no longer used) |
-| `production/` | Gerbers, BOM and placement files generated with the Fabrication Toolkit plugin (v0.6, plus the v0.5 Gerbers) |
+| `production/` | Gerbers, BOM and placement files generated with the Fabrication Toolkit plugin (v0.6) |
 | `datasheets/` | TPS54202 and trimmer (v0.5 only) datasheets |
 | `bom_sourcing.csv` | JLCPCB and Mouser parts for each line of the BOM |
 | `threshold_calculator.ods` | Comparator threshold calculation |

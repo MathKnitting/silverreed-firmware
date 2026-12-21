@@ -201,18 +201,131 @@ static void reset_pins() {
   digitalWrite(pins::DOB, LOW);
 }
 
-void test_knitting_no_line() {
-  // Needles reached before the first line: DOB stays LOW, but the needles are
-  // still counted.
-  start_knitting_without_line();
-  digitalWrite(pins::CCP, HIGH);
-
-  for (int needle = 0; needle <= 32; needle++) {
-    KnittingProcess.on_ccp_rising();
-
-    TEST_ASSERT_EQUAL(needle, KnittingProcess.get_current_needle_index());
-    TEST_ASSERT_EQUAL(LOW, digitalRead(pins::DOB));
+// Captures what Ayab sends.
+class SentBytes : public Stream {
+ public:
+  uint8_t data[64] = {};
+  size_t len = 0;
+  size_t write(uint8_t byte) override {
+    if (len < sizeof(data)) {
+      data[len++] = byte;
+    }
+    return 1;
   }
+  int available() override { return 0; }
+  int read() override { return -1; }
+  int peek() override { return -1; }
+};
+
+// cnfLine of a row with 25 bytes of pixel data (200 needles): needle 0 only.
+static void send_line(uint8_t row) {
+  uint8_t msg[CNF_LINE_HEADER_LEN + 25U + 1U] = {};
+  msg[0] = static_cast<uint8_t>(AYAB_API::cnfLine);
+  msg[1] = row;
+  msg[CNF_LINE_HEADER_LEN] = 0x01;
+  msg[sizeof(msg) - 1U] = Ayab.crc8(msg, sizeof(msg) - 1U);
+  Ayab.receive(msg, sizeof(msg));
+}
+
+void test_knitting_line_missing_stops() {
+  // Row 0 has not come when the carriage enters the pattern section: the
+  // knitting stops and AYAB gets an indState error (issue #65).
+  start_knitting_without_line();
+  TEST_ASSERT_TRUE(KnittingProcess.is_line_requested());
+
+  digitalWrite(pins::CCP, HIGH);
+  KnittingProcess.on_ccp_rising();
+  TEST_ASSERT_EQUAL(LOW, digitalRead(pins::DOB));
+  TEST_ASSERT_EQUAL(CARRIAGE_OFF_PATTERN,
+                    KnittingProcess.get_current_needle_index());
+  // The next needles are not counted while the stop is pending.
+  KnittingProcess.on_ccp_rising();
+  TEST_ASSERT_EQUAL(CARRIAGE_OFF_PATTERN,
+                    KnittingProcess.get_current_needle_index());
+
+  // knitting_loop() stops and sends indState with the error.
+  SentBytes sent;
+  Stream* previous = Ayab.get_stream();
+  Ayab.set_stream(&sent);
+  KnittingProcess.knitting_loop();
+  Ayab.set_stream(previous);
+
+  TEST_ASSERT_EQUAL(Idle, KnittingProcess.get_knitting_state());
+  TEST_ASSERT_TRUE(KnittingProcess.has_line_missing_error());
+  TEST_ASSERT_FALSE(KnittingProcess.is_solenoid_powered());
+  TEST_ASSERT_EQUAL(LOW, digitalRead(pins::SOLENOID_POWER));
+  // SLIP: END, indState, error, ...
+  TEST_ASSERT_GREATER_OR_EQUAL(3U, sent.len);
+  TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(AYAB_API::indState),
+                         sent.data[1]);
+  TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(ErrorCode::RECOVERABLE_ERROR),
+                         sent.data[2]);
+
+  // The line that comes too late is ignored.
+  send_line(0);
+  TEST_ASSERT_EQUAL(Idle, KnittingProcess.get_knitting_state());
+  TEST_ASSERT_NULL(KnittingProcess.get_pattern().get_buffer());
+
+  // The error stays until the next reqInit.
+  KnittingProcess.knitting_loop();
+  TEST_ASSERT_TRUE(KnittingProcess.has_line_missing_error());
+  uint8_t init_buffer[] = {0x05, 0x04, 0x9e};
+  Ayab.receive(init_buffer, sizeof(init_buffer));
+  TEST_ASSERT_FALSE(KnittingProcess.has_line_missing_error());
+  TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
+
+  reset_pins();
+}
+
+void test_knitting_next_line_in_time() {
+  // Row 0 is knitted, then row 1 comes before the carriage enters the
+  // pattern section again: the knitting goes on.
+  start_knitting_without_line();
+  send_line(0);
+  TEST_ASSERT_FALSE(KnittingProcess.is_line_requested());
+
+  digitalWrite(pins::CCP, HIGH);
+  KnittingProcess.on_ccp_rising();  // needle 0, selected
+  TEST_ASSERT_EQUAL(0, KnittingProcess.get_current_needle_index());
+  TEST_ASSERT_EQUAL(HIGH, digitalRead(pins::DOB));
+
+  // Out of the pattern section: row 1 is requested.
+  digitalWrite(pins::KSL, LOW);
+  KnittingProcess.on_ccp_rising();
+  KnittingProcess.knitting_loop();
+  TEST_ASSERT_TRUE(KnittingProcess.is_line_requested());
+  send_line(1);
+  TEST_ASSERT_FALSE(KnittingProcess.is_line_requested());
+
+  digitalWrite(pins::KSL, HIGH);
+  KnittingProcess.on_ccp_rising();
+  KnittingProcess.knitting_loop();
+  TEST_ASSERT_EQUAL(Knitting, KnittingProcess.get_knitting_state());
+  TEST_ASSERT_FALSE(KnittingProcess.has_line_missing_error());
+  TEST_ASSERT_EQUAL(0, KnittingProcess.get_current_needle_index());
+
+  reset_pins();
+}
+
+void test_knitting_next_line_late() {
+  // Row 1 has been requested but has not come when the carriage enters the
+  // pattern section again: the knitting stops, even before knitting_loop()
+  // sends the request.
+  start_knitting_without_line();
+  send_line(0);
+  digitalWrite(pins::CCP, HIGH);
+  KnittingProcess.on_ccp_rising();
+
+  digitalWrite(pins::KSL, LOW);
+  KnittingProcess.on_ccp_rising();  // request pending, not sent yet
+  digitalWrite(pins::KSL, HIGH);
+  KnittingProcess.on_ccp_rising();
+  TEST_ASSERT_EQUAL(LOW, digitalRead(pins::DOB));
+
+  KnittingProcess.knitting_loop();
+  TEST_ASSERT_EQUAL(Idle, KnittingProcess.get_knitting_state());
+  TEST_ASSERT_TRUE(KnittingProcess.has_line_missing_error());
+
   reset_pins();
 }
 
@@ -326,7 +439,9 @@ void run_module_knitting_tests() {
   RUN_TEST(test_knitting_needle_index_tracking);
   RUN_TEST(test_knitting_edge_cases);
   RUN_TEST(test_knitting_waiting_start_carriage_detection);
-  RUN_TEST(test_knitting_no_line);
+  RUN_TEST(test_knitting_line_missing_stops);
+  RUN_TEST(test_knitting_next_line_in_time);
+  RUN_TEST(test_knitting_next_line_late);
   RUN_TEST(test_knitting_reset_sets_DOB_low);
   RUN_TEST(test_knitting_waiting_start_power_timeout);
   RUN_TEST(test_knitting_restart_after_last_line);

@@ -42,7 +42,7 @@ The firmware speaks the protocol of the AYAB firmware, **API version 6**, specif
 
 What this firmware does not handle:
 
-- **`indState`:** the Hall sensor values and the carriage position are not measured: always 0.
+- **`indState`:** the Hall sensor values and the carriage position are not measured: always 0. The error byte is `0xF1` (`RECOVERABLE_ERROR`, as in ayab-firmware) when the knitting stops because a line came too late, see below. ayab-desktop only writes it to its log: the user has to cancel the knitting in AYAB.
 - **`reqStart`:** the continuous reporting and beeper flags are ignored.
 - **`reqTest` and the test commands:** not implemented.
 
@@ -81,6 +81,7 @@ stateDiagram-v2
     Idle --> WaitingStart: reqInit (Silver Reed machine type)
     WaitingStart --> Knitting: reqStart (needle range fits the machine)
     Knitting --> Idle: line with the last line flag
+    Knitting --> Idle: line too late (indState error)
     WaitingStart --> WaitingStart: reqInit
     Knitting --> WaitingStart: reqInit
 ```
@@ -89,11 +90,13 @@ stateDiagram-v2
 - **WaitingStart:** after `START_CCP_RISING_EDGES` (3) needle pulses, the firmware reads the direction (HOK) and sends it with `indState`. AYAB only uses this first direction and alternates it at each row.
 - **reqStart:** refused if the stop needle is before the start needle or beyond the machine.
 - **Last line:** AYAB sends one row in advance, so the line with the last line flag means that the knitting is finished: the process goes back to Idle.
+- **Line too late:** if the carriage enters the pattern section before the line of the row has come, the process goes back to Idle with the solenoids off, and sends `indState` with an error ([#65](https://github.com/MathKnitting/silverreed-firmware/issues/65)). Knitting the row with the previous line, or without any, would spoil the pattern. A line that comes afterwards is ignored. The connection LED blinks red until the next `reqInit`.
 
 ## Needle counting
 
 FreeRTOS and the USB stack can delay `loop()` long enough to miss a CCP pulse, which would shift the rest of the row by one needle. The needles are therefore counted in `on_ccp_rising()`, called by the interrupt on the rising edge of CCP:
 
+- **First needle in the pattern section, line not received yet:** keep DOB low and flag the stop, sent by `knitting_loop()` (see [Line too late](#knitting-session)).
 - **In the pattern section** (KSL high): count the needle, read its bit in the current line (`Pattern::get_needle_state()`) and set DOB.
 - **First needle after the pattern section** (KSL low while a row is being knitted): set DOB low, so that the solenoids are not left on, and flag the request of the next line. `knitting_loop()` sends it, because the serial port cannot be used in an interrupt.
 

@@ -33,7 +33,7 @@ Three LEDs next to the DIN socket show the state of the board. Seen from the DIN
 
 Once the board is ready:
 
-- **Connection** LED: **violet** if the WiFi network is not set yet (see [WiFi setup](wifi.md)), **dim white** when the board is on the WiFi network, **blue** when AYAB is connected.
+- **Connection** LED: **violet** if the WiFi network is not set yet (see [WiFi setup](wifi.md)), **dim white** when the board is on the WiFi network, **blue** when AYAB is connected. While knitting: **orange** while the board waits for the carriage, **green** while knitting, **blinking red** if knitting stopped because a row came too late (see [Troubleshooting](troubleshooting.md)).
 - **Solenoid** LED: **green** while the carriage knits, **red** if the 15 V supply is missing. It is off when the board is not knitting, and 2 seconds after the carriage stops: the board then turns the solenoids off.
 
 The image above shows all the colours. Then [knit a first pattern](first-knit.md).

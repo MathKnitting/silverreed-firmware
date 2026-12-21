@@ -230,7 +230,7 @@ void Ayab_::send_cnf_init(InitErrorCode error_code) {
   send(payload, 2);
 }
 
-void Ayab_::send_ind_state(CarriageDirection direction) {
+void Ayab_::send_ind_state(CarriageDirection direction, ErrorCode error) {
   uint16_t left_hall_value = 0;
   uint16_t right_hall_value = 0;
   // `payload` will be allocated on stack since length is compile-time constant
@@ -239,7 +239,7 @@ void Ayab_::send_ind_state(CarriageDirection direction) {
 
   uint8_t payload[10] = {
       static_cast<uint8_t>(AYAB_API::indState),
-      static_cast<uint8_t>(0x00),  // O for ready, other valure otherwise
+      static_cast<uint8_t>(error),  // 0 for success
       static_cast<uint8_t>(
           0x00),  // todo Finite State Machine state GlobalFsm::getState()
       highByte(left_hall_value),

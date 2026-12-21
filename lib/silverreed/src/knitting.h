@@ -64,14 +64,28 @@ class KnittingProcess_ {
   // the next line is then requested from knitting_loop().
   volatile bool m_line_request_pending = false;
   // A line was asked to AYAB and has not come yet, since m_line_request_time
-  // (millis()). Shown by the status LEDs.
-  bool m_line_requested = false;
+  // (millis()). Shown by the status LEDs, and read by the CCP interrupt.
+  volatile bool m_line_requested = false;
   unsigned long m_line_request_time = 0;
+  // Set by the CCP interrupt when the carriage enters the pattern section
+  // before the line of the row has come (issue #65): knitting_loop() then
+  // stops the knitting, see stop_on_missing_line().
+  volatile bool m_line_missing = false;
+  // The knitting stopped because a line came too late, until the next
+  // reqInit. Shown by the status LEDs.
+  bool m_line_missing_error = false;
 
   /**
    * Ask AYAB for a line, and note when, for the status LEDs.
    */
   void request_line(uint8_t line);
+
+  /**
+   * Stop the knitting because the line of a row came too late: back to
+   * Idle with the solenoids off, and tell AYAB with an indState error
+   * (RECOVERABLE_ERROR). Knitting starts again with reqInit and reqStart.
+   */
+  void stop_on_missing_line();
 
   /**
    * Start the knitting process if the carriage moves.
@@ -184,6 +198,7 @@ class KnittingProcess_ {
   KnittingState get_knitting_state() const { return m_knitting_state; }
   MachineType get_machine_type() const { return m_machine_type; }
   bool is_line_requested() const { return m_line_requested; }
+  bool has_line_missing_error() const { return m_line_missing_error; }
   unsigned long get_line_request_time() const { return m_line_request_time; }
   bool is_solenoid_powered() const { return m_carriage.is_solenoid_powered(); }
   bool take_dob_raised() { return m_carriage.take_dob_raised(); }

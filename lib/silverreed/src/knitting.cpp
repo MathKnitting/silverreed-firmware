@@ -25,6 +25,7 @@ void KnittingProcess_::reset() {
     this->m_current_needle_index = CARRIAGE_OFF_PATTERN;
     this->m_line_request_pending = false;
     this->m_line_requested = false;
+    this->m_line_missing = false;
     this->m_start_edge_count = 0;
     this->m_ind_state_pending = false;
   }
@@ -53,6 +54,8 @@ bool KnittingProcess_::init(uint8_t machine_type) {
   // Always start from a clean state, even when Idle: a pattern that finished
   // normally must not leave its row or line to the next one (issue #60).
   this->reset();
+  // A new reqInit clears the error of a line that came too late.
+  this->m_line_missing_error = false;
 
   if (ACCEPT_BROTHER_MACHINE_TYPES &&
       machine_type <= LAST_BROTHER_MACHINE_TYPE) {
@@ -157,9 +160,19 @@ void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
 }
 
 void KnittingProcess_::request_line(uint8_t line) {
-  Ayab.send_req_line(line);
+  // Before the request: the CCP interrupt reads it.
   this->m_line_requested = true;
   this->m_line_request_time = millis();
+  Ayab.send_req_line(line);
+}
+
+void KnittingProcess_::stop_on_missing_line() {
+  DEBUG_PRINTLN("Line missing at the start of a row: knitting stopped");
+  const CarriageDirection direction =
+      CarriageState::read_from_pins().get_direction();
+  this->reset();
+  this->m_line_missing_error = true;
+  Ayab.send_ind_state(direction, ErrorCode::RECOVERABLE_ERROR);
 }
 
 void KnittingProcess_::knitting_loop() {
@@ -221,9 +234,15 @@ void KnittingProcess_::knitting_loop() {
       // Needles are counted in on_ccp_rising(), called from the CCP
       // interrupt; only the line request, which uses the serial port, is done
       // here.
+      if (this->m_line_missing) {
+        this->stop_on_missing_line();
+        break;
+      }
       if (this->m_line_request_pending) {
-        this->m_line_request_pending = false;
+        // Cleared after the request, so that the CCP interrupt always sees
+        // one of the two flags until the line comes.
         this->request_line(this->m_current_row);
+        this->m_line_request_pending = false;
       }
       break;
     }
@@ -258,13 +277,24 @@ void KnittingProcess_::on_ccp_rising() {
     return;
   }
 
-  if (this->m_knitting_state != Knitting || this->m_current_row == 0) {
+  if (this->m_knitting_state != Knitting || this->m_current_row == 0 ||
+      this->m_line_missing) {
     return;
   }
 
   CarriageState carriage_state = CarriageState::read_from_pins();
 
   if (carriage_state.is_in_pattern_section()) {
+    if (this->m_current_needle_index == CARRIAGE_OFF_PATTERN &&
+        (this->m_line_requested || this->m_line_request_pending)) {
+      // The carriage enters the pattern section, but the line of this row has
+      // not come: knitting it with the previous line, or without any, would
+      // spoil the pattern. Stop (issue #65); the serial port cannot be used
+      // here.
+      this->m_carriage.set_dob_state(LOW);
+      this->m_line_missing = true;
+      return;
+    }
     this->m_current_needle_index = this->m_current_needle_index + 1;
     bool needle_state = this->m_pattern.get_needle_state(
         this->m_current_needle_index, carriage_state.get_direction());

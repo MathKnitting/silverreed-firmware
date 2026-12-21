@@ -9,6 +9,9 @@ bool led_blink_on(unsigned long now_ms) {
 }
 
 LedColor pc_led_color(const PcLedInputs& inputs, unsigned long now_ms) {
+  if (inputs.line_missing_error) {
+    return led_blink_on(now_ms) ? LED_RED : LED_OFF;
+  }
   switch (inputs.knitting) {
     case Knitting:
       if (inputs.line_wait_long && !led_blink_on(now_ms)) {
@@ -121,6 +124,7 @@ void StatusDisplay_::update() {
   m_last_update_ms = now_ms;
 
   PcLedInputs pc;
+  pc.line_missing_error = KnittingProcess.has_line_missing_error();
   pc.knitting = KnittingProcess.get_knitting_state();
   pc.line_wait_long =
       KnittingProcess.is_line_requested() &&
