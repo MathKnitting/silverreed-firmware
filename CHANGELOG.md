@@ -1,3 +1,10 @@
+## [1.14.3](https://github.com/MathKnitting/silverreed-firmware/compare/v1.14.2...v1.14.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* stop knitting when a row comes too late ([7138ee0](https://github.com/MathKnitting/silverreed-firmware/commit/7138ee021fd2bb79d4ab515347bc3b0cb197ff0e)), closes [#65](https://github.com/MathKnitting/silverreed-firmware/issues/65)
+
 ## [1.14.2](https://github.com/MathKnitting/silverreed-firmware/compare/v1.14.1...v1.14.2) (2026-12-20)
 
 
