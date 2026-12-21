@@ -53,7 +53,7 @@ The home page video (docs/videos/) and the browser installer files (docs/web-ins
 - [lib/silverreed/src/pattern.h](lib/silverreed/src/pattern.h) - pattern line: 1 bit per needle, ceil(needle count / 8) bytes, taken from the cnfLine message size (up to `MAX_LINE_BUFFER_LEN` = 32 bytes)
 - [lib/silverreed/src/machine/carriage.h](lib/silverreed/src/machine/carriage.h) - `CarriageState` (CCP, KSL, HOK pins: direction, pattern section), `Carriage` (DOB, solenoid power and its inactivity timeout)
 - [lib/silverreed/src/config.h](lib/silverreed/src/config.h) - pins (`pins` namespace) and timing constants
-- [lib/silverreed/src/communication/](lib/silverreed/src/communication/) - `ayab` (protocol, PacketSerial), `wifi_manager` (network, configuration page, mDNS, captive portal), `wifi_link` (AYAB over WebSocket), `improv_serial` (WiFi setup over USB), `ota_update` (firmware update over WiFi)
+- [lib/silverreed/src/communication/](lib/silverreed/src/communication/) - `ayab` (protocol, PacketSerial), `wifi_manager` (network, configuration page, mDNS, captive portal), `wifi_link` (AYAB over WebSocket), `improv_serial` (WiFi setup over USB), `ota_update` (firmware update over WiFi). Their logic without ESP-IDF is in `improv_protocol`, `wifi_settings` and `ota_image`, built in the native tests: put new WiFi logic there when it can be tested
 - [lib/silverreed/src/status_display.h](lib/silverreed/src/status_display.h), [status_leds.h](lib/silverreed/src/status_leds.h) - status LEDs D5 and D6: meaning of the colours, and driver
 - [lib/silverreed/src/version.h](lib/silverreed/src/version.h) - `FIRMWARE_VERSION` parsing for `cnfInfo`
 

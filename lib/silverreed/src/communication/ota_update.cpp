@@ -15,6 +15,7 @@
 #include <new>
 
 #include "knitting.h"
+#include "ota_image.h"
 #include "version.h"
 
 /**
@@ -29,11 +30,20 @@ namespace {
 constexpr size_t CHUNK_LEN = 4096U;
 // httpd_req_recv() waits recv_wait_timeout (5 s) each time.
 constexpr int RECV_TIMEOUT_RETRIES = 3;
-// An application image starts with the image header, the header of the
-// first segment, then the application description (esp_app_desc_t).
-constexpr size_t APP_DESC_OFFSET =
-    sizeof(esp_image_header_t) + sizeof(esp_image_segment_header_t);
-constexpr size_t IMAGE_CHECK_LEN = APP_DESC_OFFSET + sizeof(uint32_t);
+
+// The layout of ota_image.h, built without ESP-IDF, must match ESP-IDF.
+static_assert(sizeof(esp_image_header_t) == IMAGE_HEADER_LEN,
+              "image header length");
+static_assert(sizeof(esp_image_segment_header_t) == IMAGE_SEGMENT_HEADER_LEN,
+              "segment header length");
+static_assert(offsetof(esp_image_header_t, chip_id) == IMAGE_CHIP_ID_OFFSET,
+              "chip id offset");
+static_assert(ESP_IMAGE_HEADER_MAGIC == IMAGE_MAGIC, "image magic");
+static_assert(CONFIG_IDF_FIRMWARE_CHIP_ID == IMAGE_CHIP_ID_ESP32C3,
+              "firmware built for another chip than the ESP32-C3");
+static_assert(ESP_APP_DESC_MAGIC_WORD == APP_DESC_MAGIC, "app desc magic");
+static_assert(offsetof(esp_app_desc_t, magic_word) == 0U,
+              "the application description starts with its magic word");
 
 /**
  * Receive len bytes of the request body.
@@ -78,32 +88,6 @@ esp_err_t send_text(httpd_req_t* req, const char* status, const char* text) {
   const esp_err_t err = httpd_resp_sendstr(req, text);
   httpd_sess_trigger_close(req->handle, httpd_req_to_sockfd(req));
   return err;
-}
-
-/**
- * Check the first IMAGE_CHECK_LEN bytes of the file, before writing
- * anything. ESP-IDF checks the whole image at the end (esp_ota_end()).
- *
- * @return nullptr for an application image for this chip, otherwise the
- * reason to refuse it.
- */
-const char* check_image_start(const uint8_t* data) {
-  esp_image_header_t header;
-  memcpy(&header, data, sizeof(header));
-  if (header.magic != ESP_IMAGE_HEADER_MAGIC) {
-    return "This file is not an ESP32 firmware.";
-  }
-  if (header.chip_id != CONFIG_IDF_FIRMWARE_CHIP_ID) {
-    return "This firmware is for another chip than the ESP32-C3.";
-  }
-  uint32_t magic = 0;
-  memcpy(&magic, data + APP_DESC_OFFSET, sizeof(magic));
-  if (magic != ESP_APP_DESC_MAGIC_WORD) {
-    // The whole flash image starts with the bootloader.
-    return "This file is not an update: choose firmware-esp32c3-ota.bin, not "
-           "firmware-esp32c3.bin.";
-  }
-  return nullptr;
 }
 }  // namespace
 
