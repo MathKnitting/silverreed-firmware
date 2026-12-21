@@ -13,7 +13,8 @@
  * - there are no interrupts: the tests call on_ccp_rising() themselves, as the
  *   CCP interrupt does on the board, and InterruptLock does nothing;
  * - Serial accepts and drops everything it is sent, and never has a byte to
- *   read.
+ *   read;
+ * - String is a std::string with the methods the library uses.
  */
 #ifndef FAKE_ARDUINO_H_
 #define FAKE_ARDUINO_H_
@@ -22,6 +23,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <string>
 
 // Tells the library it is built for the native tests (interrupt_lock.h).
 #define FAKE_ARDUINO 1
@@ -43,6 +45,8 @@ constexpr int RISING = 3;
 #define bitRead(value, bit) (((value) >> (bit)) & 0x01)
 #define lowByte(w) ((uint8_t)((w) & 0xff))
 #define highByte(w) ((uint8_t)((w) >> 8))
+// Text in flash on the board: plain text here.
+#define F(text) (text)
 
 namespace fake_arduino {
 
@@ -84,6 +88,40 @@ inline void attachInterrupt(int /*interrupt*/, void (* /*isr*/)(),
 inline void detachInterrupt(int /*interrupt*/) {}
 inline void noInterrupts() {}
 inline void interrupts() {}
+
+class String {
+ public:
+  String() = default;
+  // Implicit, as in Arduino: String text = "...";
+  String(const char* text) : m_text(text != nullptr ? text : "") {}
+  String(const char* text, size_t len) : m_text(text, len) {}
+
+  size_t length() const { return m_text.length(); }
+  bool isEmpty() const { return m_text.empty(); }
+  const char* c_str() const { return m_text.c_str(); }
+  void reserve(size_t size) { m_text.reserve(size); }
+  const char* begin() const { return m_text.data(); }
+  const char* end() const { return m_text.data() + m_text.length(); }
+  char operator[](size_t index) const { return m_text[index]; }
+
+  String& operator+=(const String& text) {
+    m_text += text.m_text;
+    return *this;
+  }
+  String& operator+=(const char* text) {
+    m_text += text;
+    return *this;
+  }
+  String& operator+=(char c) {
+    m_text += c;
+    return *this;
+  }
+  bool operator==(const String& other) const { return m_text == other.m_text; }
+  bool operator==(const char* other) const { return m_text == other; }
+
+ private:
+  std::string m_text;
+};
 
 class Print {
  public:

@@ -43,7 +43,7 @@ The video of the home page is not versioned: the CI renders it from [`communicat
 | `debug_esp32` | Diagnostic firmware, without AYAB ([`src/debug_esp32.cpp`](https://github.com/MathKnitting/silverreed-firmware/blob/main/src/debug_esp32.cpp)), see [Debugging](debug.md) |
 | `native` | Tests only: they run on the computer, with a fake Arduino layer, see [Tests](tests.md) |
 
-The library in `lib/silverreed/` must still compile for AVR, for the tests: the WiFi files are guarded by `ARDUINO_ARCH_ESP32`.
+The library in `lib/silverreed/` must also compile on the computer, for the tests: the files that need ESP-IDF (WiFi, firmware update, LED driver) are guarded by `ARDUINO_ARCH_ESP32`, and the fake Arduino layer (`test/fake_arduino/Arduino.h`) only has what the library uses.
 
 ## Code style
 

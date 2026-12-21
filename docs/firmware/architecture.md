@@ -22,7 +22,7 @@ All the modules are singletons (`get_instance()`), reached through a global refe
 | `StatusDisplay`, `StatusLeds` | [`status_display.h`](https://github.com/MathKnitting/silverreed-firmware/blob/main/lib/silverreed/src/status_display.h), [`status_leds.h`](https://github.com/MathKnitting/silverreed-firmware/blob/main/lib/silverreed/src/status_leds.h) | Meaning of the status LEDs, and their driver (RMT) |
 | Configuration | [`config.h`](https://github.com/MathKnitting/silverreed-firmware/blob/main/lib/silverreed/src/config.h) | Pins (`pins`), timeouts, constants |
 
-The WiFi files and the LED driver are only built for the ESP32 (`ARDUINO_ARCH_ESP32`): the rest of the library also compiles for AVR, for the [tests](tests.md).
+The WiFi files and the LED driver are only built for the ESP32 (`ARDUINO_ARCH_ESP32`): the rest of the library also compiles on the computer, for the [tests](tests.md). The WiFi logic that does not need ESP-IDF is in `improv_protocol`, `wifi_settings` and `ota_image`, which are tested too.
 
 ## Main loop
 

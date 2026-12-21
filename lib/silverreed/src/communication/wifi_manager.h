@@ -134,7 +134,6 @@ class WifiManager_ {
    * writes to the flash and changes the WiFi mode.
    */
   void apply_requests();
-  static bool is_valid_network(const String& ssid, const String& password);
 
   // HTTP server task.
   static esp_err_t handle_root(httpd_req_t* req);

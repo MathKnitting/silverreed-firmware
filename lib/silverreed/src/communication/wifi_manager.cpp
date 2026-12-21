@@ -16,6 +16,7 @@
 #include "ota_update.h"
 #include "version.h"
 #include "wifi_link.h"
+#include "wifi_settings.h"
 
 namespace {
 // Where the WiFi network is stored in the NVS flash.
@@ -37,60 +38,6 @@ constexpr size_t FORM_VALUE_MAX_LEN = 200U;  // 63 characters, URL-encoded
 // Delay between saving a network and leaving the current one, so that the
 // configuration page can still send its answer.
 constexpr uint32_t SWITCH_DELAY_MS = 1000U;
-
-constexpr size_t SSID_MAX_LEN = 32U;
-constexpr size_t PASSWORD_MIN_LEN = 8U;  // WPA2; 0 for an open network
-constexpr size_t PASSWORD_MAX_LEN = 63U;
-
-/**
- * Escape text for HTML content and attribute values: network names come
- * from the neighbourhood and must not inject markup.
- */
-String html_escape(const String& text) {
-  String escaped;
-  escaped.reserve(text.length());
-  for (char c : text) {
-    switch (c) {
-      case '&':
-        escaped += F("&amp;");
-        break;
-      case '<':
-        escaped += F("&lt;");
-        break;
-      case '>':
-        escaped += F("&gt;");
-        break;
-      case '"':
-        escaped += F("&quot;");
-        break;
-      case '\'':
-        escaped += F("&#39;");
-        break;
-      default:
-        escaped += c;
-    }
-  }
-  return escaped;
-}
-
-/**
- * Decode a value of an application/x-www-form-urlencoded form.
- */
-String url_decode(const char* text) {
-  String decoded;
-  for (const char* c = text; *c != '\0'; c++) {
-    if (*c == '+') {
-      decoded += ' ';
-    } else if (*c == '%' && isxdigit(c[1]) && isxdigit(c[2])) {
-      const char hex[3] = {c[1], c[2], '\0'};
-      decoded += static_cast<char>(strtol(hex, nullptr, 16));
-      c += 2;
-    } else {
-      decoded += *c;
-    }
-  }
-  return decoded;
-}
 
 String form_value(const char* form, const char* key) {
   char value[FORM_VALUE_MAX_LEN + 1] = {};
@@ -374,15 +321,6 @@ bool WifiManager_::save_and_connect(const String& ssid,
   m_connect_pending = true;
   m_connect_at_ms = millis() + SWITCH_DELAY_MS;
   return true;
-}
-
-bool WifiManager_::is_valid_network(const String& ssid,
-                                    const String& password) {
-  if (ssid.isEmpty() || ssid.length() > SSID_MAX_LEN) {
-    return false;
-  }
-  return password.isEmpty() || (password.length() >= PASSWORD_MIN_LEN &&
-                                password.length() <= PASSWORD_MAX_LEN);
 }
 
 String WifiManager_::get_ssid() const {
