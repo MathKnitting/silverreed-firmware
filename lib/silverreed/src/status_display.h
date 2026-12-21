@@ -23,7 +23,7 @@
  * | Blue   | DOB high: a needle is being selected (stretched flash)   |
  * | Green  | supply on, Vsol correct                                  |
  *
- * The functions below only choose the colors, so they are tested in simavr.
+ * The functions below only choose the colors, so the native tests cover them.
  * StatusDisplay (ESP32 only) collects the states and drives the LEDs.
  */
 #ifndef STATUS_DISPLAY_H_

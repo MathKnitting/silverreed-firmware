@@ -3,7 +3,6 @@
 #include "Arduino.h"
 #include "communication/ayab.h"
 #include "config.h"
-#include "interrupt_lock.h"
 #include "knitting.h"
 #include "test_integration.h"
 #include "unity.h"
@@ -321,33 +320,7 @@ void test_knitting_restart_after_last_line() {
   reset_pins();
 }
 
-void test_interrupt_lock_nests() {
-  // reset() takes a lock and is called from init() and set_next_line(): the
-  // inner lock must not enable the interrupts when it ends.
-  const uint8_t sreg = SREG;
-  sei();
-  {
-    InterruptLock outer;
-    TEST_ASSERT_FALSE(bit_is_set(SREG, SREG_I));
-    {
-      InterruptLock inner;
-      TEST_ASSERT_FALSE(bit_is_set(SREG, SREG_I));
-    }
-    TEST_ASSERT_FALSE(bit_is_set(SREG, SREG_I));
-  }
-  TEST_ASSERT_TRUE(bit_is_set(SREG, SREG_I));
-
-  // Interrupts disabled before the lock stay disabled after it.
-  cli();
-  {
-    InterruptLock lock;
-  }
-  TEST_ASSERT_FALSE(bit_is_set(SREG, SREG_I));
-  SREG = sreg;
-}
-
 void run_module_knitting_tests() {
-  RUN_TEST(test_interrupt_lock_nests);
   RUN_TEST(test_knitting_line_too_short_ignored);
   RUN_TEST(test_knitting_state_transitions);
   RUN_TEST(test_knitting_needle_index_tracking);

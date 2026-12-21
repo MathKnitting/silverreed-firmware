@@ -1,7 +1,7 @@
 name: Set up the firmware tools
 description: >
-  Python, uv, the project dependencies, PlatformIO, and clang and simavr for
-  the lint and the tests. Shared by ci.yaml and build.yaml; run it after
+  Python, uv, the project dependencies, PlatformIO, and clang for the lint
+  and the static analysis. Shared by ci.yaml and build.yaml; run it after
   actions/checkout.
 
 inputs:
@@ -41,7 +41,8 @@ runs:
       shell: bash
       run: uv run task init
 
-    # Lint (pre-commit) and tests (simavr).
-    - name: Install clang and simavr
+    # Lint (pre-commit) and static analysis. The native tests use the gcc of
+    # the runner.
+    - name: Install clang
       shell: bash
-      run: sudo apt-get install clang clang-format clang-tidy simavr
+      run: sudo apt-get install clang clang-format clang-tidy

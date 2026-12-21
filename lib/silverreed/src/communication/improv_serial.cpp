@@ -4,7 +4,7 @@
  */
 #include "improv_serial.h"
 
-// Not built in the simavr test environment (AVR).
+// Not built in the native tests (env:native).
 #if defined(ARDUINO_ARCH_ESP32)
 
 #include <WiFi.h>

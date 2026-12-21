@@ -1,5 +1,6 @@
-/*
- * This is a generated example file that is supposed to be modified.
+/**
+ * @file test_main.cpp
+ * @brief Runs the test modules, one per file, on the host (env:native).
  */
 
 #define RUN_MODULE(run_function) \
@@ -8,11 +9,6 @@
 
 #include <Arduino.h>
 #include <unity.h>
-
-#if defined(__AVR__)
-#include <avr/interrupt.h>
-#include <avr/sleep.h>
-#endif
 
 #include "config.h"
 #include "test_ayab.h"
@@ -23,30 +19,17 @@
 #include "test_status_display.h"
 #include "test_version.h"
 
-void setup() {
-  // NOTE!!! Wait for >2 secs
-  // if board doesn't support software reset via Serial.DTR/RTS
-  delay(2000);
-
+int main() {
   UNITY_BEGIN();
 
-  pinMode(pins::ND1, OUTPUT);
-  pinMode(pins::DOB, OUTPUT);
-  pinMode(pins::CCP, OUTPUT);
-  pinMode(pins::HOK, OUTPUT);
-  pinMode(pins::KSL, OUTPUT);
-  pinMode(pins::SOLENOID_POWER, OUTPUT);
-
-  // Initialize all output pins to LOW to ensure clean test state
+  // Start with every machine signal LOW (test/fake_arduino/Arduino.h).
   digitalWrite(pins::ND1, LOW);
   digitalWrite(pins::DOB, LOW);
   digitalWrite(pins::CCP, LOW);
   digitalWrite(pins::HOK, LOW);
   digitalWrite(pins::KSL, LOW);
   digitalWrite(pins::SOLENOID_POWER, LOW);
-}
 
-void loop() {
   RUN_MODULE(run_module_carriage_tests);
   RUN_MODULE(run_module_pattern_tests);
   RUN_MODULE(run_module_knitting_tests);
@@ -55,16 +38,5 @@ void loop() {
   RUN_MODULE(run_module_integration_tests);
   RUN_MODULE(run_module_status_display_tests);
 
-  UNITY_END();
-
-  // Run the suite only once. On AVR, sleeping with interrupts disabled also
-  // makes simavr exit, instead of running until its timeout.
-  Serial.flush();
-#if defined(__AVR__)
-  cli();
-  sleep_enable();
-  sleep_cpu();
-#endif
-  while (true) {
-  }
+  return UNITY_END();
 }
