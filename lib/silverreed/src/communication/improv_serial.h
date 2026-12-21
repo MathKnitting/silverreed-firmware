@@ -27,7 +27,7 @@ constexpr size_t IMPROV_MAX_PACKET_LEN = 6U + 3U + 255U + 1U;
 
 class UsbLink_ : public Stream {
  public:
-  static UsbLink_& getInstance();
+  static UsbLink_& get_instance();
 
   UsbLink_(const UsbLink_&) = delete;
   UsbLink_& operator=(const UsbLink_&) = delete;

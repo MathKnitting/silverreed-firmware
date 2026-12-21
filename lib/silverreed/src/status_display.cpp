@@ -87,9 +87,9 @@ NetworkState network_state() {
 
 }  // namespace
 
-StatusDisplay_& StatusDisplay = StatusDisplay_::getInstance();
+StatusDisplay_& StatusDisplay = StatusDisplay_::get_instance();
 
-StatusDisplay_& StatusDisplay_::getInstance() {
+StatusDisplay_& StatusDisplay_::get_instance() {
   static StatusDisplay_ instance;
   return instance;
 }
@@ -112,8 +112,7 @@ bool StatusDisplay_::solenoid_voltage_low(bool powered, unsigned long now_ms) {
     m_vsol_ok_ms = now_ms;
     return false;
   }
-  const uint32_t vsol_mv =
-      analogReadMilliVolts(PinsCorrespondance::VSOL_DIV) * VSOL_DIVIDER;
+  const uint32_t vsol_mv = analogReadMilliVolts(pins::VSOL_DIV) * VSOL_DIVIDER;
   if (vsol_mv >= VSOL_LOW_MV) {
     m_vsol_ok_ms = now_ms;
     return false;

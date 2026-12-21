@@ -5,33 +5,33 @@
 #include "machine/carriage.h"
 
 void test_carriage_direction() {
-  digitalWrite(PinsCorrespondance::HOK, HIGH);
+  digitalWrite(pins::HOK, HIGH);
   TEST_ASSERT_EQUAL(CarriageState::read_from_pins().get_direction(), TO_LEFT);
-  digitalWrite(PinsCorrespondance::HOK, LOW);
+  digitalWrite(pins::HOK, LOW);
   TEST_ASSERT_EQUAL(CarriageState::read_from_pins().get_direction(), TO_RIGHT);
 }
 
 void test_is_in_pattern_section() {
-  digitalWrite(PinsCorrespondance::KSL, HIGH);
+  digitalWrite(pins::KSL, HIGH);
   TEST_ASSERT_EQUAL(CarriageState::read_from_pins().is_in_pattern_section(),
                     true);
-  digitalWrite(PinsCorrespondance::KSL, LOW);
+  digitalWrite(pins::KSL, LOW);
   TEST_ASSERT_EQUAL(CarriageState::read_from_pins().is_in_pattern_section(),
                     false);
 }
 
 void test_is_carriage_moving() {
   // Set initial state: CCP LOW
-  digitalWrite(PinsCorrespondance::CCP, LOW);
+  digitalWrite(pins::CCP, LOW);
   CarriageState previous_state = CarriageState::read_from_pins();
 
   // CCP still LOW - not moving
-  digitalWrite(PinsCorrespondance::CCP, LOW);
+  digitalWrite(pins::CCP, LOW);
   CarriageState current_state = CarriageState::read_from_pins();
   TEST_ASSERT_FALSE(current_state.is_carriage_moving(previous_state));
 
   // CCP changes to HIGH - carriage is moving
-  digitalWrite(PinsCorrespondance::CCP, HIGH);
+  digitalWrite(pins::CCP, HIGH);
   current_state = CarriageState::read_from_pins();
   TEST_ASSERT_TRUE(current_state.is_carriage_moving(previous_state));
 
@@ -39,7 +39,7 @@ void test_is_carriage_moving() {
   previous_state = current_state;
 
   // CCP changes back to LOW - carriage is moving
-  digitalWrite(PinsCorrespondance::CCP, LOW);
+  digitalWrite(pins::CCP, LOW);
   current_state = CarriageState::read_from_pins();
   TEST_ASSERT_TRUE(current_state.is_carriage_moving(previous_state));
 
@@ -47,7 +47,7 @@ void test_is_carriage_moving() {
   previous_state = current_state;
 
   // CCP still LOW - not moving
-  digitalWrite(PinsCorrespondance::CCP, LOW);
+  digitalWrite(pins::CCP, LOW);
   current_state = CarriageState::read_from_pins();
   TEST_ASSERT_FALSE(current_state.is_carriage_moving(previous_state));
 }
@@ -56,19 +56,19 @@ void test_carriage_set_DOB_state() {
   Carriage carriage;
 
   // Set DOB to HIGH
-  carriage.set_DOB_state(HIGH);
-  TEST_ASSERT_EQUAL(HIGH, digitalRead(PinsCorrespondance::DOB));
+  carriage.set_dob_state(HIGH);
+  TEST_ASSERT_EQUAL(HIGH, digitalRead(pins::DOB));
 
   // Set DOB to LOW
-  carriage.set_DOB_state(LOW);
-  TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::DOB));
+  carriage.set_dob_state(LOW);
+  TEST_ASSERT_EQUAL(LOW, digitalRead(pins::DOB));
 
   // Setting to same state should not cause issues
-  carriage.set_DOB_state(LOW);
-  TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::DOB));
+  carriage.set_dob_state(LOW);
+  TEST_ASSERT_EQUAL(LOW, digitalRead(pins::DOB));
 
-  carriage.set_DOB_state(HIGH);
-  TEST_ASSERT_EQUAL(HIGH, digitalRead(PinsCorrespondance::DOB));
+  carriage.set_dob_state(HIGH);
+  TEST_ASSERT_EQUAL(HIGH, digitalRead(pins::DOB));
 }
 
 void test_carriage_power_solenoid() {
@@ -76,17 +76,17 @@ void test_carriage_power_solenoid() {
 
   // Initial state should be LOW (from constructor)
   TEST_ASSERT_FALSE(carriage.is_solenoid_powered());
-  TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::SOLENOID_POWER));
+  TEST_ASSERT_EQUAL(LOW, digitalRead(pins::SOLENOID_POWER));
 
   // Power on solenoid
   carriage.power_solenoid(HIGH);
   TEST_ASSERT_TRUE(carriage.is_solenoid_powered());
-  TEST_ASSERT_EQUAL(HIGH, digitalRead(PinsCorrespondance::SOLENOID_POWER));
+  TEST_ASSERT_EQUAL(HIGH, digitalRead(pins::SOLENOID_POWER));
 
   // Power off solenoid
   carriage.power_solenoid(LOW);
   TEST_ASSERT_FALSE(carriage.is_solenoid_powered());
-  TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::SOLENOID_POWER));
+  TEST_ASSERT_EQUAL(LOW, digitalRead(pins::SOLENOID_POWER));
 
   // Setting to same state should not cause issues
   carriage.power_solenoid(LOW);

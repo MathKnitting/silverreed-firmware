@@ -50,7 +50,7 @@ constexpr uint32_t OTA_RESTART_DELAY_MS = 1000U;
 
 class OtaUpdate_ {
  public:
-  static OtaUpdate_& getInstance();
+  static OtaUpdate_& get_instance();
 
   OtaUpdate_(const OtaUpdate_&) = delete;
   OtaUpdate_& operator=(const OtaUpdate_&) = delete;

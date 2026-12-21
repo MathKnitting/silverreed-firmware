@@ -6,7 +6,7 @@ The firmware runs on the ESP32-C3 of the [board](https://github.com/MathKnitting
 
 `Ayab` receives the rows from AYAB and sends the line requests. `KnittingProcess` counts the needles as the carriage moves and sets DOB for each one. The links (USB, WiFi) and the status LEDs are separate modules, listed below.
 
-All the modules are singletons (`getInstance()`), reached through a global reference with the name of the class without its `_` (`Ayab`, `KnittingProcess`…).
+All the modules are singletons (`get_instance()`), reached through a global reference with the name of the class without its `_` (`Ayab`, `KnittingProcess`…).
 
 | Module | Files | Role |
 |---|---|---|
@@ -20,7 +20,7 @@ All the modules are singletons (`getInstance()`), reached through a global refer
 | `Pattern` | [`pattern.h`](https://github.com/MathKnitting/silverreed-firmware/blob/main/lib/silverreed/src/pattern.h) | Current row: which bit of the line each needle reads |
 | `Carriage`, `CarriageState` | [`machine/carriage.h`](https://github.com/MathKnitting/silverreed-firmware/blob/main/lib/silverreed/src/machine/carriage.h) | Carriage pins, DOB, solenoid power and its inactivity timeout |
 | `StatusDisplay`, `StatusLeds` | [`status_display.h`](https://github.com/MathKnitting/silverreed-firmware/blob/main/lib/silverreed/src/status_display.h), [`status_leds.h`](https://github.com/MathKnitting/silverreed-firmware/blob/main/lib/silverreed/src/status_leds.h) | Meaning of the status LEDs, and their driver (RMT) |
-| Configuration | [`config.h`](https://github.com/MathKnitting/silverreed-firmware/blob/main/lib/silverreed/src/config.h) | Pins (`PinsCorrespondance`), timeouts, constants |
+| Configuration | [`config.h`](https://github.com/MathKnitting/silverreed-firmware/blob/main/lib/silverreed/src/config.h) | Pins (`pins`), timeouts, constants |
 
 The WiFi files and the LED driver are only built for the ESP32 (`ARDUINO_ARCH_ESP32`): the rest of the library also compiles for AVR, for the [tests](tests.md).
 

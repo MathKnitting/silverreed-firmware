@@ -92,7 +92,7 @@ enum class AYAB_API : unsigned char {
 
 class Ayab_ {
  public:
-  static Ayab_& getInstance();
+  static Ayab_& get_instance();
 
   Ayab_(const Ayab_&) = delete;
   Ayab_& operator=(const Ayab_&) = delete;
@@ -104,9 +104,9 @@ class Ayab_ {
   void set_stream(Stream* stream);
   Stream* get_stream();
 
-  void sendIndState(CarriageDirection direction);
-  void sendReqLine(uint8_t line);
-  uint8_t CRC8(const uint8_t* buffer, size_t len) const;
+  void send_ind_state(CarriageDirection direction);
+  void send_req_line(uint8_t line);
+  uint8_t crc8(const uint8_t* buffer, size_t len) const;
   bool has_recent_packet(unsigned long timeout_ms) const;
 
  private:
@@ -118,12 +118,12 @@ class Ayab_ {
   unsigned long m_last_packet_ms = 0;
 
   // Messages handled, see receive().
-  void reqInfo(const uint8_t* buffer, size_t size);
-  void reqStart(const uint8_t* buffer, size_t size);
-  void cnfLine(const uint8_t* buffer, size_t size);
-  void reqInit(const uint8_t* buffer, size_t size);
-  void send_cnfStart(ErrorCode error_code);
-  void send_cnfInit(InitErrorCode error_code);
+  void req_info(const uint8_t* buffer, size_t size);
+  void req_start(const uint8_t* buffer, size_t size);
+  void cnf_line(const uint8_t* buffer, size_t size);
+  void req_init(const uint8_t* buffer, size_t size);
+  void send_cnf_start(ErrorCode error_code);
+  void send_cnf_init(InitErrorCode error_code);
 };
 
 extern Ayab_& Ayab;

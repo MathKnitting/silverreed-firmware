@@ -43,9 +43,9 @@ void encode_byte(uint8_t value, rmt_data_t* symbols) {
 
 }  // namespace
 
-StatusLeds_& StatusLeds = StatusLeds_::getInstance();
+StatusLeds_& StatusLeds = StatusLeds_::get_instance();
 
-StatusLeds_& StatusLeds_::getInstance() {
+StatusLeds_& StatusLeds_::get_instance() {
   static StatusLeds_ instance;
   return instance;
 }
@@ -54,8 +54,8 @@ void StatusLeds_::init() {
   /**
    * Set up the RMT channel on LED_DATA and switch both LEDs off.
    */
-  m_ready = rmtInit(PinsCorrespondance::LED_DATA, RMT_TX_MODE,
-                    RMT_MEM_NUM_BLOCKS_1, RMT_FREQUENCY_HZ);
+  m_ready = rmtInit(pins::LED_DATA, RMT_TX_MODE, RMT_MEM_NUM_BLOCKS_1,
+                    RMT_FREQUENCY_HZ);
   if (!m_ready) {
     DEBUG_PRINTLN("Status LEDs: RMT init failed");
     return;
@@ -116,8 +116,7 @@ void StatusLeds_::show() {
   if (since_last < RESET_US) {
     delayMicroseconds(RESET_US - since_last);
   }
-  if (!rmtWrite(PinsCorrespondance::LED_DATA, frame, FRAME_SYMBOLS,
-                RMT_WAIT_FOR_EVER)) {
+  if (!rmtWrite(pins::LED_DATA, frame, FRAME_SYMBOLS, RMT_WAIT_FOR_EVER)) {
     DEBUG_PRINTLN("Status LEDs: RMT write failed");
   }
   m_last_frame_us = micros();

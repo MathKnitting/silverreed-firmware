@@ -9,19 +9,19 @@
 #include "version.h"
 
 void test_CRC8_calculation() {
-  Ayab_& ayab_instance = Ayab_::getInstance();
+  Ayab_& ayab_instance = Ayab_::get_instance();
 
   // Test known CRC8 values from the protocol
   // Example from reqStart: {0x01, 0x54, 0x74, 0x02} -> CRC = 0x5b
   uint8_t buffer1[] = {0x01, 0x54, 0x74, 0x02};
   uint8_t expected_crc1 = 0x5b;
-  uint8_t calculated_crc1 = ayab_instance.CRC8(buffer1, sizeof(buffer1));
+  uint8_t calculated_crc1 = ayab_instance.crc8(buffer1, sizeof(buffer1));
   TEST_ASSERT_EQUAL_HEX8(expected_crc1, calculated_crc1);
 
   // Test from reqInit: {0x05, 0x04} -> CRC = 0x9e
   uint8_t buffer2[] = {0x05, 0x04};
   uint8_t expected_crc2 = 0x9e;
-  uint8_t calculated_crc2 = ayab_instance.CRC8(buffer2, sizeof(buffer2));
+  uint8_t calculated_crc2 = ayab_instance.crc8(buffer2, sizeof(buffer2));
   TEST_ASSERT_EQUAL_HEX8(expected_crc2, calculated_crc2);
 
   // Test from cnfLine: first 29 bytes -> CRC = 0x71
@@ -30,18 +30,18 @@ void test_CRC8_calculation() {
                        0xc7, 0x0f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                        0x00, 0x00, 0x00, 0x00, 0x00};
   uint8_t expected_crc3 = 0x71;
-  uint8_t calculated_crc3 = ayab_instance.CRC8(buffer3, sizeof(buffer3));
+  uint8_t calculated_crc3 = ayab_instance.crc8(buffer3, sizeof(buffer3));
   TEST_ASSERT_EQUAL_HEX8(expected_crc3, calculated_crc3);
 
   // Test empty buffer
   uint8_t buffer4[] = {};
   uint8_t expected_crc4 = 0x00;
-  uint8_t calculated_crc4 = ayab_instance.CRC8(buffer4, 0);
+  uint8_t calculated_crc4 = ayab_instance.crc8(buffer4, 0);
   TEST_ASSERT_EQUAL_HEX8(expected_crc4, calculated_crc4);
 
   // Test single byte
   uint8_t buffer5[] = {0xFF};
-  uint8_t calculated_crc5 = ayab_instance.CRC8(buffer5, sizeof(buffer5));
+  uint8_t calculated_crc5 = ayab_instance.crc8(buffer5, sizeof(buffer5));
   TEST_ASSERT_NOT_EQUAL(0x00, calculated_crc5);
 }
 
@@ -128,7 +128,7 @@ void test_cnfLine_invalid_checksum() {
   for (size_t i = CNF_LINE_HEADER_LEN; i < sizeof(bad_line) - 1U; i++) {
     bad_line[i] = 0x55;
   }
-  bad_line[sizeof(bad_line) - 1U] = Ayab.CRC8(bad_line, sizeof(bad_line) - 1U);
+  bad_line[sizeof(bad_line) - 1U] = Ayab.crc8(bad_line, sizeof(bad_line) - 1U);
   bad_line[sizeof(bad_line) - 1U] ^= 0xFF;
   Ayab.receive(bad_line, sizeof(bad_line));
 
@@ -148,7 +148,7 @@ static size_t make_cnf_line(uint8_t* msg, uint8_t data_len) {
     msg[CNF_LINE_HEADER_LEN + i] = i + 1U;
   }
   msg[CNF_LINE_HEADER_LEN + data_len] =
-      Ayab.CRC8(msg, CNF_LINE_HEADER_LEN + data_len);
+      Ayab.crc8(msg, CNF_LINE_HEADER_LEN + data_len);
   return data_len + CNF_LINE_OVERHEAD_LEN;
 }
 
@@ -156,7 +156,7 @@ static size_t make_cnf_line(uint8_t* msg, uint8_t data_len) {
 static uint8_t send_reqStart(uint8_t start_needle, uint8_t end_needle) {
   uint8_t msg[] = {static_cast<uint8_t>(AYAB_API::reqStart), start_needle,
                    end_needle, 0x02, 0x00};
-  msg[4] = Ayab.CRC8(msg, 4);
+  msg[4] = Ayab.crc8(msg, 4);
   Ayab.receive(msg, sizeof(msg));
   return KnittingProcess.get_knitting_state() == Knitting ? 0 : 1;
 }
@@ -185,7 +185,7 @@ static void start_needles(MachineType machine_type, uint8_t start_needle,
   KnittingProcess.init(static_cast<uint8_t>(machine_type));
   uint8_t msg[] = {static_cast<uint8_t>(AYAB_API::reqStart), start_needle,
                    end_needle, 0x02, 0x00};
-  msg[4] = Ayab.CRC8(msg, 4);
+  msg[4] = Ayab.crc8(msg, 4);
   Ayab.receive(msg, sizeof(msg));
   TEST_ASSERT_EQUAL(Knitting, KnittingProcess.get_knitting_state());
 }
@@ -271,7 +271,7 @@ void test_cnfLine_escaped_through_packet_serial() {
     msg[CNF_LINE_HEADER_LEN + i] = (i % 2U == 0U) ? SLIP::END : SLIP::ESC;
   }
   msg[CNF_LINE_HEADER_LEN + data_len] =
-      Ayab.CRC8(msg, CNF_LINE_HEADER_LEN + data_len);
+      Ayab.crc8(msg, CNF_LINE_HEADER_LEN + data_len);
 
   uint8_t encoded[2U * MAX_MSG_LEN + 2U];
   size_t encoded_len = SLIP::encode(msg, sizeof(msg), encoded);
@@ -441,7 +441,7 @@ void test_reqInit_other_gauges() {
   for (MachineType machine_type : machine_types) {
     KnittingProcess.reset();
     uint8_t buffer[] = {0x05, static_cast<uint8_t>(machine_type), 0x00};
-    buffer[2] = Ayab.CRC8(buffer, 2);
+    buffer[2] = Ayab.crc8(buffer, 2);
     TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(InitErrorCode::SUCCESS),
                            send_reqInit_and_get_error(buffer, sizeof(buffer)));
     TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
@@ -467,7 +467,7 @@ void test_reqInit_brother_machine_accepted_for_now() {
   for (uint8_t machine_type : machine_types) {
     KnittingProcess.reset();
     uint8_t buffer[] = {0x05, machine_type, 0x00};
-    buffer[2] = Ayab.CRC8(buffer, 2);
+    buffer[2] = Ayab.crc8(buffer, 2);
     TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(InitErrorCode::SUCCESS),
                            send_reqInit_and_get_error(buffer, sizeof(buffer)));
     TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
@@ -487,7 +487,7 @@ void test_reqInit_brother_machine_rejected() {
     }
     KnittingProcess.reset();
     uint8_t buffer[] = {0x05, machine_type, 0x00};
-    buffer[2] = Ayab.CRC8(buffer, 2);
+    buffer[2] = Ayab.crc8(buffer, 2);
     TEST_ASSERT_EQUAL_HEX8(
         static_cast<uint8_t>(InitErrorCode::INVALID_ARGUMENTS),
         send_reqInit_and_get_error(buffer, sizeof(buffer)));
@@ -503,7 +503,7 @@ void test_reqInit_invalid_machine_stops_knitting() {
   TEST_ASSERT_EQUAL(Knitting, KnittingProcess.get_knitting_state());
 
   uint8_t buffer[] = {0x05, 0x08, 0x00};
-  buffer[2] = Ayab.CRC8(buffer, 2);
+  buffer[2] = Ayab.crc8(buffer, 2);
   TEST_ASSERT_EQUAL_HEX8(static_cast<uint8_t>(InitErrorCode::INVALID_ARGUMENTS),
                          send_reqInit_and_get_error(buffer, sizeof(buffer)));
   TEST_ASSERT_EQUAL(Idle, KnittingProcess.get_knitting_state());
@@ -594,7 +594,7 @@ static uint8_t send_reqStart_and_get_error(uint8_t start_needle,
                                            uint8_t end_needle) {
   uint8_t msg[] = {static_cast<uint8_t>(AYAB_API::reqStart), start_needle,
                    end_needle, 0x02, 0x00};
-  msg[4] = Ayab.CRC8(msg, 4);
+  msg[4] = Ayab.crc8(msg, 4);
   return send_and_get_error(msg, sizeof(msg), AYAB_API::cnfStart);
 }
 
@@ -632,7 +632,7 @@ void test_unimplemented_commands_ignored() {
   for (AYAB_API command : commands) {
     // Long enough to be taken for a valid reqStart by a wrong handler.
     uint8_t msg[] = {static_cast<uint8_t>(command), 0x54, 0x74, 0x02, 0x00};
-    msg[4] = Ayab.CRC8(msg, 4);
+    msg[4] = Ayab.crc8(msg, 4);
     uint8_t reply[4];
     TEST_ASSERT_EQUAL(
         0, send_and_get_reply(msg, sizeof(msg), reply, sizeof(reply)));

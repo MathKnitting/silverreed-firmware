@@ -24,9 +24,9 @@
 #include "knitting.h"
 #include "version.h"
 
-Ayab_& Ayab = Ayab.getInstance();
+Ayab_& Ayab = Ayab.get_instance();
 
-Ayab_& Ayab_::getInstance() {
+Ayab_& Ayab_::get_instance() {
   /**
    * Get the singleton instance of Ayab.
    */
@@ -86,19 +86,19 @@ void Ayab_::receive(const uint8_t* buffer, size_t size) {
   Ayab.m_last_packet_ms = millis();
   switch (buffer[0]) {
     case static_cast<uint8_t>(AYAB_API::reqInfo):
-      Ayab.reqInfo(buffer, size);
+      Ayab.req_info(buffer, size);
       break;
 
     case static_cast<uint8_t>(AYAB_API::reqStart):
-      Ayab.reqStart(buffer, size);
+      Ayab.req_start(buffer, size);
       break;
 
     case static_cast<uint8_t>(AYAB_API::cnfLine):
-      Ayab.cnfLine(buffer, size);
+      Ayab.cnf_line(buffer, size);
       break;
 
     case static_cast<uint8_t>(AYAB_API::reqInit):
-      Ayab.reqInit(buffer, size);
+      Ayab.req_init(buffer, size);
       break;
 
     // The test commands (reqTest, helpCmd, sendCmd, beepCmd, setSingleCmd,
@@ -128,7 +128,7 @@ void Ayab_::update() {
   m_packetSerial.update();
 };
 
-void Ayab_::reqInfo(const uint8_t* buffer, size_t size) {
+void Ayab_::req_info(const uint8_t* buffer, size_t size) {
   // Max. length of suffix string: 16 bytes + \0. Zeroed, so that the bytes
   // after the suffix are 0.
   uint8_t payload[22] = {};
@@ -148,10 +148,10 @@ void Ayab_::reqInfo(const uint8_t* buffer, size_t size) {
   send(payload, 22);
 };
 
-void Ayab_::reqStart(const uint8_t* buffer, size_t size) {
+void Ayab_::req_start(const uint8_t* buffer, size_t size) {
   if (size < 5U) {
     // Need 5 bytes from buffer below.
-    send_cnfStart(ErrorCode::EXPECTED_LONGER_MESSAGE);
+    send_cnf_start(ErrorCode::EXPECTED_LONGER_MESSAGE);
     return;
   }
 
@@ -161,10 +161,10 @@ void Ayab_::reqStart(const uint8_t* buffer, size_t size) {
       static_cast<bool>(buffer[3] & CONTINUOUS_REPORTING_FLAG);
   auto beeper_enabled = static_cast<bool>(buffer[3] & BEEPER_ENABLED_FLAG);
 
-  uint8_t crc8 = buffer[4];
+  uint8_t received_crc = buffer[4];
   // Check crc on bytes 0-4 of buffer.
-  if (crc8 != CRC8(buffer, 4)) {
-    send_cnfStart(ErrorCode::CHECKSUM_ERROR);
+  if (received_crc != crc8(buffer, 4)) {
+    send_cnf_start(ErrorCode::CHECKSUM_ERROR);
     return;
   }
 
@@ -174,25 +174,25 @@ void Ayab_::reqStart(const uint8_t* buffer, size_t size) {
                                          continuous_reporting_enabled,
                                          beeper_enabled)) {
     case StartResult::Started:
-      send_cnfStart(ErrorCode::SUCCESS);
+      send_cnf_start(ErrorCode::SUCCESS);
       break;
     case StartResult::InvalidNeedleRange:
-      send_cnfStart(ErrorCode::NEEDLE_VALUE_INVALID);
+      send_cnf_start(ErrorCode::NEEDLE_VALUE_INVALID);
       break;
     case StartResult::WrongState:
-      send_cnfStart(ErrorCode::WRONG_MACHINE_STATE);
+      send_cnf_start(ErrorCode::WRONG_MACHINE_STATE);
       break;
   }
 }
 
-void Ayab_::send_cnfStart(ErrorCode error_code) {
+void Ayab_::send_cnf_start(ErrorCode error_code) {
   uint8_t payload[2];
   payload[0] = static_cast<uint8_t>(AYAB_API::cnfStart);
   payload[1] = static_cast<uint8_t>(error_code);
   send(payload, 2);
 }
 
-void Ayab_::cnfLine(const uint8_t* buffer, size_t size) {
+void Ayab_::cnf_line(const uint8_t* buffer, size_t size) {
   /**
    * Receive a line of the pattern: {cnfLine, line number, color, flags,
    * pixel data, CRC8}. The pixel data holds 1 bit per needle; its length is
@@ -212,8 +212,8 @@ void Ayab_::cnfLine(const uint8_t* buffer, size_t size) {
 
   // Check the CRC before touching the line buffer, which the pattern may be
   // reading.
-  uint8_t crc8 = buffer[size - 1U];
-  if (crc8 != CRC8(buffer, size - 1U)) {
+  uint8_t received_crc = buffer[size - 1U];
+  if (received_crc != crc8(buffer, size - 1U)) {
     DEBUG_PRINTLN("cnfLine: CRC error");
     // Note: In the future, could send a repeat request with error code
     return;
@@ -250,14 +250,14 @@ void Ayab_::cnfLine(const uint8_t* buffer, size_t size) {
   return;
 }
 
-void Ayab_::sendReqLine(uint8_t line) {
+void Ayab_::send_req_line(uint8_t line) {
   uint8_t payload[2];
   payload[0] = static_cast<uint8_t>(AYAB_API::reqLine);
   payload[1] = line;
   send(payload, 2);
 }
 
-void Ayab_::reqInit(const uint8_t* buffer, size_t size) {
+void Ayab_::req_init(const uint8_t* buffer, size_t size) {
   /**
    * reqInit: {0x05, machine type, crc8}. The knitting process waits for the
    * carriage only if the message is valid and the machine type is a Silver
@@ -265,25 +265,25 @@ void Ayab_::reqInit(const uint8_t* buffer, size_t size) {
    * otherwise (issue #93).
    */
   if (size != REQ_INIT_LEN) {
-    send_cnfInit(InitErrorCode::INCORRECT_LENGTH);
+    send_cnf_init(InitErrorCode::INCORRECT_LENGTH);
     return;
   }
-  if (buffer[2] != CRC8(buffer, 2)) {
-    send_cnfInit(InitErrorCode::CHECKSUM_ERROR);
+  if (buffer[2] != crc8(buffer, 2)) {
+    send_cnf_init(InitErrorCode::CHECKSUM_ERROR);
     return;
   }
   bool ok = KnittingProcess.init(buffer[1]);
-  send_cnfInit(ok ? InitErrorCode::SUCCESS : InitErrorCode::INVALID_ARGUMENTS);
+  send_cnf_init(ok ? InitErrorCode::SUCCESS : InitErrorCode::INVALID_ARGUMENTS);
 }
 
-void Ayab_::send_cnfInit(InitErrorCode error_code) {
+void Ayab_::send_cnf_init(InitErrorCode error_code) {
   uint8_t payload[2];
   payload[0] = static_cast<uint8_t>(AYAB_API::cnfInit);
   payload[1] = static_cast<uint8_t>(error_code);
   send(payload, 2);
 }
 
-void Ayab_::sendIndState(CarriageDirection direction) {
+void Ayab_::send_ind_state(CarriageDirection direction) {
   uint16_t left_hall_value = 0;
   uint16_t right_hall_value = 0;
   // `payload` will be allocated on stack since length is compile-time constant
@@ -306,7 +306,7 @@ void Ayab_::sendIndState(CarriageDirection direction) {
   send(static_cast<uint8_t*>(payload), 10);
 }
 
-uint8_t Ayab_::CRC8(const uint8_t* buffer, size_t len) const {
+uint8_t Ayab_::crc8(const uint8_t* buffer, size_t len) const {
   /**
    * Calculate the CRC8 of a buffer.
    *

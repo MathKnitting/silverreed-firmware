@@ -53,7 +53,7 @@ enum class WifiState : uint8_t {
 
 class WifiManager_ {
  public:
-  static WifiManager_& getInstance();
+  static WifiManager_& get_instance();
 
   WifiManager_(const WifiManager_&) = delete;
   WifiManager_& operator=(const WifiManager_&) = delete;

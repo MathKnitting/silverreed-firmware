@@ -39,7 +39,6 @@ jobs:
       - name: Build PlatformIO
         run: uv run task build
 
-      # clang-tidy (.clang-tidy). Only the high severity defects fail the
-      # check for now: the naming warnings are fixed separately.
+      # clang-tidy (.clang-tidy): any defect fails the check.
       - name: Static analysis
-        run: uv run platformio check -e esp32c3 --fail-on-defect=high
+        run: uv run platformio check -e esp32c3 --fail-on-defect=low

@@ -10,14 +10,14 @@
 #include <stdint.h>
 
 /**
- * @namespace PinsCorrespondance
+ * @namespace pins
  * @brief Hardware pin assignments for Silver Reed knitting machine interface
  *
  * The Silver Reed knitting machine uses several signal pins to communicate
  * with the ESP32-C3 controller. These pins detect carriage position, movement,
  * and control the solenoid array.
  */
-namespace PinsCorrespondance {
+namespace pins {
 /**
  * ND1 (Needle Detection 1) - Pattern position sensor
  * Currently not used in this implementation.
@@ -67,7 +67,7 @@ const int LED_DATA = 5;
  * VSOL_DIV - Solenoid supply voltage divided by 11 (R7/R8), read by the ADC.
  */
 const int VSOL_DIV = 1;
-}  // namespace PinsCorrespondance
+}  // namespace pins
 
 // Solenoid power management
 const unsigned long SOLENOID_INACTIVITY_TIMEOUT_MS =

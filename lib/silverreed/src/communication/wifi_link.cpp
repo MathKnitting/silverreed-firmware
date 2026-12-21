@@ -22,9 +22,9 @@ struct OutgoingFrame {
 };
 }  // namespace
 
-WifiLink_& WifiLink = WifiLink_::getInstance();
+WifiLink_& WifiLink = WifiLink_::get_instance();
 
-WifiLink_& WifiLink_::getInstance() {
+WifiLink_& WifiLink_::get_instance() {
   static WifiLink_ instance;
   return instance;
 }
@@ -55,7 +55,7 @@ esp_err_t WifiLink_::handle_websocket(httpd_req_t* req) {
    * handshake. One AYAB client at a time, and none while knitting over USB:
    * a refused client is closed.
    */
-  WifiLink_& self = WifiLink_::getInstance();
+  WifiLink_& self = WifiLink_::get_instance();
   const int fd = httpd_req_to_sockfd(req);
 
   if (req->method == HTTP_GET) {
@@ -116,7 +116,7 @@ void WifiLink_::on_socket_close(httpd_handle_t server, int sockfd) {
    * keep-alive when the client is lost). As a custom close callback, it must
    * close the socket itself.
    */
-  WifiLink_& self = WifiLink_::getInstance();
+  WifiLink_& self = WifiLink_::get_instance();
   int expected = sockfd;
   if (self.m_client_fd.compare_exchange_strong(expected, -1)) {
     self.m_client_lost = true;
@@ -258,7 +258,7 @@ void WifiLink_::send_frame(void* arg) {
   ws_frame.len = frame->len;
   const esp_err_t err =
       httpd_ws_send_frame_async(frame->server, frame->fd, &ws_frame);
-  WifiLink_& self = WifiLink_::getInstance();
+  WifiLink_& self = WifiLink_::get_instance();
   if (err == ESP_OK) {
     self.m_tx_sent++;
   } else {

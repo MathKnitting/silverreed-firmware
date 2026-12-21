@@ -21,9 +21,9 @@ Pattern::Pattern() {
    * 0 to 255). The buffer pointer is initialized to nullptr and must be set
    * via set_buffer() before calling get_needle_state().
    */
-  this->buffer = nullptr;
-  this->start_offset = 0;
-  this->end_offset = UINT8_MAX;
+  this->m_buffer = nullptr;
+  this->m_start_offset = 0;
+  this->m_end_offset = UINT8_MAX;
 }
 
 void Pattern::set_needle_range(uint8_t start_needle, uint8_t end_needle) {
@@ -33,8 +33,8 @@ void Pattern::set_needle_range(uint8_t start_needle, uint8_t end_needle) {
    * @param start_needle The first needle of the pattern.
    * @param end_needle The last needle of the pattern.
    */
-  this->start_offset = start_needle;
-  this->end_offset = end_needle;
+  this->m_start_offset = start_needle;
+  this->m_end_offset = end_needle;
 }
 
 void Pattern::set_buffer(uint8_t* buffer) {
@@ -43,7 +43,7 @@ void Pattern::set_buffer(uint8_t* buffer) {
    *
    * @param buffer The buffer of the pattern.
    */
-  this->buffer = buffer;
+  this->m_buffer = buffer;
 }
 
 bool Pattern::get_needle_state(int needle_in_pattern,
@@ -65,7 +65,8 @@ bool Pattern::get_needle_state(int needle_in_pattern,
     return false;
   }
   int needle_offset = needle_index(needle_in_pattern, direction);
-  if (needle_offset < this->start_offset || needle_offset > this->end_offset) {
+  if (needle_offset < this->m_start_offset ||
+      needle_offset > this->m_end_offset) {
     // The pattern section set by the point cams is wider than the needle
     // range: do not select the needle, and never read outside the line.
     return false;
@@ -87,9 +88,9 @@ int Pattern::needle_index(int needle_in_pattern, CarriageDirection direction) {
    * @return The index of the needle in the buffer.
    */
   if (direction == TO_LEFT) {
-    return this->end_offset - needle_in_pattern;
+    return this->m_end_offset - needle_in_pattern;
   } else {
-    return this->start_offset + needle_in_pattern;
+    return this->m_start_offset + needle_in_pattern;
   }
 }
 
@@ -106,7 +107,7 @@ bool Pattern::read_bit_little_endian(int offset) {
    * The caller must ensure set_buffer() was called before using this function.
    */
   uint8_t current_byte = offset >> 3;  // Divide by BITS_PER_BYTE
-  bool pixelValue =
-      bitRead(this->buffer[current_byte], offset & BIT_INDEX_MASK);
-  return pixelValue;
+  bool pixel_value =
+      bitRead(this->m_buffer[current_byte], offset & BIT_INDEX_MASK);
+  return pixel_value;
 }

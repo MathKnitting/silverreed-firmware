@@ -30,20 +30,20 @@ void setup() {
 
   UNITY_BEGIN();
 
-  pinMode(PinsCorrespondance::ND1, OUTPUT);
-  pinMode(PinsCorrespondance::DOB, OUTPUT);
-  pinMode(PinsCorrespondance::CCP, OUTPUT);
-  pinMode(PinsCorrespondance::HOK, OUTPUT);
-  pinMode(PinsCorrespondance::KSL, OUTPUT);
-  pinMode(PinsCorrespondance::SOLENOID_POWER, OUTPUT);
+  pinMode(pins::ND1, OUTPUT);
+  pinMode(pins::DOB, OUTPUT);
+  pinMode(pins::CCP, OUTPUT);
+  pinMode(pins::HOK, OUTPUT);
+  pinMode(pins::KSL, OUTPUT);
+  pinMode(pins::SOLENOID_POWER, OUTPUT);
 
   // Initialize all output pins to LOW to ensure clean test state
-  digitalWrite(PinsCorrespondance::ND1, LOW);
-  digitalWrite(PinsCorrespondance::DOB, LOW);
-  digitalWrite(PinsCorrespondance::CCP, LOW);
-  digitalWrite(PinsCorrespondance::HOK, LOW);
-  digitalWrite(PinsCorrespondance::KSL, LOW);
-  digitalWrite(PinsCorrespondance::SOLENOID_POWER, LOW);
+  digitalWrite(pins::ND1, LOW);
+  digitalWrite(pins::DOB, LOW);
+  digitalWrite(pins::CCP, LOW);
+  digitalWrite(pins::HOK, LOW);
+  digitalWrite(pins::KSL, LOW);
+  digitalWrite(pins::SOLENOID_POWER, LOW);
 }
 
 void loop() {

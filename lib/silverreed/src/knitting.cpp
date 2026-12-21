@@ -6,9 +6,9 @@
 #include "interrupt_lock.h"
 #include "pattern.h"
 
-KnittingProcess_& KnittingProcess = KnittingProcess.getInstance();
+KnittingProcess_& KnittingProcess = KnittingProcess.get_instance();
 
-KnittingProcess_& KnittingProcess_::getInstance() {
+KnittingProcess_& KnittingProcess_::get_instance() {
   static KnittingProcess_ instance;
   return instance;
 }
@@ -21,21 +21,21 @@ void KnittingProcess_::reset() {
   {
     // Idle first: the CCP interrupt does nothing in Idle.
     InterruptLock lock;
-    this->knitting_state = Idle;
-    this->current_row = 0;
-    this->start_needle = 0;
-    this->end_needle = 0;
-    this->pattern = Pattern();
-    this->current_needle_index = CARRIAGE_OFF_PATTERN;
-    this->line_request_pending = false;
-    this->line_requested = false;
-    this->start_edge_count = 0;
-    this->ind_state_pending = false;
+    this->m_knitting_state = Idle;
+    this->m_current_row = 0;
+    this->m_start_needle = 0;
+    this->m_end_needle = 0;
+    this->m_pattern = Pattern();
+    this->m_current_needle_index = CARRIAGE_OFF_PATTERN;
+    this->m_line_request_pending = false;
+    this->m_line_requested = false;
+    this->m_start_edge_count = 0;
+    this->m_ind_state_pending = false;
   }
   // Outside the lock, as Carriage() and power_solenoid() call digitalWrite():
   // the interrupt does not use the carriage in Idle.
-  this->carriage = Carriage();
-  this->carriage.power_solenoid(LOW);
+  this->m_carriage = Carriage();
+  this->m_carriage.power_solenoid(LOW);
 }
 
 uint8_t machine_needle_count(MachineType machine_type) {
@@ -77,13 +77,13 @@ bool KnittingProcess_::init(uint8_t machine_type) {
     DEBUG_PRINTLN("reqInit: not a Silver Reed machine type");
     return false;
   }
-  this->machine_type = static_cast<MachineType>(machine_type);
+  this->m_machine_type = static_cast<MachineType>(machine_type);
 
   DEBUG_PRINTLN("Initializing knitting process");
   {
     // Last: the CCP interrupt starts counting edges in WaitingStart.
     InterruptLock lock;
-    this->knitting_state = WaitingStart;
+    this->m_knitting_state = WaitingStart;
   }
 
   return true;
@@ -111,7 +111,7 @@ StartResult KnittingProcess_::start_knitting(uint8_t start_needle,
    */
   // Only allow starting from WaitingStart state: before it, the machine type,
   // and so the needle count, is not known.
-  if (this->knitting_state != WaitingStart) {
+  if (this->m_knitting_state != WaitingStart) {
     DEBUG_PRINTLN("Cannot start: not in WaitingStart state");
     return StartResult::WrongState;
   }
@@ -121,7 +121,7 @@ StartResult KnittingProcess_::start_knitting(uint8_t start_needle,
     return StartResult::InvalidNeedleRange;
   }
 
-  if (end_needle >= machine_needle_count(this->machine_type)) {
+  if (end_needle >= machine_needle_count(this->m_machine_type)) {
     DEBUG_PRINTLN("Invalid needle range: exceeds the machine");
     return StartResult::InvalidNeedleRange;
   }
@@ -129,10 +129,10 @@ StartResult KnittingProcess_::start_knitting(uint8_t start_needle,
   {
     // The CCP interrupt reads the needle range in Knitting: set it first.
     InterruptLock lock;
-    this->start_needle = start_needle;
-    this->end_needle = end_needle;
-    this->pattern.set_needle_range(start_needle, end_needle);
-    this->knitting_state = Knitting;
+    this->m_start_needle = start_needle;
+    this->m_end_needle = end_needle;
+    this->m_pattern.set_needle_range(start_needle, end_needle);
+    this->m_knitting_state = Knitting;
   }
   return StartResult::Started;
 }
@@ -153,14 +153,14 @@ void KnittingProcess_::start_knitting_if_carriage_moves() {
    * NOTE: With this method, if the carriage first moves in the wrong direction,
    * it can cause issues on Ayab side because it will get a wrong information.
    */
-  if (!this->ind_state_pending) {
+  if (!this->m_ind_state_pending) {
     return;
   }
-  this->ind_state_pending = false;
+  this->m_ind_state_pending = false;
 
   DEBUG_PRINTLN("Carriage moving, start knitting");
-  Ayab.getInstance().sendIndState(this->start_direction);
-  this->carriage.power_solenoid(HIGH);
+  Ayab.get_instance().send_ind_state(this->m_start_direction);
+  this->m_carriage.power_solenoid(HIGH);
 }
 
 void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
@@ -179,8 +179,8 @@ void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
    * (WaitingStart or Knitting). It should only be called in response to
    * reqLine requests.
    */
-  if (this->knitting_state != WaitingStart &&
-      this->knitting_state != Knitting) {
+  if (this->m_knitting_state != WaitingStart &&
+      this->m_knitting_state != Knitting) {
     DEBUG_PRINTLN("set_next_line: invalid state");
     return;
   }
@@ -199,7 +199,8 @@ void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
     return;
   }
 
-  if (static_cast<unsigned int>(line_len) * BITS_PER_BYTE <= this->end_needle) {
+  if (static_cast<unsigned int>(line_len) * BITS_PER_BYTE <=
+      this->m_end_needle) {
     DEBUG_PRINTLN("set_next_line: line too short for the needle range");
     return;
   }
@@ -207,9 +208,9 @@ void KnittingProcess_::set_next_line(uint8_t line_number, bool last_line_flag,
   {
     // The CCP interrupt reads the row and the line while knitting.
     InterruptLock lock;
-    this->current_row = line_number + 1;
-    this->line_requested = false;
-    this->pattern.set_buffer(line);
+    this->m_current_row = line_number + 1;
+    this->m_line_requested = false;
+    this->m_pattern.set_buffer(line);
   }
   return;
 }
@@ -218,9 +219,9 @@ void KnittingProcess_::request_line(uint8_t line) {
   /**
    * Ask AYAB for a line, and note when, for the status LEDs.
    */
-  Ayab.sendReqLine(line);
-  this->line_requested = true;
-  this->line_request_time = millis();
+  Ayab.send_req_line(line);
+  this->m_line_requested = true;
+  this->m_line_request_time = millis();
 }
 
 void KnittingProcess_::knitting_loop() {
@@ -236,10 +237,10 @@ void KnittingProcess_::knitting_loop() {
   CarriageState current_carriage_state = CarriageState::read_from_pins();
 
   // Track carriage movement and manage solenoid power
-  bool carriage_is_moving =
-      current_carriage_state.is_carriage_moving(this->previousCarriageState);
+  bool carriage_is_moving = current_carriage_state.is_carriage_moving(
+      this->m_previous_carriage_state);
 
-  switch (knitting_state) {
+  switch (this->m_knitting_state) {
     case Idle:
       // nothing to do in this case
       break;
@@ -248,12 +249,12 @@ void KnittingProcess_::knitting_loop() {
       // Waiting for the carriage to move to start the knitting process
       this->start_knitting_if_carriage_moves();
       if (carriage_is_moving) {
-        this->carriage.update_last_movement();
+        this->m_carriage.update_last_movement();
       }
       // The solenoid power is turned on above when the carriage moves: turn it
       // off if reqStart never arrives and the carriage stops (issue #64). It
       // is turned on again at the next needle.
-      this->carriage.check_and_shutoff_if_inactive();
+      this->m_carriage.check_and_shutoff_if_inactive();
       break;
     }
     case Knitting: {
@@ -261,18 +262,18 @@ void KnittingProcess_::knitting_loop() {
 
       // Track movement and update timestamp
       if (carriage_is_moving) {
-        this->carriage.update_last_movement();
+        this->m_carriage.update_last_movement();
         // If solenoid was turned off due to inactivity, turn it back on
-        if (!this->carriage.is_solenoid_powered()) {
-          this->carriage.power_solenoid(HIGH);
+        if (!this->m_carriage.is_solenoid_powered()) {
+          this->m_carriage.power_solenoid(HIGH);
         }
       }
 
       // Check for inactivity timeout and turn off solenoid if necessary
-      this->carriage.check_and_shutoff_if_inactive();
+      this->m_carriage.check_and_shutoff_if_inactive();
 
       // Always request the first row when the knitting process starts
-      if (this->current_row == 0) {
+      if (this->m_current_row == 0) {
         DEBUG_PRINTLN("Requesting first row");
         this->request_line(0);
         // Increment the row here, otherwise the next loop iteration requests
@@ -280,7 +281,7 @@ void KnittingProcess_::knitting_loop() {
         // reads the row.
         {
           InterruptLock lock;
-          this->current_row++;
+          this->m_current_row++;
         }
         break;
       }
@@ -288,9 +289,9 @@ void KnittingProcess_::knitting_loop() {
       // Needles are counted in on_ccp_rising(), called from the CCP
       // interrupt; only the line request, which uses the serial port, is done
       // here.
-      if (this->line_request_pending) {
-        this->line_request_pending = false;
-        this->request_line(this->current_row);
+      if (this->m_line_request_pending) {
+        this->m_line_request_pending = false;
+        this->request_line(this->m_current_row);
       }
       break;
     }
@@ -299,7 +300,7 @@ void KnittingProcess_::knitting_loop() {
   }
 
   // Update the previous carriage to be able to do states comparisons
-  this->previousCarriageState = current_carriage_state;
+  this->m_previous_carriage_state = current_carriage_state;
 }
 
 // The handler is not put in IRAM: on_ccp_rising() and the Arduino
@@ -316,8 +317,7 @@ void KnittingProcess_::attach_ccp_interrupt() {
    * can delay loop() long enough to miss a CCP pulse, which shifts the rest of
    * the row by one stitch.
    */
-  attachInterrupt(digitalPinToInterrupt(PinsCorrespondance::CCP),
-                  ccp_rising_isr, RISING);
+  attachInterrupt(digitalPinToInterrupt(pins::CCP), ccp_rising_isr, RISING);
 }
 
 void KnittingProcess_::on_ccp_rising() {
@@ -331,33 +331,33 @@ void KnittingProcess_::on_ccp_rising() {
    *   being knitted), set DOB LOW and flag the next line request, sent by
    *   knitting_loop() because the serial port cannot be used here.
    */
-  if (this->knitting_state == WaitingStart) {
-    if (this->start_edge_count < START_CCP_RISING_EDGES) {
-      this->start_edge_count = this->start_edge_count + 1;
+  if (this->m_knitting_state == WaitingStart) {
+    if (this->m_start_edge_count < START_CCP_RISING_EDGES) {
+      this->m_start_edge_count = this->m_start_edge_count + 1;
     }
-    if (this->start_edge_count >= START_CCP_RISING_EDGES) {
-      this->start_direction = CarriageState::read_from_pins().get_direction();
-      this->ind_state_pending = true;
+    if (this->m_start_edge_count >= START_CCP_RISING_EDGES) {
+      this->m_start_direction = CarriageState::read_from_pins().get_direction();
+      this->m_ind_state_pending = true;
     }
     return;
   }
 
-  if (this->knitting_state != Knitting || this->current_row == 0) {
+  if (this->m_knitting_state != Knitting || this->m_current_row == 0) {
     return;
   }
 
   CarriageState carriage_state = CarriageState::read_from_pins();
 
   if (carriage_state.is_in_pattern_section()) {
-    this->current_needle_index = this->current_needle_index + 1;
-    bool needle_state = this->pattern.get_needle_state(
-        this->current_needle_index, carriage_state.get_direction());
-    this->carriage.set_DOB_state(needle_state);
-  } else if (this->current_needle_index != CARRIAGE_OFF_PATTERN) {
-    this->current_needle_index = CARRIAGE_OFF_PATTERN;
+    this->m_current_needle_index = this->m_current_needle_index + 1;
+    bool needle_state = this->m_pattern.get_needle_state(
+        this->m_current_needle_index, carriage_state.get_direction());
+    this->m_carriage.set_dob_state(needle_state);
+  } else if (this->m_current_needle_index != CARRIAGE_OFF_PATTERN) {
+    this->m_current_needle_index = CARRIAGE_OFF_PATTERN;
     // out of pattern section, the DOB must be low to avoid eating the
     // solenoids.
-    this->carriage.set_DOB_state(LOW);
-    this->line_request_pending = true;
+    this->m_carriage.set_dob_state(LOW);
+    this->m_line_request_pending = true;
   }
 }

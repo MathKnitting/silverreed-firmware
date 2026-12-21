@@ -52,12 +52,12 @@ The home page video (docs/videos/) and the browser installer files (docs/web-ins
 - [lib/silverreed/src/knitting.h](lib/silverreed/src/knitting.h) - `KnittingProcess_` state machine (Idle, WaitingStart, Knitting), machine types and needle counts, CCP interrupt
 - [lib/silverreed/src/pattern.h](lib/silverreed/src/pattern.h) - pattern line: 1 bit per needle, ceil(needle count / 8) bytes, taken from the cnfLine message size (up to `MAX_LINE_BUFFER_LEN` = 32 bytes)
 - [lib/silverreed/src/machine/carriage.h](lib/silverreed/src/machine/carriage.h) - `CarriageState` (CCP, KSL, HOK pins: direction, pattern section), `Carriage` (DOB, solenoid power and its inactivity timeout)
-- [lib/silverreed/src/config.h](lib/silverreed/src/config.h) - pins (`PinsCorrespondance`) and timing constants
+- [lib/silverreed/src/config.h](lib/silverreed/src/config.h) - pins (`pins` namespace) and timing constants
 - [lib/silverreed/src/communication/](lib/silverreed/src/communication/) - `ayab` (protocol, PacketSerial), `wifi_manager` (network, configuration page, mDNS, captive portal), `wifi_link` (AYAB over WebSocket), `improv_serial` (WiFi setup over USB), `ota_update` (firmware update over WiFi)
 - [lib/silverreed/src/status_display.h](lib/silverreed/src/status_display.h), [status_leds.h](lib/silverreed/src/status_leds.h) - status LEDs D5 and D6: meaning of the colours, and driver
 - [lib/silverreed/src/version.h](lib/silverreed/src/version.h) - `FIRMWARE_VERSION` parsing for `cnfInfo`
 
-`Ayab`, `KnittingProcess` and the other modules are singletons (`getInstance()`), reached through the extern reference of their header.
+`Ayab`, `KnittingProcess` and the other modules are singletons in the Arduino style of `Serial`: class `Ayab_`, `get_instance()`, and the global reference `Ayab` of its header (exception in [.clang-tidy](.clang-tidy)).
 
 ## Testing
 
@@ -68,7 +68,7 @@ The tests are in [test/test_embedded/](test/test_embedded/) (Unity, one module p
 ## Code Style
 
 - **clang-format**, Google style (pre-commit hook). Pre-commit hooks run on each commit; run them manually with `uv run task lint`.
-- **clang-tidy** naming conventions ([.clang-tidy](.clang-tidy)): `lower_case` for namespaces, functions, variables; `CamelCase` for structs/classes; `UPPER_CASE` for global constants; `m_` prefix for private members. Older code does not follow them all yet. The CI fails on high severity defects only.
+- **clang-tidy** naming conventions ([.clang-tidy](.clang-tidy)): `lower_case` for namespaces, functions, variables; `CamelCase` for structs/classes; `UPPER_CASE` for global and static constants; `m_` prefix for private members. The AYAB message handlers are snake_case too (`req_start()`, `cnf_line()`); the `AYAB_API` enum keeps the protocol names. The CI fails on any clang-tidy defect: run it before pushing.
 - **Commit messages**: Conventional Commits, checked by commitlint on each pull request.
 
 ## PCB Silkscreen and Placement

@@ -45,7 +45,7 @@ void test_knitting_needle_index_tracking() {
   Ayab.receive(start_buffer, sizeof(start_buffer));
 
   // Set carriage direction to right
-  digitalWrite(PinsCorrespondance::HOK, LOW);
+  digitalWrite(pins::HOK, LOW);
 
   // Provide pattern data
   uint8_t confline_buffer[] = {0x42, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -55,7 +55,7 @@ void test_knitting_needle_index_tracking() {
   Ayab.receive(confline_buffer, sizeof(confline_buffer));
 
   // Enter pattern section
-  digitalWrite(PinsCorrespondance::KSL, HIGH);
+  digitalWrite(pins::KSL, HIGH);
 
   // Needle index should start at -1
   TEST_ASSERT_EQUAL(-1, KnittingProcess.get_current_needle_index());
@@ -72,7 +72,7 @@ void test_knitting_needle_index_tracking() {
   TEST_ASSERT_EQUAL(1, KnittingProcess.get_current_needle_index());
 
   // Exit pattern section - should reset to -1 at the next needle
-  digitalWrite(PinsCorrespondance::KSL, LOW);
+  digitalWrite(pins::KSL, LOW);
   new_needle();
 
   TEST_ASSERT_EQUAL(-1, KnittingProcess.get_current_needle_index());
@@ -146,8 +146,8 @@ void test_knitting_waiting_start_carriage_detection() {
   TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
 
   // Initialize carriage position
-  digitalWrite(PinsCorrespondance::CCP, LOW);
-  digitalWrite(PinsCorrespondance::HOK, LOW);
+  digitalWrite(pins::CCP, LOW);
+  digitalWrite(pins::HOK, LOW);
   KnittingProcess.knitting_loop();
 
   // CCP rising edges before the last one needed: nothing is sent.
@@ -155,12 +155,12 @@ void test_knitting_waiting_start_carriage_detection() {
   // (indState), so it shows when the message is sent.
   for (uint8_t i = 1; i < START_CCP_RISING_EDGES; i++) {
     new_needle();
-    TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::SOLENOID_POWER));
+    TEST_ASSERT_EQUAL(LOW, digitalRead(pins::SOLENOID_POWER));
   }
 
   // Last rising edge needed: the direction is sent
   new_needle();
-  TEST_ASSERT_EQUAL(HIGH, digitalRead(PinsCorrespondance::SOLENOID_POWER));
+  TEST_ASSERT_EQUAL(HIGH, digitalRead(pins::SOLENOID_POWER));
 
   // Should still be in WaitingStart but carriage movement detected
   TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
@@ -182,37 +182,37 @@ static void start_knitting_without_line() {
   uint8_t start_buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
   Ayab.receive(start_buffer, sizeof(start_buffer));
 
-  digitalWrite(PinsCorrespondance::HOK, LOW);
-  digitalWrite(PinsCorrespondance::KSL, LOW);
-  digitalWrite(PinsCorrespondance::CCP, LOW);
-  digitalWrite(PinsCorrespondance::DOB, LOW);
+  digitalWrite(pins::HOK, LOW);
+  digitalWrite(pins::KSL, LOW);
+  digitalWrite(pins::CCP, LOW);
+  digitalWrite(pins::DOB, LOW);
   KnittingProcess.knitting_loop();  // Requests row 0
 
   TEST_ASSERT_EQUAL(Knitting, KnittingProcess.get_knitting_state());
 
   // Enter the pattern section
-  digitalWrite(PinsCorrespondance::KSL, HIGH);
+  digitalWrite(pins::KSL, HIGH);
 }
 
 // Put the pins back to LOW, as the next tests expect.
 static void reset_pins() {
   KnittingProcess.reset();
-  digitalWrite(PinsCorrespondance::KSL, LOW);
-  digitalWrite(PinsCorrespondance::CCP, LOW);
-  digitalWrite(PinsCorrespondance::DOB, LOW);
+  digitalWrite(pins::KSL, LOW);
+  digitalWrite(pins::CCP, LOW);
+  digitalWrite(pins::DOB, LOW);
 }
 
 void test_knitting_no_line() {
   // Needles reached before the first line: DOB stays LOW, but the needles are
   // still counted.
   start_knitting_without_line();
-  digitalWrite(PinsCorrespondance::CCP, HIGH);
+  digitalWrite(pins::CCP, HIGH);
 
   for (int needle = 0; needle <= 32; needle++) {
     KnittingProcess.on_ccp_rising();
 
     TEST_ASSERT_EQUAL(needle, KnittingProcess.get_current_needle_index());
-    TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::DOB));
+    TEST_ASSERT_EQUAL(LOW, digitalRead(pins::DOB));
   }
   reset_pins();
 }
@@ -227,9 +227,9 @@ void test_knitting_reset_sets_DOB_low() {
   uint8_t start_buffer[] = {0x01, 0x54, 0x74, 0x02, 0x5b};
   Ayab.receive(start_buffer, sizeof(start_buffer));
 
-  digitalWrite(PinsCorrespondance::HOK, LOW);
-  digitalWrite(PinsCorrespondance::KSL, LOW);
-  digitalWrite(PinsCorrespondance::CCP, LOW);
+  digitalWrite(pins::HOK, LOW);
+  digitalWrite(pins::KSL, LOW);
+  digitalWrite(pins::CCP, LOW);
   KnittingProcess.knitting_loop();  // Requests row 0
 
   uint8_t confline_buffer[] = {0x42, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -239,19 +239,19 @@ void test_knitting_reset_sets_DOB_low() {
   Ayab.receive(confline_buffer, sizeof(confline_buffer));
 
   // Knit in the pattern section until a needle sets DOB HIGH
-  digitalWrite(PinsCorrespondance::KSL, HIGH);
+  digitalWrite(pins::KSL, HIGH);
   for (int needle = 0; needle <= 32; needle++) {
     new_needle();
-    if (digitalRead(PinsCorrespondance::DOB) == HIGH) {
+    if (digitalRead(pins::DOB) == HIGH) {
       break;
     }
   }
-  TEST_ASSERT_EQUAL(HIGH, digitalRead(PinsCorrespondance::DOB));
+  TEST_ASSERT_EQUAL(HIGH, digitalRead(pins::DOB));
 
   // AYAB is restarted and sends reqInit: the knitting process is reset
   Ayab.receive(init_buffer, sizeof(init_buffer));
   TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
-  TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::DOB));
+  TEST_ASSERT_EQUAL(LOW, digitalRead(pins::DOB));
 
   reset_pins();
 }
@@ -263,24 +263,24 @@ void test_knitting_waiting_start_power_timeout() {
   KnittingProcess.reset();
   KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
 
-  digitalWrite(PinsCorrespondance::CCP, LOW);
-  digitalWrite(PinsCorrespondance::HOK, LOW);
+  digitalWrite(pins::CCP, LOW);
+  digitalWrite(pins::HOK, LOW);
   KnittingProcess.knitting_loop();
 
   for (uint8_t i = 0; i < START_CCP_RISING_EDGES; i++) {
     new_needle();
   }
-  TEST_ASSERT_EQUAL(HIGH, digitalRead(PinsCorrespondance::SOLENOID_POWER));
+  TEST_ASSERT_EQUAL(HIGH, digitalRead(pins::SOLENOID_POWER));
 
   // The carriage stops
   delay(SOLENOID_INACTIVITY_TIMEOUT_MS + 100);
   KnittingProcess.knitting_loop();
   TEST_ASSERT_EQUAL(WaitingStart, KnittingProcess.get_knitting_state());
-  TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::SOLENOID_POWER));
+  TEST_ASSERT_EQUAL(LOW, digitalRead(pins::SOLENOID_POWER));
 
   // The carriage moves again
   new_needle();
-  TEST_ASSERT_EQUAL(HIGH, digitalRead(PinsCorrespondance::SOLENOID_POWER));
+  TEST_ASSERT_EQUAL(HIGH, digitalRead(pins::SOLENOID_POWER));
 
   reset_pins();
 }
@@ -289,9 +289,9 @@ void test_knitting_restart_after_last_line() {
   // A pattern finishes normally (last-line flag), then a second pattern is
   // started without rebooting: it must start from row 0 again (issue #60).
   KnittingProcess.reset();
-  digitalWrite(PinsCorrespondance::HOK, LOW);
-  digitalWrite(PinsCorrespondance::KSL, LOW);
-  digitalWrite(PinsCorrespondance::CCP, LOW);
+  digitalWrite(pins::HOK, LOW);
+  digitalWrite(pins::KSL, LOW);
+  digitalWrite(pins::CCP, LOW);
 
   uint8_t line[MAX_LINE_BUFFER_LEN] = {0};
   KnittingProcess.init(static_cast<uint8_t>(MachineType::SK_STANDARD_GAUGE));
@@ -312,10 +312,10 @@ void test_knitting_restart_after_last_line() {
   TEST_ASSERT_TRUE(KnittingProcess.is_line_requested());
 
   // No line of the first pattern is left: no needle is selected
-  digitalWrite(PinsCorrespondance::KSL, HIGH);
+  digitalWrite(pins::KSL, HIGH);
   for (int needle = 0; needle <= 32; needle++) {
     new_needle();
-    TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::DOB));
+    TEST_ASSERT_EQUAL(LOW, digitalRead(pins::DOB));
   }
 
   reset_pins();

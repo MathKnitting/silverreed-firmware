@@ -33,47 +33,47 @@ constexpr uint8_t LAST_BROTHER_MACHINE_TYPE = 2U;
 class KnittingProcess_ {
  private:
   KnittingProcess_() = default;
-  // Shared with the CCP interrupt (on_ccp_rising()): knitting_state,
-  // current_row, pattern and carriage are read or written by it. loop()
+  // Shared with the CCP interrupt (on_ccp_rising()): m_knitting_state,
+  // m_current_row, m_pattern and m_carriage are read or written by it. loop()
   // changes them under an InterruptLock (interrupt_lock.h), or in Idle, where
   // the interrupt does nothing. The flags the interrupt sets for loop() are
   // volatile.
-  int current_row;
-  KnittingState knitting_state;
+  int m_current_row;
+  KnittingState m_knitting_state;
   // Machine type given by the last valid reqInit: it sets the needle count,
   // which limits the needle range of reqStart. The line length is taken from
-  // each cnfLine message, see Ayab_::cnfLine().
-  MachineType machine_type = MachineType::SK_STANDARD_GAUGE;
-  Carriage carriage;
-  Pattern pattern;
-  CarriageState previousCarriageState = CarriageState();
+  // each cnfLine message, see Ayab_::cnf_line().
+  MachineType m_machine_type = MachineType::SK_STANDARD_GAUGE;
+  Carriage m_carriage;
+  Pattern m_pattern;
+  CarriageState m_previous_carriage_state = CarriageState();
 
   // volatile: written from the CCP interrupt.
-  volatile int current_needle_index;
-  uint8_t start_needle;
-  uint8_t end_needle;
+  volatile int m_current_needle_index;
+  uint8_t m_start_needle;
+  uint8_t m_end_needle;
   // CCP rising edges seen in WaitingStart, up to START_CCP_RISING_EDGES,
   // counted by the CCP interrupt.
-  volatile uint8_t start_edge_count = 0;
+  volatile uint8_t m_start_edge_count = 0;
   // Set by the CCP interrupt at each rising edge in WaitingStart once
   // START_CCP_RISING_EDGES are reached; the direction (HOK read at that edge)
   // is then sent to AYAB from knitting_loop().
-  volatile bool ind_state_pending = false;
-  volatile CarriageDirection start_direction = TO_LEFT;
-  // Set by the CCP interrupt when the carriage leaves the pattern section;
+  volatile bool m_ind_state_pending = false;
+  volatile CarriageDirection m_start_direction = TO_LEFT;
+  // Set by the CCP interrupt when the m_carriage leaves the m_pattern section;
   // the next line is then requested from knitting_loop().
-  volatile bool line_request_pending = false;
-  // A line was asked to AYAB and has not come yet, since line_request_time
+  volatile bool m_line_request_pending = false;
+  // A line was asked to AYAB and has not come yet, since m_line_request_time
   // (millis()). Shown by the status LEDs.
-  bool line_requested = false;
-  unsigned long line_request_time = 0;
+  bool m_line_requested = false;
+  unsigned long m_line_request_time = 0;
 
   void request_line(uint8_t line);
 
   void start_knitting_if_carriage_moves();
 
  public:
-  static KnittingProcess_& getInstance();
+  static KnittingProcess_& get_instance();
 
   KnittingProcess_(const KnittingProcess_&) = delete;
   KnittingProcess_& operator=(const KnittingProcess_&) = delete;
@@ -88,16 +88,16 @@ class KnittingProcess_ {
                              bool beeperEnabled);
   void set_next_line(uint8_t line_number, bool last_line_flag, uint8_t* line,
                      uint8_t line_len);
-  int get_current_needle_index() const { return current_needle_index; }
-  const Pattern& get_pattern() const { return pattern; }
-  uint8_t get_start_needle() const { return start_needle; }
-  uint8_t get_end_needle() const { return end_needle; }
-  KnittingState get_knitting_state() const { return knitting_state; }
-  MachineType get_machine_type() const { return machine_type; }
-  bool is_line_requested() const { return line_requested; }
-  unsigned long get_line_request_time() const { return line_request_time; }
-  bool is_solenoid_powered() const { return carriage.is_solenoid_powered(); }
-  bool take_dob_raised() { return carriage.take_DOB_raised(); }
+  int get_current_needle_index() const { return m_current_needle_index; }
+  const Pattern& get_pattern() const { return m_pattern; }
+  uint8_t get_start_needle() const { return m_start_needle; }
+  uint8_t get_end_needle() const { return m_end_needle; }
+  KnittingState get_knitting_state() const { return m_knitting_state; }
+  MachineType get_machine_type() const { return m_machine_type; }
+  bool is_line_requested() const { return m_line_requested; }
+  unsigned long get_line_request_time() const { return m_line_request_time; }
+  bool is_solenoid_powered() const { return m_carriage.is_solenoid_powered(); }
+  bool take_dob_raised() { return m_carriage.take_dob_raised(); }
 };
 
 extern KnittingProcess_& KnittingProcess;

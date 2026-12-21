@@ -49,9 +49,9 @@ constexpr char FIRMWARE_NAME[] = "AYAB Silver Reed";
 constexpr char CHIP_NAME[] = "ESP32-C3";
 }  // namespace
 
-UsbLink_& UsbLink = UsbLink_::getInstance();
+UsbLink_& UsbLink = UsbLink_::get_instance();
 
-UsbLink_& UsbLink_::getInstance() {
+UsbLink_& UsbLink_::get_instance() {
   static UsbLink_ instance;
   return instance;
 }

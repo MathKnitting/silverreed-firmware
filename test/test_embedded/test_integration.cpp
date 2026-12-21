@@ -9,9 +9,9 @@
 #include "machine/carriage.h"
 
 void new_needle() {
-  digitalWrite(PinsCorrespondance::CCP, LOW);
+  digitalWrite(pins::CCP, LOW);
   KnittingProcess.knitting_loop();
-  digitalWrite(PinsCorrespondance::CCP, HIGH);
+  digitalWrite(pins::CCP, HIGH);
   KnittingProcess.on_ccp_rising();
   KnittingProcess.knitting_loop();
 }
@@ -20,7 +20,7 @@ void read_buffer(int number_of_bytes, bool* buffer) {
   for (int i = 0; i < number_of_bytes; i++) {
     new_needle();
     TEST_ASSERT_EQUAL(KnittingProcess.get_current_needle_index(), i);
-    buffer[i] = digitalRead(PinsCorrespondance::DOB);
+    buffer[i] = digitalRead(pins::DOB);
   }
 }
 
@@ -32,7 +32,7 @@ void test_pattern_reading() {
   Ayab.receive(init_buffer, sizeof(init_buffer));
 
   // Set the carriage to knit to the right
-  digitalWrite(PinsCorrespondance::HOK, LOW);
+  digitalWrite(pins::HOK, LOW);
   KnittingProcess.knitting_loop();
 
   // Start the knitting process
@@ -52,16 +52,16 @@ void test_pattern_reading() {
   Ayab.receive(confline_buffer, sizeof(confline_buffer));
 
   KnittingProcess.knitting_loop();
-  TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::DOB));
+  TEST_ASSERT_EQUAL(LOW, digitalRead(pins::DOB));
 
   // test not being in pattern
   for (int i = 0; i < 20; i++) {
     new_needle();
-    TEST_ASSERT_EQUAL(LOW, digitalRead(PinsCorrespondance::DOB));
+    TEST_ASSERT_EQUAL(LOW, digitalRead(pins::DOB));
   }
 
   // set in pattern flag
-  digitalWrite(PinsCorrespondance::KSL, HIGH);
+  digitalWrite(pins::KSL, HIGH);
 
   bool pattern_buffer[33];
   bool expected_buffer[] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1,
@@ -82,17 +82,17 @@ static void knit_250_needles(uint8_t hok) {
   const uint8_t needles = 250;
   const uint8_t data_len = 32;
   KnittingProcess.reset();
-  digitalWrite(PinsCorrespondance::KSL, LOW);
-  digitalWrite(PinsCorrespondance::HOK, hok);
+  digitalWrite(pins::KSL, LOW);
+  digitalWrite(pins::HOK, hok);
 
   uint8_t init_msg[] = {0x05, static_cast<uint8_t>(MachineType::SK_FINE_GAUGE),
                         0x00};
-  init_msg[2] = Ayab.CRC8(init_msg, 2);
+  init_msg[2] = Ayab.crc8(init_msg, 2);
   Ayab.receive(init_msg, sizeof(init_msg));
   KnittingProcess.knitting_loop();
 
   uint8_t start_msg[] = {0x01, 0x00, needles - 1, 0x02, 0x00};
-  start_msg[4] = Ayab.CRC8(start_msg, 4);
+  start_msg[4] = Ayab.crc8(start_msg, 4);
   Ayab.receive(start_msg, sizeof(start_msg));
   TEST_ASSERT_EQUAL(Knitting, KnittingProcess.get_knitting_state());
   KnittingProcess.knitting_loop();
@@ -106,11 +106,11 @@ static void knit_250_needles(uint8_t hok) {
     line_msg[CNF_LINE_HEADER_LEN + i] = static_cast<uint8_t>(i * 37U + 11U);
   }
   line_msg[CNF_LINE_HEADER_LEN + data_len] =
-      Ayab.CRC8(line_msg, CNF_LINE_HEADER_LEN + data_len);
+      Ayab.crc8(line_msg, CNF_LINE_HEADER_LEN + data_len);
   Ayab.receive(line_msg, sizeof(line_msg));
   KnittingProcess.knitting_loop();
 
-  digitalWrite(PinsCorrespondance::KSL, HIGH);
+  digitalWrite(pins::KSL, HIGH);
   for (int i = 0; i <= needles; i++) {
     new_needle();
     int needle = hok == HIGH ? needles - 1 - i : i;
@@ -120,12 +120,12 @@ static void knit_250_needles(uint8_t hok) {
       // the firmware inverts the data of AYAB
       expected = !bitRead(data, needle & 0x07);
     }
-    TEST_ASSERT_EQUAL_MESSAGE(expected, digitalRead(PinsCorrespondance::DOB),
+    TEST_ASSERT_EQUAL_MESSAGE(expected, digitalRead(pins::DOB),
                               "250-needle pattern mismatch");
   }
 
-  digitalWrite(PinsCorrespondance::KSL, LOW);
-  digitalWrite(PinsCorrespondance::HOK, LOW);
+  digitalWrite(pins::KSL, LOW);
+  digitalWrite(pins::HOK, LOW);
   KnittingProcess.reset();
 }
 

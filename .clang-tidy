@@ -1,4 +1,8 @@
-Checks: '-*-*,cert-*,clang-analyzer-*,readability-identifier-naming'
+# cert-err58-cpp: the global reference of each singleton (Ayab...) is set by
+# get_instance(), whose constructor does not throw.
+Checks: '-*-*,cert-*,-cert-err58-cpp,clang-analyzer-*,readability-identifier-naming'
+# Also report the headers of the project (not those of the libraries).
+HeaderFilterRegex: 'lib/silverreed/src/'
 CheckOptions:
   - { key: readability-identifier-naming.NamespaceCase,       value: lower_case }
   - { key: readability-identifier-naming.PrivateMemberPrefix, value: m_         }
@@ -6,3 +10,8 @@ CheckOptions:
   - { key: readability-identifier-naming.FunctionCase,        value: lower_case }
   - { key: readability-identifier-naming.VariableCase,        value: lower_case }
   - { key: readability-identifier-naming.GlobalConstantCase,  value: UPPER_CASE }
+  - { key: readability-identifier-naming.StaticConstantCase,  value: UPPER_CASE }
+  # Singletons, in the Arduino style of Serial and WiFi: class Ayab_, reached
+  # through the global reference Ayab.
+  - { key: readability-identifier-naming.StructIgnoredRegexp,   value: '^[A-Z][A-Za-z]+_$' }
+  - { key: readability-identifier-naming.VariableIgnoredRegexp, value: '^[A-Z][A-Za-z]+$' }

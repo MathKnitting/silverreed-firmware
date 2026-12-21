@@ -100,7 +100,7 @@ LedColor solenoid_led_color(const SolenoidLedInputs& inputs);
 
 class StatusDisplay_ {
  public:
-  static StatusDisplay_& getInstance();
+  static StatusDisplay_& get_instance();
 
   StatusDisplay_(const StatusDisplay_&) = delete;
   StatusDisplay_& operator=(const StatusDisplay_&) = delete;

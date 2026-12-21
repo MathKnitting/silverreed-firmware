@@ -34,20 +34,20 @@ class CarriageState {
 
 class Carriage {
  private:
-  int DOB_state = LOW;
-  int power_solenoid_state = LOW;
-  unsigned long last_carriage_movement_time;
+  int m_dob_state = LOW;
+  int m_power_solenoid_state = LOW;
+  unsigned long m_last_movement_ms;
   // Set when DOB goes HIGH (from the CCP interrupt), cleared by
-  // take_DOB_raised(): shown by the status LEDs.
-  volatile bool DOB_raised = false;
+  // take_dob_raised(): shown by the status LEDs.
+  volatile bool m_dob_raised = false;
 
  public:
   Carriage();
 
-  void set_DOB_state(int state);
+  void set_dob_state(int state);
 
   bool is_solenoid_powered() const;
-  bool take_DOB_raised();
+  bool take_dob_raised();
   void power_solenoid(int state);
   void update_last_movement();
   void check_and_shutoff_if_inactive();

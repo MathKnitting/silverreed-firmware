@@ -22,6 +22,7 @@
  * image valid before setup(), and the bootloader could never go back to the
  * previous firmware. OtaUpdate marks it valid later, see update().
  */
+// NOLINTNEXTLINE(readability-identifier-naming): name set by the core
 extern "C" bool verifyRollbackLater() { return true; }
 
 namespace {
@@ -106,9 +107,9 @@ const char* check_image_start(const uint8_t* data) {
 }
 }  // namespace
 
-OtaUpdate_& OtaUpdate = OtaUpdate_::getInstance();
+OtaUpdate_& OtaUpdate = OtaUpdate_::get_instance();
 
-OtaUpdate_& OtaUpdate_::getInstance() {
+OtaUpdate_& OtaUpdate_::get_instance() {
   static OtaUpdate_ instance;
   return instance;
 }
@@ -179,7 +180,7 @@ esp_err_t OtaUpdate_::handle_update(httpd_req_t* req) {
    * the next OTA partition as it arrives, then checked by ESP-IDF; the board
    * restarts on it about one second after the answer (update()).
    */
-  OtaUpdate_& self = OtaUpdate_::getInstance();
+  OtaUpdate_& self = OtaUpdate_::get_instance();
   const size_t len = req->content_len;
   const esp_partition_t* partition = esp_ota_get_next_update_partition(nullptr);
   if (partition == nullptr) {

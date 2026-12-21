@@ -177,9 +177,9 @@ const char OTA_SCRIPT[] PROGMEM =
     "Install from a file instead.'}})()}</script>";
 }  // namespace
 
-WifiManager_& WifiManager = WifiManager_::getInstance();
+WifiManager_& WifiManager = WifiManager_::get_instance();
 
-WifiManager_& WifiManager_::getInstance() {
+WifiManager_& WifiManager_::get_instance() {
   static WifiManager_ instance;
   return instance;
 }
@@ -429,7 +429,8 @@ String WifiManager_::get_access_point_name() const {
   uint8_t mac[6] = {};
   esp_read_mac(mac, ESP_MAC_WIFI_SOFTAP);
   char suffix[5];
-  snprintf(suffix, sizeof(suffix), "%02X%02X", mac[4], mac[5]);
+  // 4 hexadecimal digits: always fits.
+  (void)snprintf(suffix, sizeof(suffix), "%02X%02X", mac[4], mac[5]);
   return String(ACCESS_POINT_PREFIX) + suffix;
 }
 
@@ -499,7 +500,7 @@ String WifiManager_::status_html(const String& ssid_text) const {
 }
 
 esp_err_t WifiManager_::handle_root(httpd_req_t* req) {
-  WifiManager_& self = WifiManager_::getInstance();
+  WifiManager_& self = WifiManager_::get_instance();
   const bool scanning = self.is_scanning() || self.m_scan_requested;
   const String ssid = self.get_ssid();
 
@@ -559,7 +560,7 @@ esp_err_t WifiManager_::handle_root(httpd_req_t* req) {
 }
 
 esp_err_t WifiManager_::handle_save(httpd_req_t* req) {
-  WifiManager_& self = WifiManager_::getInstance();
+  WifiManager_& self = WifiManager_::get_instance();
 
   char form[FORM_MAX_LEN + 1] = {};
   if (req->content_len > FORM_MAX_LEN) {
@@ -613,7 +614,7 @@ esp_err_t WifiManager_::handle_save(httpd_req_t* req) {
 }
 
 esp_err_t WifiManager_::handle_scan(httpd_req_t* req) {
-  WifiManager_::getInstance().m_scan_requested = true;  // started by update()
+  WifiManager_::get_instance().m_scan_requested = true;  // started by update()
   return send_redirect(req, "/");
 }
 
@@ -621,7 +622,7 @@ esp_err_t WifiManager_::handle_status(httpd_req_t* req) {
   /**
    * Diagnostic counters, as plain text. Read only.
    */
-  WifiManager_& self = WifiManager_::getInstance();
+  WifiManager_& self = WifiManager_::get_instance();
   static const char* const STATES[] = {"connecting", "connected",
                                        "access_point"};
   static const char* const RESET_REASONS[] = {
@@ -655,7 +656,7 @@ esp_err_t WifiManager_::handle_not_found(httpd_req_t* req,
    * On the access point, send every unknown page to the configuration page,
    * so that the captive portal detection of phones and computers opens it.
    */
-  WifiManager_& self = WifiManager_::getInstance();
+  WifiManager_& self = WifiManager_::get_instance();
   if (self.m_state == WifiState::AccessPoint) {
     return send_redirect(req, self.get_url());
   }

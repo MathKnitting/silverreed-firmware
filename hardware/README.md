@@ -338,7 +338,7 @@ The pins are assigned so that each signal leaves the module on the side where it
 
 ### In the firmware
 
-All pin configuration is centralized in [lib/silverreed/src/config.h](https://github.com/MathKnitting/silverreed-firmware/blob/main/lib/silverreed/src/config.h), in the `PinsCorrespondance` namespace.
+All pin configuration is centralized in [lib/silverreed/src/config.h](https://github.com/MathKnitting/silverreed-firmware/blob/main/lib/silverreed/src/config.h), in the `pins` namespace.
 
 The CCP needle clock is read by an interrupt on its rising edge (`KnittingProcess_::on_ccp_rising()`): FreeRTOS and the USB stack can delay `loop()` long enough to miss a needle if it were polled.
 

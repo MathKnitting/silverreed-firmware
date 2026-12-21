@@ -39,7 +39,7 @@ constexpr size_t WIFI_LINK_TX_BUFFER_LEN = 2U * 64U + 2U;
 
 class WifiLink_ : public Stream {
  public:
-  static WifiLink_& getInstance();
+  static WifiLink_& get_instance();
 
   WifiLink_(const WifiLink_&) = delete;
   WifiLink_& operator=(const WifiLink_&) = delete;

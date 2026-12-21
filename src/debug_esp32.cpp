@@ -57,7 +57,7 @@ volatile bool trace_pending = false;
 void set_solenoid_power(bool on) {
   if (solenoid_powered == on) return;
   solenoid_powered = on;
-  digitalWrite(PinsCorrespondance::SOLENOID_POWER, on ? HIGH : LOW);
+  digitalWrite(pins::SOLENOID_POWER, on ? HIGH : LOW);
 }
 
 void manage_solenoid_power() {
@@ -77,7 +77,7 @@ void IRAM_ATTR trace_pass_start(unsigned long now, bool ksl) {
   }
   if (ksl == HIGH && edges_before_ksl < 0) edges_before_ksl = trace_edges;
   if (trace_edges < TRACE_LEN) {
-    trace_hok[trace_edges] = digitalRead(PinsCorrespondance::HOK);
+    trace_hok[trace_edges] = digitalRead(pins::HOK);
   }
   trace_edges = trace_edges + 1;
 }
@@ -87,21 +87,21 @@ void IRAM_ATTR on_ccp_rising() {
    * Called on each CCP rising edge (start of a needle).
    */
   unsigned long now = millis();
-  bool ksl = digitalRead(PinsCorrespondance::KSL);
+  bool ksl = digitalRead(pins::KSL);
   trace_pass_start(now, ksl);
   last_movement_ms = now;
 
   if (ksl == HIGH) {
     needle_index = needle_index + 1;
     // One needle out of two.
-    digitalWrite(PinsCorrespondance::DOB, (needle_index % 2) ? HIGH : LOW);
+    digitalWrite(pins::DOB, (needle_index % 2) ? HIGH : LOW);
   } else if (needle_index != CARRIAGE_OFF_PATTERN) {
     // First needle after the pattern section: the row is finished.
     row_needles = needle_index + 1;
-    row_hok = digitalRead(PinsCorrespondance::HOK);
+    row_hok = digitalRead(pins::HOK);
     row_ready = true;
     needle_index = CARRIAGE_OFF_PATTERN;
-    digitalWrite(PinsCorrespondance::DOB, LOW);
+    digitalWrite(pins::DOB, LOW);
   }
 }
 
@@ -146,8 +146,7 @@ void setup() {
   // Start with the solenoids off until the carriage moves.
   last_movement_ms = millis() - SOLENOID_INACTIVITY_TIMEOUT_MS;
 
-  attachInterrupt(digitalPinToInterrupt(PinsCorrespondance::CCP), on_ccp_rising,
-                  RISING);
+  attachInterrupt(digitalPinToInterrupt(pins::CCP), on_ccp_rising, RISING);
   Serial.println("debug_esp32: one needle out of two, CCP interrupt");
 }
 

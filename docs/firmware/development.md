@@ -48,9 +48,9 @@ The library in `lib/silverreed/` must still compile for AVR, for the tests: the 
 ## Code style
 
 - **Formatting:** clang-format, Google style. The pre-commit hook formats the C++ files at each commit; `uv run task lint` runs it on all the files.
-- **Naming** ([`.clang-tidy`](https://github.com/MathKnitting/silverreed-firmware/blob/main/.clang-tidy)): `lower_case` for namespaces, functions and variables, `CamelCase` for structs and classes, `UPPER_CASE` for global constants, `m_` prefix for private members. clang-tidy is not a pre-commit hook: run it with `uv run platformio check -e esp32c3`.
+- **Naming** ([`.clang-tidy`](https://github.com/MathKnitting/silverreed-firmware/blob/main/.clang-tidy)): `lower_case` for namespaces, functions and variables, `CamelCase` for structs and classes, `UPPER_CASE` for global and static constants, `m_` prefix for private members. Singletons keep the Arduino style of `Serial`: class `Ayab_`, global reference `Ayab`. clang-tidy is not a pre-commit hook: run it with `uv run platformio check -e esp32c3`.
 - **Commit messages:** [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`…), checked on each pull request. They set the next version number, see [Versions and releases](releases.md).
 
 ## Continuous integration
 
-On each pull request, GitHub Actions ([`ci.yaml`](https://github.com/MathKnitting/silverreed-firmware/blob/main/.github/workflows/ci.yaml)) runs the pre-commit hooks, the tests in simavr, the build and clang-tidy (only its high severity defects fail the check). This check and the commit message check must pass before a pull request can be merged into `main`.
+On each pull request, GitHub Actions ([`ci.yaml`](https://github.com/MathKnitting/silverreed-firmware/blob/main/.github/workflows/ci.yaml)) runs the pre-commit hooks, the tests in simavr, the build and clang-tidy (any defect fails the check). This check and the commit message check must pass before a pull request can be merged into `main`.
