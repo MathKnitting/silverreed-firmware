@@ -28,10 +28,10 @@ constexpr uint32_t RESET_US = 100U;
 constexpr size_t BITS_PER_LED = 24;
 constexpr size_t FRAME_SYMBOLS = STATUS_LED_COUNT * BITS_PER_LED;
 
+/**
+ * Write the 8 RMT symbols of one byte, most significant bit first.
+ */
 void encode_byte(uint8_t value, rmt_data_t* symbols) {
-  /**
-   * Write the 8 RMT symbols of one byte, most significant bit first.
-   */
   for (uint8_t bit = 0; bit < 8; bit++) {
     const bool one = (value & (0x80U >> bit)) != 0;
     symbols[bit].level0 = 1;
@@ -51,9 +51,6 @@ StatusLeds_& StatusLeds_::get_instance() {
 }
 
 void StatusLeds_::init() {
-  /**
-   * Set up the RMT channel on LED_DATA and switch both LEDs off.
-   */
   m_ready = rmtInit(pins::LED_DATA, RMT_TX_MODE, RMT_MEM_NUM_BLOCKS_1,
                     RMT_FREQUENCY_HZ);
   if (!m_ready) {
@@ -68,9 +65,6 @@ void StatusLeds_::init() {
 }
 
 void StatusLeds_::set(StatusLed led, LedColor color) {
-  /**
-   * Set the color of one LED. Nothing is sent if it does not change.
-   */
   const auto index = static_cast<size_t>(led);
   if (index >= STATUS_LED_COUNT || m_colors[index] == color) {
     return;
@@ -80,9 +74,6 @@ void StatusLeds_::set(StatusLed led, LedColor color) {
 }
 
 void StatusLeds_::set_all(LedColor color) {
-  /**
-   * Set the color of both LEDs. Nothing is sent if they do not change.
-   */
   bool changed = false;
   for (LedColor& current : m_colors) {
     if (current != color) {
@@ -96,11 +87,6 @@ void StatusLeds_::set_all(LedColor color) {
 }
 
 void StatusLeds_::show() {
-  /**
-   * Send the colors of the whole chain: D5 first, then D6. Each LED takes 24
-   * bits, green, red then blue. Blocks for the frame (about 60 us), plus the
-   * end of the reset time of the previous frame if needed.
-   */
   if (!m_ready) {
     return;
   }

@@ -27,17 +27,11 @@
 Ayab_& Ayab = Ayab.get_instance();
 
 Ayab_& Ayab_::get_instance() {
-  /**
-   * Get the singleton instance of Ayab.
-   */
   static Ayab_ instance;
   return instance;
 }
 
 void Ayab_::init() {
-  /**
-   * Initialize the communications for Ayab communication
-   */
   Serial.begin(SERIAL_BAUDRATE);
   Serial.setTimeout(1);
 
@@ -47,36 +41,15 @@ void Ayab_::init() {
   m_packetSerial.setPacketHandler(Ayab.receive);
 };
 
-void Ayab_::set_stream(Stream* stream) {
-  /**
-   * Change the stream the AYAB packets are read from and written to (the USB
-   * serial port by default, or the WiFi link). A packet partly received on the
-   * previous stream is dropped by the CRC check.
-   *
-   * @param stream The new stream.
-   */
-  m_packetSerial.setStream(stream);
-}
+void Ayab_::set_stream(Stream* stream) { m_packetSerial.setStream(stream); }
 
 Stream* Ayab_::get_stream() { return m_packetSerial.getStream(); }
 
 bool Ayab_::has_recent_packet(unsigned long timeout_ms) const {
-  /**
-   * Whether an AYAB packet was received in the last timeout_ms.
-   */
   return m_packet_received && millis() - m_last_packet_ms < timeout_ms;
 }
 
 void Ayab_::receive(const uint8_t* buffer, size_t size) {
-  /**
-   * Receive a packet from the serial port and process it.
-   *
-   * This function is called by the PacketSerial library when a full packet
-   * has been received.
-   *
-   * @param buffer The buffer containing the packet.
-   * @param size The size of the packet.
-   */
   // Ignore empty packets (sliplib in Python emits END bytes at the start of
   // packets)
   if (size <= 0) {
@@ -110,23 +83,10 @@ void Ayab_::receive(const uint8_t* buffer, size_t size) {
 };
 
 void Ayab_::send(const uint8_t* buffer, size_t size) {
-  /**
-   * Send a packet to the serial port. (Private method)
-   *
-   * @param buffer The buffer containing the packet.
-   * @param size The size of the packet.
-   */
   m_packetSerial.send(buffer, size);
 };
 
-void Ayab_::update() {
-  /**
-   * Update the Ayab communication protocol.
-   *
-   * This function should be called to be able to get latest serial data.
-   */
-  m_packetSerial.update();
-};
+void Ayab_::update() { m_packetSerial.update(); };
 
 void Ayab_::req_info(const uint8_t* buffer, size_t size) {
   // Max. length of suffix string: 16 bytes + \0. Zeroed, so that the bytes
@@ -193,13 +153,6 @@ void Ayab_::send_cnf_start(ErrorCode error_code) {
 }
 
 void Ayab_::cnf_line(const uint8_t* buffer, size_t size) {
-  /**
-   * Receive a line of the pattern: {cnfLine, line number, color, flags,
-   * pixel data, CRC8}. The pixel data holds 1 bit per needle; its length is
-   * ceil(needle count / 8) bytes and is taken from the message size, so the
-   * firmware works with any machine width up to MAX_LINE_BUFFER_LEN * 8
-   * needles.
-   */
   if (size <= CNF_LINE_OVERHEAD_LEN) {
     DEBUG_PRINTLN("cnfLine: message too short");
     return;
@@ -258,12 +211,6 @@ void Ayab_::send_req_line(uint8_t line) {
 }
 
 void Ayab_::req_init(const uint8_t* buffer, size_t size) {
-  /**
-   * reqInit: {0x05, machine type, crc8}. The knitting process waits for the
-   * carriage only if the message is valid and the machine type is a Silver
-   * Reed one (see MachineType in knitting.h); cnfInit gives the error code
-   * otherwise (issue #93).
-   */
   if (size != REQ_INIT_LEN) {
     send_cnf_init(InitErrorCode::INCORRECT_LENGTH);
     return;
@@ -307,15 +254,6 @@ void Ayab_::send_ind_state(CarriageDirection direction) {
 }
 
 uint8_t Ayab_::crc8(const uint8_t* buffer, size_t len) const {
-  /**
-   * Calculate the CRC8 of a buffer.
-   *
-   * From AYAB, based on
-   * https://www.leonardomiliani.com/en/2013/un-semplice-crc8-per-arduino/
-   *
-   * CRC-8 - based on the CRC8 formulas by Dallas/Maxim
-   * code released under the terms of the GNU GPL 3.0 license
-   */
   uint8_t crc = 0x00U;
 
   while (len--) {

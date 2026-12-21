@@ -49,6 +49,7 @@ The library in `lib/silverreed/` must still compile for AVR, for the tests: the 
 
 - **Formatting:** clang-format, Google style. The pre-commit hook formats the C++ files at each commit; `uv run task lint` runs it on all the files.
 - **Naming** ([`.clang-tidy`](https://github.com/MathKnitting/silverreed-firmware/blob/main/.clang-tidy)): `lower_case` for namespaces, functions and variables, `CamelCase` for structs and classes, `UPPER_CASE` for global and static constants, `m_` prefix for private members. Singletons keep the Arduino style of `Serial`: class `Ayab_`, global reference `Ayab`. clang-tidy is not a pre-commit hook: run it with `uv run platformio check -e esp32c3`.
+- **Comments:** a function is documented above its declaration in the header, in a Doxygen `/** */` block (`@param`, `@return`), so that the editor shows it; functions local to a `.cpp` file are documented above their definition. Comments inside a function body explain the code, not the function.
 - **Commit messages:** [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`…), checked on each pull request. They set the next version number, see [Versions and releases](releases.md).
 
 ## Continuous integration

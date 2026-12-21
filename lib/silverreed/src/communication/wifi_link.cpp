@@ -30,9 +30,6 @@ WifiLink_& WifiLink_::get_instance() {
 }
 
 void WifiLink_::attach(httpd_handle_t server) {
-  /**
-   * Register the WebSocket on the HTTP server. Called once, by WifiManager.
-   */
   m_server = server;
   if (m_rx == nullptr) {
     m_rx = xStreamBufferCreate(WIFI_LINK_RX_BUFFER_LEN, 1);
@@ -46,15 +43,6 @@ void WifiLink_::attach(httpd_handle_t server) {
 }
 
 esp_err_t WifiLink_::handle_websocket(httpd_req_t* req) {
-  /**
-   * HTTP server task: a frame from a client (or the handshake, GET, with the
-   * ESP-IDF versions that call the handler for it).
-   *
-   * The client becomes the AYAB client with its first binary frame: the
-   * ESP-IDF of the Arduino core used does not call the handler for the
-   * handshake. One AYAB client at a time, and none while knitting over USB:
-   * a refused client is closed.
-   */
   WifiLink_& self = WifiLink_::get_instance();
   const int fd = httpd_req_to_sockfd(req);
 
@@ -111,11 +99,6 @@ esp_err_t WifiLink_::handle_websocket(httpd_req_t* req) {
 }
 
 void WifiLink_::on_socket_close(httpd_handle_t server, int sockfd) {
-  /**
-   * HTTP server task: a connection closed (by the client, or by the TCP
-   * keep-alive when the client is lost). As a custom close callback, it must
-   * close the socket itself.
-   */
   WifiLink_& self = WifiLink_::get_instance();
   int expected = sockfd;
   if (self.m_client_fd.compare_exchange_strong(expected, -1)) {
@@ -125,9 +108,6 @@ void WifiLink_::on_socket_close(httpd_handle_t server, int sockfd) {
 }
 
 void WifiLink_::update() {
-  /**
-   * loop(): switch the AYAB communicator between USB and the WebSocket.
-   */
   if (m_client_lost.exchange(false) && m_active) {
     m_active = false;
     m_tx_len = 0;
@@ -200,13 +180,6 @@ int WifiLink_::read() {
 size_t WifiLink_::write(uint8_t byte) { return this->write(&byte, 1); }
 
 size_t WifiLink_::write(const uint8_t* buffer, size_t size) {
-  /**
-   * Collect the bytes of a SLIP packet and send them as one binary frame when
-   * the END marker arrives (PacketSerial writes the encoded packet, then the
-   * marker). SLIP escapes END inside a packet, so END only ends packets. The
-   * encoder also starts each packet with an END: it stays in the buffer and
-   * goes out with the packet.
-   */
   for (size_t i = 0; i < size; i++) {
     if (m_tx_len == WIFI_LINK_TX_BUFFER_LEN) {
       this->flush();  // should not happen, see WIFI_LINK_TX_BUFFER_LEN
@@ -220,10 +193,6 @@ size_t WifiLink_::write(const uint8_t* buffer, size_t size) {
 }
 
 void WifiLink_::flush() {
-  /**
-   * Hand the collected bytes to the HTTP server task, which sends them to the
-   * client as one binary frame.
-   */
   const int fd = m_client_fd;
   if (m_tx_len > 0 && fd >= 0 && m_server != nullptr) {
     auto* frame = static_cast<OutgoingFrame*>(malloc(sizeof(OutgoingFrame)));
@@ -247,9 +216,6 @@ void WifiLink_::flush() {
 }
 
 void WifiLink_::send_frame(void* arg) {
-  /**
-   * HTTP server task: send a frame queued by flush().
-   */
   auto* frame = static_cast<OutgoingFrame*>(arg);
   httpd_ws_frame_t ws_frame = {};
   ws_frame.final = true;

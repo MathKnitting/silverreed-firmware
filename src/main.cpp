@@ -15,10 +15,10 @@
 #include "knitting.h"
 #include "status_display.h"
 
+/**
+ * Setup run at the start of the board.
+ */
 void setup() {
-  /**
-   * Setup run at the start of the board.
-   */
   configure_machine_pins();  // solenoids off, DOB LOW
 
   // Initialize the program singletons.
@@ -34,10 +34,10 @@ void setup() {
   DEBUG_PRINTLN("Init done");
 }
 
+/**
+ * Loop run continuously after the setup.
+ */
 void loop() {
-  /**
-   * Loop run continuously after the setup.
-   */
   UsbLink.update();
   WifiManager.update();
   Ayab.update();

@@ -44,10 +44,21 @@ class WifiLink_ : public Stream {
   WifiLink_(const WifiLink_&) = delete;
   WifiLink_& operator=(const WifiLink_&) = delete;
 
-  // Called by WifiManager when it starts the HTTP server.
+  /**
+   * Register the WebSocket on the HTTP server. Called once, by WifiManager.
+   */
   void attach(httpd_handle_t server);
+
+  /**
+   * HTTP server task: a connection closed (by the client, or by the TCP
+   * keep-alive when the client is lost). As a custom close callback, it must
+   * close the socket itself.
+   */
   static void on_socket_close(httpd_handle_t server, int sockfd);
 
+  /**
+   * loop(): switch the AYAB communicator between USB and the WebSocket.
+   */
   void update();
   bool has_client() const { return m_client_fd >= 0; }
   String status_text() const;  // diagnostic counters, see /status
@@ -57,13 +68,39 @@ class WifiLink_ : public Stream {
   int read() override;
   int peek() override;
   size_t write(uint8_t byte) override;
+
+  /**
+   * Collect the bytes of a SLIP packet and send them as one binary frame when
+   * the END marker arrives (PacketSerial writes the encoded packet, then the
+   * marker). SLIP escapes END inside a packet, so END only ends packets. The
+   * encoder also starts each packet with an END: it stays in the buffer and
+   * goes out with the packet.
+   */
   size_t write(const uint8_t* buffer, size_t size) override;
+
+  /**
+   * Hand the collected bytes to the HTTP server task, which sends them to the
+   * client as one binary frame.
+   */
   void flush() override;
 
  private:
   WifiLink_() = default;
 
+  /**
+   * HTTP server task: a frame from a client (or the handshake, GET, with the
+   * ESP-IDF versions that call the handler for it).
+   *
+   * The client becomes the AYAB client with its first binary frame: the
+   * ESP-IDF of the Arduino core used does not call the handler for the
+   * handshake. One AYAB client at a time, and none while knitting over USB:
+   * a refused client is closed.
+   */
   static esp_err_t handle_websocket(httpd_req_t* req);
+
+  /**
+   * HTTP server task: send a frame queued by flush().
+   */
   static void send_frame(void* arg);
 
   httpd_handle_t m_server = nullptr;

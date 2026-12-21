@@ -57,10 +57,6 @@ UsbLink_& UsbLink_::get_instance() {
 }
 
 void UsbLink_::update() {
-  /**
-   * Read the USB port, and follow the Improv requests that take time.
-   * Called from loop().
-   */
   while (Serial.available() > 0) {
     this->feed(static_cast<uint8_t>(Serial.read()));
   }
@@ -72,9 +68,6 @@ void UsbLink_::update() {
 }
 
 void UsbLink_::feed(uint8_t byte) {
-  /**
-   * Sort one byte from USB: part of an Improv packet, or for AYAB.
-   */
   m_last_byte_ms = millis();
   if (m_skip_newline) {  // Improv clients may end a packet with a newline
     m_skip_newline = false;
@@ -132,10 +125,6 @@ void UsbLink_::pass_through(uint8_t byte) {
 }
 
 void UsbLink_::release_packet() {
-  /**
-   * The bytes held as a possible Improv packet were not one: give them to
-   * AYAB.
-   */
   for (size_t i = 0; i < m_packet_len; i++) {
     this->pass_through(m_packet[i]);
   }
@@ -233,10 +222,6 @@ uint8_t UsbLink_::current_state() const {
 }
 
 void UsbLink_::follow_provisioning() {
-  /**
-   * Report the result of a new network once the board joined it, or once it
-   * gave up and opened its access point.
-   */
   if (!m_provisioning || WifiManager.is_connect_pending()) {
     return;
   }
@@ -253,10 +238,6 @@ void UsbLink_::follow_provisioning() {
 }
 
 void UsbLink_::follow_scan() {
-  /**
-   * Send the networks found by a scan: one result per network, then an empty
-   * result.
-   */
   if (m_scan_command == 0U || WifiManager.is_scanning()) {
     return;
   }
@@ -301,10 +282,6 @@ void UsbLink_::send_error(uint8_t error) {
 
 void UsbLink_::send_result(uint8_t command, const String* strings,
                            size_t count) {
-  /**
-   * Send an RPC result: the command, the data length, then each string
-   * preceded by its length. Strings that do not fit in 255 bytes are cut.
-   */
   uint8_t data[255];
   size_t pos = 2;
   for (size_t i = 0; i < count && pos < sizeof(data); i++) {

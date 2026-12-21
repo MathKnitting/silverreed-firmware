@@ -66,10 +66,10 @@ void manage_solenoid_power() {
   set_solenoid_power(now - last_movement_ms < SOLENOID_INACTIVITY_TIMEOUT_MS);
 }
 
+/**
+ * Record HOK at the first CCP rising edges of a pass.
+ */
 void IRAM_ATTR trace_pass_start(unsigned long now, bool ksl) {
-  /*
-   * Record HOK at the first CCP rising edges of a pass.
-   */
   if (now - last_movement_ms >= PASS_PAUSE_MS) {
     trace_edges = 0;
     edges_before_ksl = -1;
@@ -82,10 +82,10 @@ void IRAM_ATTR trace_pass_start(unsigned long now, bool ksl) {
   trace_edges = trace_edges + 1;
 }
 
+/**
+ * Called on each CCP rising edge (start of a needle).
+ */
 void IRAM_ATTR on_ccp_rising() {
-  /*
-   * Called on each CCP rising edge (start of a needle).
-   */
   unsigned long now = millis();
   bool ksl = digitalRead(pins::KSL);
   trace_pass_start(now, ksl);
